@@ -34,7 +34,7 @@ function PanelFrame({ title, icon, onClose, children, labelId }: { title: string
   );
 }
 
-const REASONS: Record<string, string> = { "too-poor": "Not enough coins.", full: "You cannot carry any more of that.", "not-enough": "You do not have enough.", "not-for-sale": "That is not for sale.", "not-wanted": "Marlin does not buy that." };
+const REASONS: Record<string, string> = { "too-poor": "Not enough coins.", full: "You cannot carry any more of that.", "not-enough": "You do not have enough.", "not-for-sale": "That is not for sale.", "not-wanted": "Marlin does not buy that.", "needs-more": "You will need the rod first." };
 export const tradeMessage = (reason: string): string => REASONS[reason] ?? "That did not work.";
 
 export interface ShopPanelProps {
@@ -61,6 +61,7 @@ export function ShopPanel({ shop, progress, message, onBuy, onSell, onClose }: S
             {shop.sells.map((e) => {
               const info = itemInfo(e.item);
               const owned = info?.kind === "tool" && count(progress, e.item) > 0;
+              const locked = e.requires !== undefined && count(progress, e.requires) === 0;
               return (
                 <li key={`${e.item}-${e.count}`}>
                   <span className="cg-panel-name">
@@ -68,8 +69,8 @@ export function ShopPanel({ shop, progress, message, onBuy, onSell, onClose }: S
                     {e.count > 1 ? ` x${e.count}` : ""}
                     <small>{info?.about}</small>
                   </span>
-                  <button type="button" className="cg-panel-btn" disabled={owned || progress.coins < e.price} onClick={() => onBuy(e)}>
-                    {owned ? "Have it" : `${e.price} coins`}
+                  <button type="button" className="cg-panel-btn" disabled={owned || locked || progress.coins < e.price} onClick={() => onBuy(e)}>
+                    {owned ? "Have it" : locked ? "Needs a rod" : `${e.price} coins`}
                   </button>
                 </li>
               );

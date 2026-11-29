@@ -19,7 +19,9 @@ const item = (id: string, name: string, kind: ItemKind, about: string, sell = 0)
 
 export const ITEMS: readonly ItemInfo[] = [
   item("rod", "Fishing rod", "tool", "A little bamboo rod with a red float. Needed to fish."),
+  item("silver-rod", "Silver rod", "tool", "A rod that shines like a fish. The fish come sooner and the float stays down longer."),
   item("bait", "Bait", "bait", "A pinch of bait. One is used for each cast."),
+  item("lure", "Glow lure", "bait", "A little lure that glows under the water. Used instead of bait: rare fish come much more often, and no old boots."),
   item("crumbs", "Bread crumbs", "food", "A few bread crumbs, to scatter for the gulls (just in this game: real gulls are better left to their own fishing)."),
   item("sardine", "Sardine", "fish", "A small silver fish.", 2),
   item("mackerel", "Mackerel", "fish", "Striped like a very small tiger.", 3),
@@ -51,6 +53,8 @@ export const COLLECTION_ITEMS: readonly string[] = ["shell-scallop", "shell-spir
 // ---- shops
 
 export interface ShopEntry {
+  /** What the cat must already have to be sold this (the silver rod needs the plain one). */
+  requires?: string;
   item: string;
   /** How many the cat gets for one purchase, and what that costs. */
   count: number;
@@ -74,8 +78,10 @@ export const SHOPS: readonly ShopInfo[] = [
     greeting: "Rods, bait and crumbs! And I will buy any fish or shell you find.",
     sells: [
       { item: "rod", count: 1, price: 18 },
-      { item: "bait", count: 5, price: 4 },
+      { item: "bait", count: 5, price: 8 },
+      { item: "lure", count: 3, price: 12 },
       { item: "crumbs", count: 5, price: 2 },
+      { item: "silver-rod", count: 1, price: 60, requires: "rod" },
     ],
     buys: ["fish", "shell", "treasure"],
   },

@@ -979,7 +979,7 @@
     "maxZ": 20.5
   },
   "spawn": {
-    "x": 34.2,
+    "x": 37.4,
     "z": 13.4,
     "direction": 6
   },
@@ -993,9 +993,9 @@
       "floors": [
         "cdc"
       ],
-      "roof": "roof-gable",
+      "roof": "roof-high-gable",
       "roofColor": "coral",
-      "roofScaleY": 1.3,
+      "roofScaleY": 0.75,
       "windowBoxes": true
     },
     {
@@ -1007,9 +1007,9 @@
       "floors": [
         "cdc"
       ],
-      "roof": "roof-gable",
+      "roof": "roof-high-gable",
       "roofColor": "teal",
-      "roofScaleY": 1.3,
+      "roofScaleY": 0.75,
       "windowBoxes": true
     },
     {
@@ -1021,9 +1021,9 @@
       "floors": [
         "cdc"
       ],
-      "roof": "roof-gable",
+      "roof": "roof-high-gable",
       "roofColor": "mustard",
-      "roofScaleY": 1.3,
+      "roofScaleY": 0.75,
       "windowBoxes": true
     },
     {
@@ -1291,9 +1291,9 @@
       "floors": [
         "cdc"
       ],
-      "roof": "roof-gable",
+      "roof": "roof-high-gable",
       "roofColor": "mustard",
-      "roofScaleY": 1.2,
+      "roofScaleY": 0.75,
       "windowBoxes": true
     }
   ],
@@ -8771,61 +8771,12 @@
       "action": {
         "kind": "ride",
         "boat": "skipper-boat",
-        "route": [
-          [
-            30.9,
-            -16.5
-          ],
-          [
-            31.6,
-            -23
-          ],
-          [
-            26,
-            -27.5
-          ],
-          [
-            14,
-            -28
-          ],
-          [
-            2,
-            -27
-          ],
-          [
-            -10,
-            -27.5
-          ],
-          [
-            -17,
-            -24
-          ],
-          [
-            -10,
-            -27.5
-          ],
-          [
-            2,
-            -27
-          ],
-          [
-            14,
-            -28
-          ],
-          [
-            26,
-            -27.5
-          ],
-          [
-            31.6,
-            -23
-          ],
-          [
-            30.9,
-            -16.5
-          ]
-        ],
-        "seconds": 70
+        "bounds": {
+          "minX": -36,
+          "maxX": 45,
+          "minZ": -34,
+          "maxZ": -6
+        }
       },
       "approach": {
         "x": 29.1,

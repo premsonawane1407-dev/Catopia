@@ -12,7 +12,9 @@ import { resolveCollisions } from "../player/colliders";
 import type { InputHub } from "../player/input-hub";
 import type { ActionRequest, Interactable, Travel } from "../player/interactions";
 import { directionFromVector } from "../cat/clips";
-import { easeRide, pointAlong, type RideRequest, type WorldFx } from "./world-fx";
+import { ROWBOAT, nearMooring, stepBoat, type BoatState, type Passable } from "./boat-motion";
+import { boatPassable } from "./boat-water";
+import type { RideRequest, WorldFx } from "./world-fx";
 import { createPlayer, stepPlayer, type PlayerState, type SimEnv } from "../player/player-sim";
 import { cameraPose } from "./camera-pose";
 import { CAT_FOCUS_RATIO, CAT_FRAME_PX, CAT_POSITION, type Vec3 } from "./stage-constants";
@@ -87,8 +89,8 @@ export function PlayerRig(props: PlayerRigProps) {
   });
   const sim = useRef<PlayerState>(createPlayer(props.map.spawn.x, props.map.spawn.z, props.map.spawn.direction, heightAt(props.map.terrainGrid, props.map.spawn.x, props.map.spawn.z)));
   const follow = useRef<Follow | null>(null);
-  // A boat ride in progress: the route, and how long it has gone on.
-  const ride = useRef<{ request: RideRequest; t: number } | null>(null);
+  // A boat being rowed: its request, where it is, where it is moored, and what the hull may float over.
+  const ride = useRef<{ request: RideRequest; boat: BoatState; moor: { x: number; z: number }; passable: Passable; stroke: number; strokes: number } | null>(null);
   const camLift = useRef<number | null>(null);
   const lock = useRef(props.footLock);
   const lastPrompt = useRef<string | null>(null);
@@ -120,17 +122,31 @@ export function PlayerRig(props: PlayerRigProps) {
       if (raycaster.ray.intersectPlane(ground, hit)) target = resolveCollisions({ x: hit.x, z: hit.z }, env.params.radius, map.colliders, map.walkBounds);
     }
 
-    // A boat ride carries the cat along its route, sitting, whatever is pressed; at the end it steps back onto the dock.
+    // Rowing a boat: the cat sits in it and steers with the same push that walks it; the boat stays on the water. Pressing the action
+    // button near the pier ties it up, and the cat steps back onto the dock.
     const fx = p.fx;
     if (fx && fx.rideRequest && !ride.current) {
-      ride.current = { request: fx.rideRequest, t: 0 };
+      const request = fx.rideRequest;
       fx.rideRequest = null;
+      const spec = map.coast.boats.find((b) => b.id === request.boat);
+      if (spec) {
+        const passable = boatPassable(map, request.bounds, request.boat);
+        const moor = { x: spec.position[0], z: spec.position[2] };
+        ride.current = { request, boat: { x: moor.x, z: moor.z, heading: spec.rotationY, speed: 0 }, moor, passable, stroke: 0, strokes: 0 };
+      }
     }
     const riding = ride.current;
     if (riding) {
-      riding.t += dt;
-      const r = riding.request;
-      if (riding.t >= r.seconds) {
+      const steer = push ? { x: push.x * (push.gait === "run" ? 1 : 0.7), z: push.z * (push.gait === "run" ? 1 : 0.7) } : null;
+      riding.boat = stepBoat(riding.boat, steer, dt, ROWBOAT, riding.passable);
+      riding.stroke += dt * riding.boat.speed;
+      if (riding.stroke > 2.2) {
+        riding.stroke = 0;
+        riding.strokes++;
+      }
+      const canMoor = nearMooring(riding.boat, riding.moor);
+      if (interact && canMoor) {
+        const r = riding.request;
         sim.current.motion = { x: r.returnTo.x, z: r.returnTo.z, vx: 0, vz: 0 };
         const floor = heightAt(map.terrainGrid, r.returnTo.x, r.returnTo.z);
         sim.current.anim.air.y = floor;
@@ -139,13 +155,13 @@ export function PlayerRig(props: PlayerRigProps) {
         if (fx) fx.ride = null;
         ride.current = null;
       } else {
-        const pt = pointAlong(r.route, easeRide(riding.t / r.seconds));
-        sim.current.motion = { x: pt.x, z: pt.z, vx: 0, vz: 0 };
+        const bt = riding.boat;
+        sim.current.motion = { x: bt.x, z: bt.z, vx: 0, vz: 0 };
         sim.current.rest = "sit";
         sim.current.autoWalk = null;
         sim.current.pending = null;
-        sim.current.anim.direction = directionFromVector(Math.cos(pt.heading), -Math.sin(pt.heading));
-        if (fx) fx.ride = { boat: r.boat, x: pt.x, z: pt.z, heading: pt.heading };
+        sim.current.anim.direction = directionFromVector(Math.cos(bt.heading), -Math.sin(bt.heading));
+        if (fx) fx.ride = { boat: riding.request.boat, x: bt.x, z: bt.z, heading: bt.heading, speed: bt.speed, canMoor, strokes: riding.strokes };
       }
     }
     const out = stepPlayer(sim.current, riding ? { dt, move: null, target: null, interact: false } : { dt, move: push, target, interact, jump, emote }, env);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Action, ActionRequest } from "../player/interactions";
 import type { WorldSoundName } from "../audio/world-sounds";
-import { WAIT_MAX, BITE_WINDOW } from "../progress/fishing";
+import { BITE_WINDOW, SILVER_ROD, WAIT_MAX, WAIT_MIN } from "../progress/fishing";
 import { count, give, has } from "../progress/progress";
 import { createProgressStore } from "../progress/store";
 import { regionMap } from "../world/map/regions";
@@ -114,15 +114,15 @@ describe("the shop and the gulls and the boat", () => {
     expect(w.sounds).toEqual(expect.arrayContaining(["crumbs", "gulls"]));
   });
 
-  it("rows out only with the boat key, from where the cat stands, and puts it back there after", () => {
+  it("puts the cat in the rowboat only with the boat key, and remembers where to put it back", () => {
     const w = setup();
-    const ride: Action = { kind: "ride", boat: "skipper-boat", route: [[30, -16], [30, -24], [30, -16]], seconds: 40 };
+    const ride: Action = { kind: "ride", boat: "skipper-boat", bounds: { minX: -36, maxX: 45, minZ: -34, maxZ: -6 } };
     w.ask(ride);
     expect(w.fx.rideRequest).toBeNull();
     expect(w.said[0]).toContain("locked");
     w.store.update((p) => give(p, "boat-key"));
     w.ask(ride);
-    expect(w.fx.rideRequest).toMatchObject({ boat: "skipper-boat", seconds: 40, returnTo: { x: 22, z: -21 } });
+    expect(w.fx.rideRequest).toMatchObject({ boat: "skipper-boat", bounds: { minX: -36 }, returnTo: { x: 22, z: -21 } });
     expect(w.sounds).toContain("unlock");
   });
 });
@@ -152,7 +152,7 @@ describe("fishing", () => {
     expect(w.fx.fishing.phase).toBe("waiting");
     expect(count(w.store.get(), "bait")).toBe(1);
     expect(w.sounds).toContain("cast");
-    w.wait(2);
+    w.wait(WAIT_MIN + 0.1);
     expect(w.fx.fishing.phase).toBe("bite");
     expect(w.sounds).toContain("bite");
     expect(w.said[w.said.length - 1]).toContain("A bite");
@@ -162,6 +162,67 @@ describe("fishing", () => {
     expect(w.store.get().caught.sardine).toBe(1);
     expect(w.toasts[w.toasts.length - 1]).toBe("Caught: Sardine!");
     expect(w.sounds).toContain("catch");
+    // The catch is reeled in on screen: the effect names it and when it was hooked.
+    expect(w.fx.fishing.reel).toMatchObject({ item: "sardine" });
+  });
+
+  it("flies the cast out (the effect holds when it was cast) and clears the last catch from the screen", () => {
+    const w = setup(0.0);
+    w.store.update((p) => give(give(p, "rod"), "bait", 2));
+    w.ask(fish);
+    w.ask(fish, "again");
+    const castAt = w.fx.fishing.castAt;
+    expect(castAt).toBeGreaterThanOrEqual(0);
+    w.wait(WAIT_MIN + 0.1);
+    w.ask(fish, "again");
+    expect(w.fx.fishing.reel).not.toBeNull();
+    w.ask(fish, "again");
+    expect(w.fx.fishing.reel).toBeNull();
+    expect(w.fx.fishing.castAt).toBeGreaterThanOrEqual(castAt);
+  });
+
+  it("puts a glow lure on the line instead of bait, and the lure brings a rare fish and never an old boot", () => {
+    const w = setup(0.99);
+    w.store.update((p) => give(give(give(p, "rod"), "bait", 1), "lure", 1));
+    w.ask(fish);
+    w.ask(fish, "again");
+    expect(count(w.store.get(), "lure")).toBe(0);
+    expect(count(w.store.get(), "bait")).toBe(1);
+    expect(w.said[w.said.length - 1]).toContain("lure");
+    w.wait(WAIT_MAX + 0.2);
+    w.ask(fish, "again");
+    // A roll at the very end of the table would be an old boot without a lure.
+    expect(w.store.get().caught["old-boot"]).toBeUndefined();
+    expect(Object.keys(w.store.get().caught)).toHaveLength(1);
+  });
+
+  it("lets a player fish with only a lure, no bait", () => {
+    const w = setup(0.0);
+    w.store.update((p) => give(give(p, "rod"), "lure", 1));
+    w.ask(fish);
+    expect(w.said[w.said.length - 1]).toContain("Press the action button to cast");
+    w.ask(fish, "again");
+    expect(w.fx.fishing.phase).toBe("waiting");
+  });
+
+  it("brings the fish sooner and keeps the float down longer with the silver rod", () => {
+    const plain = setup(0.0);
+    plain.store.update((p) => give(give(p, "rod"), "bait", 2));
+    plain.ask(fish);
+    plain.ask(fish, "again");
+    plain.wait(WAIT_MIN * SILVER_ROD.waitScale + 0.1);
+    expect(plain.fx.fishing.phase).toBe("waiting");
+    const silver = setup(0.0);
+    silver.store.update((p) => give(give(give(p, "rod"), "silver-rod"), "bait", 2));
+    silver.ask(fish);
+    silver.ask(fish, "again");
+    silver.wait(WAIT_MIN * SILVER_ROD.waitScale + 0.1);
+    expect(silver.fx.fishing.phase).toBe("bite");
+    // The nibble is still there after a plain rod's window would have closed.
+    silver.wait(BITE_WINDOW + 0.1);
+    expect(silver.fx.fishing.phase).toBe("bite");
+    silver.wait(SILVER_ROD.biteWindow);
+    expect(silver.fx.fishing.phase).toBe("idle");
   });
 
   it("loses the fish if the press is too early or too late, and never takes the line out of a paused game", () => {

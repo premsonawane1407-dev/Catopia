@@ -5,7 +5,7 @@
 // beam that sweeps round at night. The animations all read the water's clock, so they stand still with reduced motion.
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import { AdditiveBlending, BufferGeometry, Color, ConeGeometry, DoubleSide, Group, MeshBasicMaterial, MeshDepthMaterial, MeshStandardMaterial, RGBADepthPacking, SphereGeometry } from "three";
+import { AdditiveBlending, BufferGeometry, Color, ConeGeometry, DoubleSide, Float32BufferAttribute, Group, MeshBasicMaterial, MeshDepthMaterial, MeshStandardMaterial, PlaneGeometry, RGBADepthPacking, SphereGeometry } from "three";
 import { createSurfaceMaterial, type SurfaceTextures } from "../render/surface-material";
 import { waterUniforms } from "../render/water-material";
 import type { TimePreset } from "../render/time-presets";
@@ -211,38 +211,72 @@ export function Creatures({ creatures, fx }: { creatures: readonly CreatureSpec[
   );
 }
 
-/** The lighthouse's beam: two long soft cones sweeping slowly round the lantern at night, and a steady halo. */
+/** Colours a geometry's vertices with a brightness that falls away along +x (full at the lantern, nothing at the far end of the beam). */
+function fadeAlongX(g: BufferGeometry, length: number, across: (y: number, z: number) => number = () => 1): BufferGeometry {
+  const pos = g.getAttribute("position");
+  const colors = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const t = Math.min(1, Math.max(0, pos.getX(i) / length));
+    const k = Math.max(0, (1 - t) ** 0.8) * across(pos.getY(i), pos.getZ(i));
+    colors[i * 3] = colors[i * 3 + 1] = colors[i * 3 + 2] = k;
+  }
+  g.setAttribute("color", new Float32BufferAttribute(colors, 3));
+  return g;
+}
+
+/** How dark it is, from how lit the windows are: nothing by day, full at night (read live, since the day goes on while the scene stands). */
+export const nightness = (windowGlow: number): number => Math.min(1, Math.max(0, (windowGlow - 0.35) / 2.4));
+
+/**
+ * The lighthouse's beam: two long soft cones turning slowly round the lantern at night, a halo at the lantern, and two streaks of
+ * light laid on the sea that sweep round with them (the cones are high above the camera's frame; the streaks are what a player on
+ * the beach sees go by).
+ */
 export function LighthouseBeams({ lighthouses, preset, motion }: { lighthouses: CoastSpecs["lighthouses"]; preset: TimePreset; motion: boolean }) {
-  const group = useRef<Group>(null);
+  const groups = useRef<(Group | null)[]>([]);
   const cone = useMemo(() => {
-    const g = new ConeGeometry(1.1, 14, 18, 1, true);
-    // Apex at the origin, opening along +x.
+    const g = new ConeGeometry(1.2, 15, 20, 1, true);
+    // Apex at the origin, opening along +x, tipped a little down toward the sea.
     g.rotateZ(Math.PI / 2);
-    g.translate(7, 0, 0);
-    return g;
+    g.translate(7.5, 0, 0);
+    return fadeAlongX(g, 15);
   }, []);
-  const material = useMemo(() => new MeshBasicMaterial({ color: "#fff1b8", transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, side: DoubleSide, toneMapped: false }), []);
+  const streak = useMemo(() => {
+    const g = new PlaneGeometry(16, 3.2, 16, 4);
+    g.rotateX(-Math.PI / 2);
+    g.translate(9.5, 0, 0);
+    return fadeAlongX(g, 17.5, (_y, z) => Math.max(0, 1 - (z / 1.6) ** 2));
+  }, []);
+  const coneMaterial = useMemo(() => new MeshBasicMaterial({ color: "#ffe9b0", vertexColors: true, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, side: DoubleSide, toneMapped: false }), []);
+  const streakMaterial = useMemo(() => new MeshBasicMaterial({ color: "#fff0c0", vertexColors: true, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, side: DoubleSide, toneMapped: false }), []);
   const halo = useMemo(() => new SphereGeometry(0.9, 12, 8), []);
   const haloMaterial = useMemo(() => new MeshBasicMaterial({ color: "#ffe6a0", transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, toneMapped: false }), []);
-  useEffect(() => () => [cone, halo, material, haloMaterial].forEach((x) => x.dispose()), [cone, halo, material, haloMaterial]);
-  // How dark it is, from how lit the windows are: nothing by day, full at night.
-  const night = Math.min(1, Math.max(0, (preset.windowGlow - 0.35) / 2.4));
+  useEffect(() => () => [cone, streak, halo, coneMaterial, streakMaterial, haloMaterial].forEach((x) => x.dispose()), [cone, streak, halo, coneMaterial, streakMaterial, haloMaterial]);
   useFrame(() => {
-    material.opacity = 0.2 * night;
+    const night = nightness(preset.windowGlow);
+    coneMaterial.opacity = 0.3 * night;
+    streakMaterial.opacity = 0.42 * night;
     haloMaterial.opacity = 0.35 * night;
-    const g = group.current;
-    if (g) g.rotation.y = motion ? waterUniforms.uWaterTime.value * 0.5 : 0.8;
+    // The beam turns once in about twelve seconds; the sea streaks follow it.
+    const angle = motion ? waterUniforms.uWaterTime.value * 0.5 : 0.8;
+    for (const g of groups.current) if (g) g.rotation.y = angle;
   });
   return (
     <group>
       {lighthouses.map((l, i) => {
-        const y = l.position[1] + (0.63 + 7 + 0.1 + 0.55) * l.scale;
+        const lantern = l.position[1] + (0.63 + 7 + 0.1 + 0.55) * l.scale;
         return (
-          <group key={i} position={[l.position[0], y, l.position[2]]}>
-            <mesh geometry={halo} material={haloMaterial} />
-            <group ref={i === 0 ? group : undefined}>
-              <mesh geometry={cone} material={material} scale={[l.scale, l.scale, l.scale]} />
-              <mesh geometry={cone} material={material} scale={[-l.scale, l.scale, l.scale]} rotation-y={0} />
+          <group key={i}>
+            <group position={[l.position[0], lantern, l.position[2]]}>
+              <mesh geometry={halo} material={haloMaterial} />
+              <group ref={(el) => void (groups.current[i * 2] = el)} rotation-z={-0.09}>
+                <mesh geometry={cone} material={coneMaterial} scale={[l.scale, l.scale, l.scale]} />
+                <mesh geometry={cone} material={coneMaterial} scale={[-l.scale, l.scale, l.scale]} />
+              </group>
+            </group>
+            <group position={[l.position[0], 0.04, l.position[2]]} ref={(el) => void (groups.current[i * 2 + 1] = el)}>
+              <mesh geometry={streak} material={streakMaterial} scale={[l.scale, 1, l.scale]} />
+              <mesh geometry={streak} material={streakMaterial} scale={[-l.scale, 1, l.scale]} />
             </group>
           </group>
         );

@@ -30,7 +30,7 @@ const j = {
   sample: true,
   camera: { fov: 28, pitch: 34, distance: 14, catScreen: 0.115, target: [0, 0.9, -0.9], follow: R(-33, 37, -24, 17) },
   walkBounds: R(-37, 41, -25.5, 20.5),
-  spawn: { x: 34.2, z: 13.4, direction: 6 },
+  spawn: { x: 37.4, z: 13.4, direction: 6 },
   // the sea is loud on the beach, the wind stronger up on the headland, the gulls call now and then
   ambience: { sea: 1, wind: 0.5, gulls: 0.9, room: "none" },
 };
@@ -147,9 +147,9 @@ const onSurface = (x, z, ...names) => names.includes(surf(x, z));
 const house = (x0, cols, zFront, depth, style, floors, roof, extra = {}) => ({ x0, cols, zFront, depth, style, floors, roof, windowBoxes: true, ...extra });
 j.houses = [
   // 0-2: beach huts on the back of the sand, with bright painted roofs
-  house(-13, 3, 3.6, 2, "wood", ["cdc"], "roof-gable", { roofColor: "coral", roofScaleY: 1.3 }),
-  house(-6.5, 3, 3.9, 2, "wood", ["cdc"], "roof-gable", { roofColor: "teal", roofScaleY: 1.3 }),
-  house(6.4, 3, 3.7, 2, "wood", ["cdc"], "roof-gable", { roofColor: "mustard", roofScaleY: 1.3 }),
+  house(-13, 3, 3.6, 2, "wood", ["cdc"], "roof-high-gable", { roofColor: "coral", roofScaleY: 0.75 }),
+  house(-6.5, 3, 3.9, 2, "wood", ["cdc"], "roof-high-gable", { roofColor: "teal", roofScaleY: 0.75 }),
+  house(6.4, 3, 3.7, 2, "wood", ["cdc"], "roof-high-gable", { roofColor: "mustard", roofScaleY: 0.75 }),
   // 3-8: the north row of the village, fronts to the middle lane
   house(7.5, 5, 11, 3, "stone", ["cbdac", "cabac"], "roof-high-gable", { roofColor: "teal", roofScaleY: 0.95, chimneyAt: 3 }),
   house(17.2, 4, 11, 3, "wood", ["cadc", "cbac"], "roof-high-gable", { roofColor: "coral", roofScaleY: 0.9, chimneyAt: 1 }),
@@ -166,7 +166,7 @@ j.houses = [
   house(-34.5, 3, -11.6, 2, "stone", ["cdc", "cbc"], "roof-high-gable", { roofColor: "terracotta", roofScaleY: 0.95, chimneyAt: 2 }),
   // 14-15: the harbour master's hut and the net store on the quay
   house(29.3, 3, -5.6, 2, "wood", ["cdc"], "roof-high-gable", { roofColor: "slate", roofScaleY: 0.8 }),
-  house(16.2, 3, -5.4, 2, "wood", ["cdc"], "roof-gable", { roofColor: "mustard", roofScaleY: 1.2 }),
+  house(16.2, 3, -5.4, 2, "wood", ["cdc"], "roof-high-gable", { roofColor: "mustard", roofScaleY: 0.75 }),
 ];
 // What makes each house its own: dormers, balconies, ivy.
 Object.assign(j.houses[3], { dormers: [1, 3], balcony: { floor: 1, from: 1, to: 3 } });
@@ -515,10 +515,6 @@ for (let z = -15; z <= -5 && !rockFishing; z += 0.25) {
   }
 }
 if (!rockFishing) throw new Error("no place to fish from the rocks");
-// Skipper's rowboat goes out round the bay and comes back the same way.
-const outward = [[30.9, -16.5], [31.6, -23], [26, -27.5], [14, -28], [2, -27], [-10, -27.5], [-17, -24]];
-const rideRoute = [...outward, ...outward.slice(0, -1).reverse()];
-for (const [x, z] of rideRoute) if (!isWater(x, z)) throw new Error("the boat ride leaves the water at " + x + ", " + z);
 // Shells, treasures and a bottle, each a different thing, hidden along the tide line, the rocks and the headland.
 const collectibles = [
   { id: "shell-1", item: "shell-scallop", kind: "shell", position: [-2.6, 0, 0.9], name: "scallop shell" },
@@ -571,7 +567,7 @@ j.interactables = [
   { id: "fish-pier-b", x: 29, z: -18.6, radius: 1.3, label: "Fish from the pier", verb: "act", settle: true, approach: { x: 29, z: -18.4 }, facing: 4, action: { kind: "fish", spot: "pier", cast: { x: 29, z: -22.4 } } },
   ...(rockFishing ? [{ id: "fish-rocks", x: rockFishing.x, z: rockFishing.z, radius: 1.3, label: "Fish from the rocks", verb: "act", settle: true, approach: { x: rockFishing.x, z: rockFishing.z }, facing: 2, action: { kind: "fish", spot: "rocks", cast: { x: rockFishing.castX, z: rockFishing.z } } }] : []),
   // Skipper's rowboat, once the key is won
-  { id: "row-out", x: 29.45, z: -16.5, radius: 1.5, label: "Row out in Skipper's boat", verb: "act", approach: { x: 29.1, z: -16.5 }, action: { kind: "ride", boat: "skipper-boat", seconds: 70, route: rideRoute } },
+  { id: "row-out", x: 29.45, z: -16.5, radius: 1.5, label: "Row out in Skipper's boat", verb: "act", approach: { x: 29.1, z: -16.5 }, action: { kind: "ride", boat: "skipper-boat", bounds: { minX: -36, maxX: 45, minZ: -34, maxZ: -6 } } },
   // the gulls (a pretend treat: crumbs from Marlin's shop)
   { id: "feed-gulls-beach", x: -1.6, z: -0.2, radius: 2.2, label: "Scatter a few crumbs for the gulls", verb: "act", action: { kind: "feed" } },
   { id: "feed-gulls-east", x: 13.4, z: 1.6, radius: 2.0, label: "Scatter a few crumbs for the gulls", verb: "act", action: { kind: "feed" } },

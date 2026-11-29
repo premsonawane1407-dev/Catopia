@@ -7,7 +7,7 @@ import { useFrame } from "@react-three/fiber";
 import { Lighting } from "../render/lighting";
 import { waterUniforms } from "../render/water-material";
 import { createSurfaceTextures } from "../render/surface-material";
-import type { TierSpec } from "../quality/tiers";
+import { TIERS, TIER_ORDER, type TierSpec } from "../quality/tiers";
 import type { TimePreset } from "../render/time-presets";
 import type { InputHub } from "../player/input-hub";
 import type { ActionRequest, Interactable, Travel } from "../player/interactions";
@@ -23,7 +23,10 @@ import type { LoadedMap } from "./map/load-map";
 import { Bunting, Ground, HangingSign, PropMeshes, Posters, StaticStreet } from "./street-props";
 import { WindowLights } from "./window-lights";
 import { Boats, CoastMeshes, Creatures, LighthouseBeams, NpcCats } from "./coast-meshes";
-import { Collectibles, FishingGear } from "./play-meshes";
+import { thinCreatures, thinTrees } from "../quality/scene-detail";
+import { BoatWake } from "./boat-wake";
+import { FishingGear } from "./fishing-gear";
+import { Collectibles } from "./play-meshes";
 
 /** The warm yellow of a firefly: the blue hour's window colour, whatever the hour. */
 const FIREFLY_COLOR = "#ffc46e";
@@ -61,6 +64,10 @@ export interface StageSceneProps {
 export function StageScene({ map, assets, preset, tier, motion, unitsPerPx, deviceUnit, hub, visual, focus, onPrompt, onCaption, onTravel, onAction, fx: given, collected, debugRef, greybox, footLock, fireflySize }: StageSceneProps) {
   // The shell shares its effects with the scene; without a shell (a lab, a test) the scene has its own.
   const fx = useMemo(() => given ?? createWorldFx(), [given]);
+  // The cheaper tiers draw less of the far woodland and smaller flocks (what the cat can reach is never thinned).
+  const tierName = TIER_ORDER.find((n) => TIERS[n] === tier) ?? "full";
+  const worldProps = useMemo(() => ({ ...map.worldProps, trees: thinTrees(map.worldProps.trees, map.walkBounds, tierName) }), [map, tierName]);
+  const creatures = useMemo(() => thinCreatures(map.coast.creatures, tier), [map, tier]);
   const textures = useMemo(() => createSurfaceTextures(), []);
   const framing = useRef<Group>(null);
   useEffect(() => () => textures.dispose(), [textures]);
@@ -74,12 +81,13 @@ export function StageScene({ map, assets, preset, tier, motion, unitsPerPx, devi
       <Lighting preset={preset} tier={tier} lamps={map.lamps} motion={motion} shadowExtent={Math.max(11, map.camera.distance * 0.6)} />
       <Ground terrain={map.terrain} grid={map.terrainGrid} surfaces={textures} />
       <StaticStreet assets={assets} textures={textures} placements={map.worldPlacements} />
-      <PropMeshes textures={textures} specs={map.worldProps} />
+      <PropMeshes textures={textures} specs={worldProps} />
       <CoastMeshes textures={textures} coast={map.coast} focus={focus} />
       <Boats boats={map.coast.boats} textures={textures} fx={fx} />
-      <Creatures creatures={map.coast.creatures} fx={fx} />
+      <Creatures creatures={creatures} fx={fx} />
       <Collectibles collectibles={map.coast.collectibles} collected={collected ?? []} textures={textures} />
       <FishingGear fx={fx} />
+      <BoatWake fx={fx} />
       <NpcCats npcs={map.coast.npcs} unitsPerPx={unitsPerPx} lean={SPRITE_LEAN} pitchDeg={map.camera.pitch} look={preset} castShadow={tier.shadows} />
       <LighthouseBeams lighthouses={map.coast.lighthouses} preset={preset} motion={motion} />
       <WindowLights windows={map.windows} preset={preset} motion={motion} />

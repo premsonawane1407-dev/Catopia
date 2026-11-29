@@ -34,6 +34,7 @@ import { BeginScreen, COMMUNITY_HREF, LoadingScreen, PauseButton, ProblemScreen,
 import { START_REGION, isRegionId, regionMap } from "../world/map/regions";
 import { heightAt } from "../world/map/terrain";
 import type { Travel } from "../player/interactions";
+import { coarsenessFor } from "../quality/scene-detail";
 import { SHOPS, shopInfo, type ShopEntry } from "../progress/items";
 import { buy, sell, type Progress } from "../progress/progress";
 import { createProgressStore, useProgress } from "../progress/store";
@@ -87,6 +88,8 @@ export default function GameShell() {
     return { region: isRegionId(asked) ? asked : START_REGION, arrival: null };
   });
   const [fading, setFading] = useState(false);
+  // A device that starts on a cheaper tier gets a coarser ground (chosen once: the map is built once per region).
+  const [coarseness] = useState(() => coarsenessFor(settings.quality === "auto" ? detectTier() : settings.quality));
   // What the player carries and has found (saved in the browser), and the world effects the scene reads each frame.
   const [store] = useState(() => createProgressStore());
   const inventory = useProgress(store);
@@ -95,11 +98,11 @@ export default function GameShell() {
   // Things already picked up are no longer offered (the scene stops drawing them too).
   const collected = inventory.collected;
   const map = useMemo(() => {
-    const base = regionMap(place.region);
+    const base = regionMap(place.region, coarseness);
     const spawn = place.arrival ? { x: place.arrival.x, z: place.arrival.z, direction: place.arrival.direction } : base.spawn;
     const interactables = base.interactables.filter((i) => !(i.action?.kind === "collect" && collected.includes(i.action.id)));
     return { ...base, spawn, interactables };
-  }, [place, collected]);
+  }, [place, collected, coarseness]);
   const travelTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(travelTimer.current), []);
   // The cat takes a way out: the screen dims, the other region is built, and the screen clears again.
@@ -195,6 +198,29 @@ export default function GameShell() {
   );
   const shop = panel?.kind === "shop" ? (shopInfo(panel.shop) ?? SHOPS[0]) : null;
   const carrying = (p: Progress) => p.coins > 0 || Object.keys(p.items).length > 0;
+
+  // Rowing: a sound for each stroke, and a hint when the boat is back by the pier and can be tied up.
+  useEffect(() => {
+    let strokes = 0;
+    let moored = false;
+    const id = window.setInterval(() => {
+      const ride = fx.ride;
+      if (!ride) {
+        strokes = 0;
+        moored = false;
+        return;
+      }
+      if (ride.strokes !== strokes) {
+        strokes = ride.strokes;
+        bus.playWorld("oar");
+      }
+      if (ride.canMoor !== moored) {
+        moored = ride.canMoor;
+        if (moored) say("Close to the pier. Press the action button to tie up.");
+      }
+    }, 150);
+    return () => window.clearInterval(id);
+  }, [bus, fx, say]);
 
   // What the place sounds like, and how near the sea the cat is (the waves swell near the water, the wind on the heights).
   useEffect(() => {

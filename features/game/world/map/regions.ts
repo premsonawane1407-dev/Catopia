@@ -13,6 +13,7 @@ export const START_REGION = "market-street";
 const SOURCES: Record<string, unknown> = { "market-street": street, "meowshore-beach": meowshore, "fishing-shop": fishingShop, "lighthouse-tower": lighthouseTower, "sea-cave": seaCave };
 const loaded = new Map<string, LoadedMap>();
 
+
 /** The ids of every region the game has. */
 export const REGION_IDS = Object.keys(SOURCES);
 
@@ -20,12 +21,13 @@ export function isRegionId(id: string | null | undefined): id is string {
   return id !== null && id !== undefined && Object.prototype.hasOwnProperty.call(SOURCES, id);
 }
 
-/** The loaded map of a region (built on first use). */
-export function regionMap(id: string): LoadedMap {
-  const known = loaded.get(id);
+/** The loaded map of a region (built on first use, once for each coarseness of ground that is asked for). */
+export function regionMap(id: string, coarseness = 1): LoadedMap {
+  const key = `${id}@${coarseness}`;
+  const known = loaded.get(key);
   if (known) return known;
   if (!isRegionId(id)) throw new Error(`there is no region called "${id}"`);
-  const map = loadMap(SOURCES[id]);
-  loaded.set(id, map);
+  const map = loadMap(SOURCES[id], coarseness);
+  loaded.set(key, map);
   return map;
 }

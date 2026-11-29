@@ -267,7 +267,11 @@ export function checkMap(data: MapData, colliders: readonly Collider[], windows:
   return problems;
 }
 
-export function loadMap(raw: unknown): LoadedMap {
+/**
+ * Builds a map from its data. `coarseness` (1 or more) makes the ground grid that much coarser, for a device that cannot afford the
+ * fine one: the same map, with its shores and walls a little blockier and a fraction of the squares to build and to draw.
+ */
+export function loadMap(raw: unknown, coarseness = 1): LoadedMap {
   const parsed = mapSchema.safeParse(raw);
   if (!parsed.success) {
     const id = typeof (raw as { id?: unknown } | null)?.id === "string" ? (raw as { id: string }).id : "unknown";
@@ -276,7 +280,7 @@ export function loadMap(raw: unknown): LoadedMap {
       parsed.error.issues.map((i) => `${i.path.join(".") || "(map)"}: ${i.message}`),
     );
   }
-  const data = parsed.data;
+  const data = coarseness > 1 ? { ...parsed.data, terrain: { ...parsed.data.terrain, cell: +Math.min(2, parsed.data.terrain.cell * coarseness).toFixed(4) } } : parsed.data;
 
   const terrainGrid = rasterizeTerrain(data.terrain);
   // Heights in a map are above the ground at that spot: a house, a lamp or a crate is placed at floor level and stands on

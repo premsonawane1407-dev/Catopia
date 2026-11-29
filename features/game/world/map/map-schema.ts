@@ -268,7 +268,7 @@ export const actionSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("talk"), dialogue: z.array(dialogueLineSchema).min(1).max(12) }),
   z.strictObject({ kind: z.literal("shop"), shop: z.string().min(1) }),
   z.strictObject({ kind: z.literal("fish"), spot: z.string().min(1), cast: z.strictObject({ x: num, z: num }) }),
-  z.strictObject({ kind: z.literal("ride"), boat: z.string().min(1), route: z.array(z.tuple([num, num])).min(2).max(40), seconds: num.min(5).max(180) }),
+  z.strictObject({ kind: z.literal("ride"), boat: z.string().min(1), bounds: boundsSchema }),
   z.strictObject({ kind: z.literal("feed") }),
 ]);
 

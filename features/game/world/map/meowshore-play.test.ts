@@ -7,6 +7,8 @@ import { COLLECTION_ITEMS, FISHING_SPOTS, SHOPS, itemInfo } from "../../progress
 import { holds, pickLine } from "../../progress/dialogue";
 import { newProgress, give } from "../../progress/progress";
 import type { SimEnv } from "../../player/player-sim";
+import { ROWBOAT, hullClear, nearMooring, stepBoat } from "../boat-motion";
+import { boatPassable } from "../boat-water";
 import { REGION_IDS, regionMap } from "./regions";
 import { heightAt, surfaceAt } from "./terrain";
 
@@ -107,23 +109,55 @@ describe("fishing", () => {
 
 describe("the boat", () => {
   const ride = beach.interactables.find((i) => i.action?.kind === "ride")!;
-  const action = ride.action as { kind: "ride"; boat: string; route: [number, number][]; seconds: number };
+  const action = ride.action as { kind: "ride"; boat: string; bounds: { minX: number; maxX: number; minZ: number; maxZ: number } };
+  // What the hull may float over: open water inside the bounds, clear of the piers, buoys and other boats (the same rule the game uses).
+  const passable = boatPassable(beach, action.bounds, action.boat);
+  const boat = beach.coast.boats.find((x) => x.id === action.boat)!;
 
-  it("is a rowboat the cat can reach from the pier, and the ride goes round the bay and back over open water", () => {
-    const boat = beach.coast.boats.find((b) => b.id === action.boat)!;
+  it("is a rowboat moored by the second pier, in water the hull can float in, and the cat can reach it from the pier", () => {
     expect(boat.kind).toBe("row");
-    // The route starts and ends at the boat, and every point of it is water (the cat is carried across the water, never over land).
-    expect(action.route[0]).toEqual([boat.position[0], boat.position[2]]);
-    expect(action.route[action.route.length - 1]).toEqual(action.route[0]);
-    for (let i = 0; i + 1 < action.route.length; i++) {
-      for (let t = 0; t <= 1; t += 0.1) {
-        const x = action.route[i][0] + (action.route[i + 1][0] - action.route[i][0]) * t;
-        const z = action.route[i][1] + (action.route[i + 1][1] - action.route[i][1]) * t;
-        expect(surfaceAt(beach.terrainGrid, x, z), `${x}, ${z}`).toBe("water");
+    expect(hullClear(boat.position[0], boat.position[2], boat.rotationY, ROWBOAT.reach, passable)).toBe(true);
+    expect(reachable("meowshore-beach").has(ride.approach.x, ride.approach.z)).toBe(true);
+    // It is moored within tying-up distance of where the cat steps in.
+    expect(nearMooring({ x: ride.approach.x, z: ride.approach.z }, { x: boat.position[0], z: boat.position[2] })).toBe(true);
+  });
+
+  it("opens the whole bay to the rower: the harbour, the front of the beach, the lighthouse and the open sea can all be reached by water", () => {
+    const cell = 0.5;
+    const key = (x: number, z: number) => `${Math.round(x / cell)},${Math.round(z / cell)}`;
+    const seen = new Set<string>([key(boat.position[0], boat.position[2])]);
+    const queue: [number, number][] = [[boat.position[0], boat.position[2]]];
+    while (queue.length) {
+      const [x, z] = queue.pop() as [number, number];
+      for (const [dx, dz] of [[cell, 0], [-cell, 0], [0, cell], [0, -cell]]) {
+        const nx = x + dx;
+        const nz = z + dz;
+        if (seen.has(key(nx, nz)) || !hullClear(nx, nz, 0, 0.5, passable)) continue;
+        seen.add(key(nx, nz));
+        queue.push([nx, nz]);
       }
     }
-    expect(action.seconds).toBeGreaterThan(30);
-    expect(reachable("meowshore-beach").has(ride.approach.x, ride.approach.z)).toBe(true);
+    for (const [name, x, z] of [["the harbour", 26.2, -11.5], ["the front of the beach", 0, -8], ["off the lighthouse headland", -14, -22], ["the open sea", 0, -30], ["the far side of the bay", 40, -12]] as const) expect(seen.has(key(x, z)), name).toBe(true);
+    expect(seen.size).toBeGreaterThan(1500);
+    // Land is not on the map of the sea: the beach, the headland and the pier decks are all outside it.
+    for (const [name, x, z] of [["the beach", 0, 0], ["the headland", -30, -10], ["the first pier", 22, -15]] as const) expect(seen.has(key(x, z)), name).toBe(false);
+  });
+
+  it("can really be rowed there: a player steering toward the lighthouse arrives, never leaving the water, and can come back", () => {
+    let s = { x: boat.position[0], z: boat.position[2], heading: boat.rotationY, speed: 0 };
+    const legs: [number, number][] = [[31, -26], [-5, -27], [-14, -22], [-5, -27], [31, -26], [boat.position[0], boat.position[2]]];
+    let seconds = 0;
+    for (const [tx, tz] of legs) {
+      for (let t = 0; t < 120 && Math.hypot(tx - s.x, tz - s.z) > 1.2; t += 1 / 30, seconds += 1 / 30) {
+        const d = Math.hypot(tx - s.x, tz - s.z);
+        s = stepBoat(s, { x: (tx - s.x) / d, z: (tz - s.z) / d }, 1 / 30, ROWBOAT, passable);
+        expect(hullClear(s.x, s.z, s.heading, ROWBOAT.reach, passable), `afloat at ${s.x.toFixed(1)}, ${s.z.toFixed(1)}`).toBe(true);
+      }
+      expect(Math.hypot(tx - s.x, tz - s.z), `reached ${tx}, ${tz}`).toBeLessThanOrEqual(1.3);
+    }
+    // Round the bay and home within a few minutes of rowing.
+    expect(seconds).toBeLessThan(180);
+    expect(nearMooring(s, { x: boat.position[0], z: boat.position[2] })).toBe(true);
   });
 
   it("is won from Skipper: the key comes from three fish and nothing else, and the dialogue can be followed to the end", () => {

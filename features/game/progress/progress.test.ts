@@ -74,7 +74,19 @@ describe("buying and selling", () => {
     // A rod is bought once.
     expect(buy(ok.ok ? earn(ok.progress, 30) : newProgress(), "fishing-shop", rod)).toEqual({ ok: false, reason: "full" });
     const baits = buy(earn(newProgress(), 10), "fishing-shop", bait);
+    expect(baits.ok && baits.progress.coins).toBe(2);
     expect(baits.ok && count(baits.progress, "bait")).toBe(5);
+  });
+
+  it("sells the silver rod only to someone who has the plain one, and a lure to anyone", () => {
+    const silver = SHOPS[0].sells.find((e) => e.item === "silver-rod")!;
+    const lure = SHOPS[0].sells.find((e) => e.item === "lure")!;
+    expect(buy(earn(newProgress(), 100), "fishing-shop", silver)).toEqual({ ok: false, reason: "needs-more" });
+    const ok = buy(earn(give(newProgress(), "rod"), 100), "fishing-shop", silver);
+    expect(ok.ok && has(ok.progress, "silver-rod")).toBe(true);
+    expect(ok.ok && ok.progress.coins).toBe(40);
+    const lures = buy(earn(newProgress(), 20), "fishing-shop", lure);
+    expect(lures.ok && count(lures.progress, "lure")).toBe(3);
   });
 
   it("only sells what the shop really offers, at its real price", () => {

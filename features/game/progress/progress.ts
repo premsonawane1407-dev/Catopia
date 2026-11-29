@@ -82,12 +82,14 @@ export function recordCatch(p: Progress, item: string): Progress {
 
 // ---- shops
 
-export type TradeResult = { ok: true; progress: Progress } | { ok: false; reason: "too-poor" | "full" | "not-enough" | "not-for-sale" | "not-wanted" };
+export type TradeResult = { ok: true; progress: Progress } | { ok: false; reason: "too-poor" | "full" | "not-enough" | "not-for-sale" | "not-wanted" | "needs-more" };
 
 /** Buys one offer of a shop (the whole `count` for its price). */
 export function buy(p: Progress, shopId: string, entry: ShopEntry): TradeResult {
   const shop = shopInfo(shopId);
-  if (!shop || !shop.sells.some((e) => e.item === entry.item && e.count === entry.count && e.price === entry.price)) return { ok: false, reason: "not-for-sale" };
+  const offer = shop?.sells.find((e) => e.item === entry.item && e.count === entry.count && e.price === entry.price);
+  if (!shop || !offer) return { ok: false, reason: "not-for-sale" };
+  if (offer.requires && !has(p, offer.requires)) return { ok: false, reason: "needs-more" };
   if (p.coins < entry.price) return { ok: false, reason: "too-poor" };
   // A tool is bought once.
   if (itemInfo(entry.item)?.kind === "tool" && has(p, entry.item)) return { ok: false, reason: "full" };

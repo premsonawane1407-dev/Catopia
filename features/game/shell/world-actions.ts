@@ -3,7 +3,7 @@
 // tested with a fake clock; use-world-actions.ts wraps it for the shell. The rules themselves are in progress/ (pure and tested).
 import type { ActionRequest } from "../player/interactions";
 import { speak } from "../progress/dialogue";
-import { idleFishing, press, stopFishing, tick, type FishingState, type Rand } from "../progress/fishing";
+import { PLAIN_ROD, SILVER_ROD, idleFishing, press, stopFishing, tick, type FishingState, type Rand } from "../progress/fishing";
 import { itemInfo } from "../progress/items";
 import { collect, count, has, recordCatch, take } from "../progress/progress";
 import type { ProgressStore } from "../progress/store";
@@ -119,29 +119,34 @@ export function createWorldActions(deps: WorldActionDeps): WorldActions {
           fx.fishing.from = [request.at.x, 0, request.at.z];
           fx.fishing.to = [action.cast.x, action.cast.z];
           startTicker();
-          deps.say(count(p, "bait") > 0 ? "Press the action button to cast your line." : "You have no bait. Marlin sells it in the village.");
+          deps.say(count(p, "bait") + count(p, "lure") > 0 ? "Press the action button to cast your line." : "You have no bait. Marlin sells it in the village.");
           return;
         }
         const s = fishing ?? idleFishing(action.spot);
-        if (s.phase === "idle" && count(p, "bait") <= 0) {
+        if (s.phase === "idle" && count(p, "bait") + count(p, "lure") <= 0) {
           deps.say("You have no bait. Marlin sells it in the village.");
           return;
         }
-        const result = press(s, rand);
+        // A glow lure, if there is one, goes on the line instead of bait; the silver rod brings the fish sooner and keeps the float down longer.
+        const useLure = s.phase === "idle" && count(p, "lure") > 0;
+        const result = press(s, rand, has(p, "silver-rod") ? SILVER_ROD : PLAIN_ROD, useLure);
         fishing = result.state;
         fx.fishing.active = true;
         fx.fishing.phase = result.state.phase;
         startTicker();
         if (result.event.kind === "cast") {
-          store.update((q) => take(q, "bait"));
+          store.update((q) => take(q, useLure ? "lure" : "bait"));
+          fx.fishing.castAt = now();
+          fx.fishing.reel = null;
           deps.playSound("cast");
-          deps.say("Waiting for a nibble...");
+          deps.say(useLure ? "The lure glows under the water. Waiting for a nibble..." : "Waiting for a nibble...");
         } else if (result.event.kind === "early") {
           deps.playSound("miss");
           deps.say("Too soon! The fish slipped away.");
         } else if (result.event.kind === "caught") {
           const item = result.event.item;
           store.update((q) => recordCatch(q, item));
+          fx.fishing.reel = { at: now(), item };
           deps.playSound("catch");
           const info = itemInfo(item);
           deps.toast(`Caught: ${info?.name ?? item}!`);
@@ -154,9 +159,9 @@ export function createWorldActions(deps: WorldActionDeps): WorldActions {
           deps.say("The rowboat is locked. Skipper Salem has the key.");
           return;
         }
-        fx.rideRequest = { boat: action.boat, route: action.route, seconds: action.seconds, returnTo: request.at };
+        fx.rideRequest = { boat: action.boat, bounds: action.bounds, returnTo: request.at };
         deps.playSound("unlock");
-        deps.say("Off we go! Sit still, little sailor.");
+        deps.say("Off we go! Steer with the arrow keys, the stick or a touch. Press the action button by the pier to tie up.");
         return;
       }
       case "feed": {

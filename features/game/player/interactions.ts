@@ -12,7 +12,7 @@ export type Action =
   | { kind: "talk"; dialogue: DialogueLine[] }
   | { kind: "shop"; shop: string }
   | { kind: "fish"; spot: string; cast: { x: number; z: number } }
-  | { kind: "ride"; boat: string; route: [number, number][]; seconds: number }
+  | { kind: "ride"; boat: string; bounds: { minX: number; maxX: number; minZ: number; maxZ: number } }
   | { kind: "feed" };
 
 /** An action the cat has just asked for, and where it stands. */
