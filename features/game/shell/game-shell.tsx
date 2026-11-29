@@ -368,6 +368,15 @@ export default function GameShell() {
     dispatch({ type: "resume" });
   }, [bus]);
 
+  /** "Go to" in the pause menu: carry on playing, and take the way (the screen dims and clears, as with any way out). */
+  const goToPlace = useCallback(
+    (arrive: Travel) => {
+      resumeGame();
+      travel(arrive);
+    },
+    [resumeGame, travel],
+  );
+
   const leaveGame = useCallback(() => {
     bus.playUi("back");
     window.clearTimeout(leaveTimer.current);
@@ -532,7 +541,7 @@ export default function GameShell() {
           <PauseButton onPause={pauseGame} />
         </>
       )}
-      {phase === "paused" && !panel && <PauseMenu settings={settings} onChange={changeSetting} onMove={(step) => bus.playUi("move", { step })} onResume={resumeGame} onOpenPack={() => setPanel({ kind: "pack" })} onLeave={leaveGame} />}
+      {phase === "paused" && !panel && <PauseMenu settings={settings} onChange={changeSetting} onMove={(step) => bus.playUi("move", { step })} onResume={resumeGame} onOpenPack={() => setPanel({ kind: "pack" })} onLeave={leaveGame} region={place.region} onGoTo={goToPlace} />}
       {phase === "paused" && panel?.kind === "pack" && <PackPanel progress={inventory} onClose={closePanel} />}
       {phase === "paused" && panel?.kind === "shop" && shop && <ShopPanel shop={shop} progress={inventory} message={panel.message} onBuy={doBuy} onSell={doSell} onClose={closePanel} />}
       {showStats && hasCanvas(phase) && <PerfOverlay />}

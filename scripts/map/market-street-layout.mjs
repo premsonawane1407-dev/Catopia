@@ -317,7 +317,8 @@ j.interactables = [
   // Public furniture, as in the reference: the notice board on the left of the square (flowers along its top, a potted plant
   // beside it), a signpost on the lower middle path, and a bicycle by the cottages on the lower left.
   j.props.noticeBoards = [{ position: [-5.6, 0, 0.9], rotationY: 0, seed: 1 }];
-  j.props.signposts = [{ position: [-2.9, 0, 5.4], rotationY: 0.35, seed: 1 }];
+  // A second signpost stands beside the way south, so the coast path to the beach can be seen from the street.
+  j.props.signposts = [{ position: [-2.9, 0, 5.4], rotationY: 0.35, seed: 1 }, { position: [-1.4, 0, 15.6], rotationY: 0.3, seed: 2 }];
   j.props.bicycles = [{ position: [-8.3, 0, 5.95], rotationY: 0.12, seed: 1 }];
   j.props.flowers.push({ position: [-5.6, 1.58, 0.9], radius: 0.5, seed: 120 }, { position: [-5.0, 1.58, 0.9], radius: 0.3, seed: 121 });
   j.props.pots.push({ position: [-4.7, 0, 0.95], seed: 9, scale: 1.3 });

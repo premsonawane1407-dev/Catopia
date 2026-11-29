@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SETTINGS, parseSettings, type GameSettings } from "../settings/settings";
-import { CAT_CHOICES, MOTION_CHOICES, QUALITY_CHOICES, TIME_CHOICES, buildMenuItems, cycleChoice, describeChange, interpretKey, moveSelection, settingsPatch, type MenuItem } from "./pause-menu-model";
+import { CAT_CHOICES, MOTION_CHOICES, QUALITY_CHOICES, TIME_CHOICES, buildMenuItems, cycleChoice, describeChange, interpretKey, moveSelection, settingsPatch, PLACES, placesFrom, type MenuItem } from "./pause-menu-model";
+import { isRegionId, regionMap } from "../world/map/regions";
+import { heightAt, surfaceAt } from "../world/map/terrain";
+import { isClear, supportHeight } from "../player/colliders";
 
 const settings = (patch: Partial<GameSettings> = {}): GameSettings => ({ ...DEFAULT_SETTINGS, ...patch });
 const item = (kind: MenuItem["kind"]): MenuItem => ({ id: "quality", kind, label: "x" });
@@ -136,5 +139,38 @@ describe("choosing your cat", () => {
 
   it("announces the change with the cat's name", () => {
     expect(describeChange("cat", settings(), { cat: "storm" })).toBe("Your cat: Ash, storm-grey tabby");
+  });
+});
+
+describe("Go to", () => {
+  it("adds a choice row after the pack only when there is a place to pick", () => {
+    const withPlace = buildMenuItems(settings(), PLACES[1]);
+    expect(withPlace.map((i) => i.id).slice(0, 3)).toEqual(["resume", "pack", "goto"]);
+    expect(withPlace[2]).toMatchObject({ kind: "choice", label: "Go to", value: PLACES[1].label });
+    expect(buildMenuItems(settings()).some((i) => i.id === "goto")).toBe(false);
+  });
+
+  it("offers every place but the one the cat is in, and each one is a real region", () => {
+    for (const p of PLACES) {
+      expect(isRegionId(p.id), p.id).toBe(true);
+      expect(p.arrive.map).toBe(p.id);
+      expect(placesFrom(p.id).map((q) => q.id)).not.toContain(p.id);
+      expect(placesFrom(p.id)).toHaveLength(PLACES.length - 1);
+    }
+  });
+
+  it("changes nothing in the settings when stepped (the choice is only where to go)", () => {
+    expect(settingsPatch("goto", 1, settings())).toBeNull();
+  });
+});
+
+describe("Go to: where the cat appears", () => {
+  it("is on open ground in every place, not inside a wall or in the water", () => {
+    for (const p of PLACES) {
+      const m = regionMap(p.id);
+      const floor = Math.max(heightAt(m.terrainGrid, p.arrive.x, p.arrive.z), supportHeight({ x: p.arrive.x, z: p.arrive.z }, 8 * 0.0155, m.colliders, heightAt(m.terrainGrid, p.arrive.x, p.arrive.z)));
+      expect(isClear({ x: p.arrive.x, z: p.arrive.z }, 8 * 0.0155, m.colliders, m.walkBounds, floor), p.id).toBe(true);
+      expect(surfaceAt(m.terrainGrid, p.arrive.x, p.arrive.z), p.id).not.toBe("water");
+    }
   });
 });

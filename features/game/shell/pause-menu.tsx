@@ -3,8 +3,9 @@
 // row. The rules for all that live in pause-menu-model.ts; this file draws it and reports what happened.
 import { PawPrint } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import type { Travel } from "../player/interactions";
 import type { GameSettings } from "../settings/settings";
-import { buildMenuItems, describeChange, interpretKey, moveSelection, settingsPatch, type MenuItem, type MenuItemId } from "./pause-menu-model";
+import { buildMenuItems, placesFrom, describeChange, interpretKey, moveSelection, settingsPatch, type MenuItem, type MenuItemId } from "./pause-menu-model";
 
 export interface PauseMenuProps {
   settings: GameSettings;
@@ -16,6 +17,10 @@ export interface PauseMenuProps {
   /** Open the pack (what the cat carries). */
   onOpenPack: () => void;
   onLeave: () => void;
+  /** The region the cat is in now: the places on offer are all the others. */
+  region: string;
+  /** Go to the chosen place. */
+  onGoTo: (arrive: Travel) => void;
 }
 
 /** Remembers the latest change of a row, so its value can slide in from the right side. */
@@ -29,9 +34,13 @@ const roleFor = (item: MenuItem) => (item.kind === "toggle" ? "menuitemcheckbox"
 
 const hintFor = (item: MenuItem) => (item.kind === "choice" ? `${item.label}: ${item.value}. Left and right arrows change it.` : undefined);
 
-export function PauseMenu({ settings, onChange, onMove, onResume, onOpenPack, onLeave }: PauseMenuProps) {
+export function PauseMenu({ settings, onChange, onMove, onResume, onOpenPack, onLeave, region, onGoTo }: PauseMenuProps) {
   const titleId = useId();
-  const items = useMemo(() => buildMenuItems(settings), [settings]);
+  // Where "Go to" would take the cat; it starts on the first other place and is only remembered while the menu is open.
+  const places = useMemo(() => placesFrom(region), [region]);
+  const [destinationId, setDestinationId] = useState<string | null>(null);
+  const destination = places.find((p) => p.id === destinationId) ?? places[0];
+  const items = useMemo(() => buildMenuItems(settings, destination), [settings, destination]);
   // Which row is highlighted. The state draws it; the ref is the truth the key handlers read, so a burst of
   // key presses (or a held key) always builds on the row the last press reached, never on a stale one.
   const [selected, setSelected] = useState(0);
@@ -66,13 +75,22 @@ export function PauseMenu({ settings, onChange, onMove, onResume, onOpenPack, on
 
   const change = useCallback(
     (item: MenuItem, direction: 1 | -1) => {
+      if (item.id === "goto") {
+        const at = places.findIndex((p) => p.id === destination?.id);
+        const next = places[moveSelection(at < 0 ? 0 : at, direction, places.length)];
+        if (!next) return;
+        setDestinationId(next.id);
+        setBump((current) => ({ id: item.id, direction, count: (current?.id === item.id ? current.count : 0) + 1 }));
+        setAnnouncement(`Go to: ${next.label}`);
+        return;
+      }
       const patch = settingsPatch(item.id, direction, settings);
       if (!patch) return;
       onChange(patch, direction);
       setBump((current) => ({ id: item.id, direction, count: (current?.id === item.id ? current.count : 0) + 1 }));
       setAnnouncement(describeChange(item.id, settings, patch));
     },
-    [settings, onChange],
+    [settings, onChange, places, destination],
   );
 
   const activate = useCallback(
@@ -80,9 +98,12 @@ export function PauseMenu({ settings, onChange, onMove, onResume, onOpenPack, on
       if (item.id === "resume") onResume();
       else if (item.id === "pack") onOpenPack();
       else if (item.id === "leave") onLeave();
+      else if (item.id === "goto") {
+        if (destination) onGoTo(destination.arrive);
+      }
       else change(item, 1);
     },
-    [change, onResume, onOpenPack, onLeave],
+    [change, onResume, onOpenPack, onLeave, onGoTo, destination],
   );
 
   const onKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {

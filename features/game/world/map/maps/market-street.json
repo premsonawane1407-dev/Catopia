@@ -1951,6 +1951,15 @@
         ],
         "rotationY": 0.35,
         "seed": 1
+      },
+      {
+        "position": [
+          -1.4,
+          0,
+          15.6
+        ],
+        "rotationY": 0.3,
+        "seed": 2
       }
     ],
     "bicycles": [

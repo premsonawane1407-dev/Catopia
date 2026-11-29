@@ -338,7 +338,8 @@ describe("what makes each house its own", () => {
 describe("the notice board, the signpost and the bicycle", () => {
   it("are in the street, solid, and the notice board has its interaction", () => {
     expect(M.worldProps.noticeBoards).toHaveLength(1);
-    expect(M.worldProps.signposts).toHaveLength(1);
+    // One on the middle path and one beside the way south to the beach.
+    expect(M.worldProps.signposts).toHaveLength(2);
     expect(M.worldProps.bicycles).toHaveLength(1);
     for (const prefix of ["notice-board-", "signpost-", "bicycle-"]) expect(M.colliders.some((c) => c.id.startsWith(prefix)), prefix).toBe(true);
     const notice = M.interactables.find((i) => i.id === "notice")!;

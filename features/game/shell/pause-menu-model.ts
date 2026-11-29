@@ -1,6 +1,7 @@
 // The rules of the pause menu, away from the screen: which rows there are, what the arrow keys do on
 // each kind of row, and which setting a row changes. The menu component only draws this and reports clicks.
 import { COAT_PRESETS } from "../cat/coat";
+import type { Travel } from "../player/interactions";
 import type { TimeSetting } from "../render/day-clock";
 import type { GameSettings, MotionSetting, QualitySetting } from "../settings/settings";
 
@@ -34,7 +35,26 @@ export const TIME_CHOICES: readonly Choice<TimeSetting>[] = [
 /** The cats you can play: every coat, by the cat's name. */
 export const CAT_CHOICES: readonly Choice<string>[] = COAT_PRESETS.map((c) => ({ value: c.id, label: `${c.name}, ${c.label.toLowerCase()}` }));
 
-export type MenuItemId = "resume" | "pack" | "cat" | "sound" | "quality" | "motion" | "time" | "stats" | "leave";
+/** A place the pause menu can take the cat to: where it appears is the same spot the ordinary way in leads to. */
+export interface Place {
+  /** The region's id (see world/map/regions.ts). */
+  id: string;
+  label: string;
+  arrive: Travel;
+}
+
+export const PLACES: readonly Place[] = [
+  { id: "market-street", label: "Market Street", arrive: { map: "market-street", x: 1, z: 18.8, direction: 4 } },
+  { id: "meowshore-beach", label: "Meowshore Beach", arrive: { map: "meowshore-beach", x: 37.4, z: 13.4, direction: 6 } },
+  { id: "fishing-shop", label: "Marlin's shop", arrive: { map: "fishing-shop", x: 0, z: 3.7, direction: 4 } },
+  { id: "lighthouse-tower", label: "The lighthouse", arrive: { map: "lighthouse-tower", x: 0, z: 3.2, direction: 4 } },
+  { id: "sea-cave", label: "The sea cave", arrive: { map: "sea-cave", x: 0, z: 9.2, direction: 4 } },
+];
+
+/** The places to choose from while the cat is in `region`: every other place (going to where you already are would do nothing). */
+export const placesFrom = (region: string): Place[] => PLACES.filter((p) => p.id !== region);
+
+export type MenuItemId = "resume" | "pack" | "goto" | "cat" | "sound" | "quality" | "motion" | "time" | "stats" | "leave";
 
 /** An action does something when chosen; a toggle flips on and off; a choice steps through a short list. */
 export type MenuItemKind = "action" | "toggle" | "choice";
@@ -52,10 +72,12 @@ export interface MenuItem {
 const labelOf = <T extends string>(choices: readonly Choice<T>[], value: T) => choices.find((c) => c.value === value)?.label ?? String(value);
 
 /** The rows of the menu, in order, for the current settings. */
-export function buildMenuItems(settings: GameSettings): MenuItem[] {
+export function buildMenuItems(settings: GameSettings, destination?: Place): MenuItem[] {
   return [
     { id: "resume", kind: "action", label: "Resume" },
     { id: "pack", kind: "action", label: "Your pack" },
+    // Left and right pick a place, Enter goes there. Left out when there is nowhere to pick.
+    ...(destination ? [{ id: "goto" as const, kind: "choice" as const, label: "Go to", value: destination.label }] : []),
     { id: "cat", kind: "choice", label: "Your cat", value: labelOf(CAT_CHOICES, settings.cat) },
     { id: "sound", kind: "toggle", label: "Sound", on: !settings.muted, value: settings.muted ? "Off" : "On" },
     { id: "quality", kind: "choice", label: "Picture quality", value: labelOf(QUALITY_CHOICES, settings.quality) },
