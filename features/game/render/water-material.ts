@@ -14,11 +14,12 @@ export const WATER_TEXELS = 40;
 export const WATER_PIXEL_GLSL = /* glsl */ `
 vec3 waterPixel(vec2 xz, float time) {
   vec2 wcell = floor(xz * ${WATER_TEXELS.toFixed(1)}) / ${WATER_TEXELS.toFixed(1)};
-  float ripple = sin(wcell.x * 13.0 + time * 1.3) + sin(wcell.y * 16.0 - time * 1.0) + sin((wcell.x + wcell.y) * 8.0 + time * 0.7);
-  vec3 deepBlue = vec3(0.13, 0.42, 0.66);
-  vec3 midBlue = vec3(0.24, 0.62, 0.84);
-  vec3 lightBlue = vec3(0.52, 0.82, 0.94);
-  vec3 water = ripple < -0.6 ? deepBlue : (ripple < 1.1 ? midBlue : lightBlue);
+  // Stretched sideways: fine ripples run across the water in short streaks, like the reference, not round blobs.
+  float ripple = sin(wcell.x * 5.0 + wcell.y * 2.0 + time * 1.1) + sin(wcell.y * 30.0 - time * 0.9 + sin(wcell.x * 3.0) * 2.0) + sin(wcell.x * 9.0 - wcell.y * 6.0 + time * 0.6);
+  vec3 deepBlue = vec3(0.09, 0.29, 0.50);
+  vec3 midBlue = vec3(0.16, 0.42, 0.64);
+  vec3 lightBlue = vec3(0.36, 0.62, 0.80);
+  vec3 water = ripple < -0.7 ? deepBlue : (ripple < 1.5 ? midBlue : lightBlue);
   // A rare bright glint, on its own cell for a moment.
   float glint = fract(sin(dot(floor(wcell * ${WATER_TEXELS.toFixed(1)}) + floor(time * 0.8), vec2(12.9898, 78.233))) * 43758.5453);
   if (glint > 0.992) water = vec3(0.95, 0.99, 1.0);
@@ -47,6 +48,6 @@ export function createWaterMaterial(): MeshStandardMaterial {
       .replace("#include <color_fragment>", `#include <color_fragment>\n${COLOR}`)
       .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * 0.3;");
   };
-  material.customProgramCacheKey = () => "water-1";
+  material.customProgramCacheKey = () => "water-2";
   return material;
 }

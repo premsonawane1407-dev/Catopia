@@ -52,13 +52,20 @@ export const paintSchema = z
     /** An oval: centre and the two radii. */
     ellipse: z.strictObject({ x: num, z: num, rx: num.positive(), rz: num.positive() }).optional(),
     /**
+     * A smooth winding strip: a curve through the points, each with the strip's width there (a canal that widens into a pond).
+     * `wobble` (world units) nudges the edge about so a shore is not a perfect curve.
+     */
+    path: z.strictObject({ points: z.array(z.tuple([num, num, num.positive()])).min(2).max(60), wobble: num.min(0).max(1.5).default(0) }).optional(),
+    /** A smooth closed outline through the points (a lawn, a landing, a pond), with the same `wobble`. */
+    blob: z.strictObject({ points: z.array(z.tuple([num, num])).min(3).max(60), wobble: num.min(0).max(1.5).default(0) }).optional(),
+    /**
      * A flight of stairs over the rectangle: the height goes from `from` to `to` along `axis` in treads of `tread` world
      * units deep (the first tread is one step up from `from`). Use it with a surface for the stone the steps are made of.
      */
     stairs: z.strictObject({ axis: z.enum(["x", "z"]), from: num.min(0).max(8), to: num.min(0).max(8), tread: num.min(0.125).max(1).default(0.25) }).optional(),
   })
   .refine((p) => p.surface !== undefined || p.height !== undefined || p.stairs !== undefined, { message: "a stroke must change the surface, the height or both" })
-  .refine((p) => p.rect !== undefined || p.circle !== undefined || p.ellipse !== undefined, { message: "a stroke needs a rect, a circle or an ellipse" });
+  .refine((p) => p.rect !== undefined || p.circle !== undefined || p.ellipse !== undefined || p.path !== undefined || p.blob !== undefined, { message: "a stroke needs a rect, a circle, an ellipse, a path or a blob" });
 
 export const houseSchema = z
   .strictObject({
@@ -151,11 +158,20 @@ export const bridgeSchema = z.strictObject({
 export const boatSchema = z.strictObject({ position: vec3, rotationY: num.optional(), scale: num.positive().default(1) });
 
 /**
- * A leafy tree or bush, built in code: an "oak" (thick trunk, branches, a wide layered canopy of leaf clusters in several greens
+ * A leafy tree or bush, built in code ("wood" and "fir" are cheap woodland trees for the edge of the world): an "oak" (thick trunk, branches, a wide layered canopy of leaf clusters in several greens
  * with yellow-green highlights), a smaller "round" tree, a "bush" (a low mound of leaf clusters) or a "flowering" bush. `scale`
  * scales the whole thing; `seed` makes each one different.
  */
-export const treeSchema = z.strictObject({ position: vec3, kind: z.enum(["oak", "round", "bush", "flowering"]).default("oak"), scale: num.min(0.3).max(3).default(1), seed: int });
+export const treeSchema = z.strictObject({ position: vec3, kind: z.enum(["oak", "round", "bush", "flowering", "wood", "fir"]).default("oak"), scale: num.min(0.3).max(3).default(1), seed: int });
+
+/** A clump of reeds with a few cattails at the water's edge (not solid). */
+export const reedSchema = z.strictObject({ position: vec3, radius: num.min(0.2).max(2).default(0.5), seed: int });
+/** A few mossy boulders together on a bank (not solid); `scale` scales the group. */
+export const rockSchema = z.strictObject({ position: vec3, scale: num.min(0.3).max(3).default(1), seed: int });
+/** Lily pads floating on the water, some with a flower; `position` is on the water. */
+export const lilySchema = z.strictObject({ position: vec3, radius: num.min(0.3).max(2.5).default(0.8), seed: int });
+/** A wooden mooring post on a quay or a bank, with a rope ring; `height` is above the ground it stands on. */
+export const postSchema = z.strictObject({ position: vec3, height: num.min(0.3).max(1.6).default(0.6), seed: int });
 
 /** A small dormer window set into a roof's front slope: `position` is the middle of its base on the slope. */
 export const dormerSchema = z.strictObject({ position: vec3, width: num.min(0.2).max(1).default(0.4), roof: z.string().regex(/^#[0-9a-f]{6}$/) });
@@ -228,7 +244,7 @@ export const mapSchema = z.strictObject({
     /** How many times the 128-texel ground tile repeats across the width (the street's cobbles: 13.1 over 40 units). */
     repeat: num.positive(),
     /** Side of one square of the terrain grid, in world units. */
-    cell: num.min(0.1).max(2).default(0.5),
+    cell: num.min(0.025).max(2).default(0.5),
     /** Painted in order, later strokes over earlier ones. */
     paint: z.array(paintSchema).default([]),
   }),
@@ -263,6 +279,10 @@ export const mapSchema = z.strictObject({
     ivy: z.array(ivySchema).default([]),
     bridges: z.array(bridgeSchema).default([]),
     boats: z.array(boatSchema).default([]),
+    reeds: z.array(reedSchema).default([]),
+    rocks: z.array(rockSchema).default([]),
+    lilies: z.array(lilySchema).default([]),
+    posts: z.array(postSchema).default([]),
   }),
   bunting: z.array(buntingSchema),
   posters: z.array(posterSchema),
@@ -301,6 +321,10 @@ export type IvySpec = z.infer<typeof ivySchema>;
 export type SignSpec = z.infer<typeof signSchema>;
 export type BridgeSpec = z.infer<typeof bridgeSchema>;
 export type BoatSpec = z.infer<typeof boatSchema>;
+export type ReedSpec = z.infer<typeof reedSchema>;
+export type RockSpec = z.infer<typeof rockSchema>;
+export type LilySpec = z.infer<typeof lilySchema>;
+export type PostSpec = z.infer<typeof postSchema>;
 export type BuntingString = z.infer<typeof buntingSchema>;
 export type PosterSpec = z.infer<typeof posterSchema>;
 export type MapInteractable = z.infer<typeof interactableSchema>;

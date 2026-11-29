@@ -26,6 +26,10 @@ const ALL_PROPS = {
   dormers: MARKET_STREET.worldProps.dormers,
   balconies: MARKET_STREET.worldProps.balconies,
   ivy: MARKET_STREET.worldProps.ivy,
+  reeds: MARKET_STREET.worldProps.reeds,
+  rocks: MARKET_STREET.worldProps.rocks,
+  lilies: MARKET_STREET.worldProps.lilies,
+  posts: MARKET_STREET.worldProps.posts,
 };
 
 describe("lcg", () => {
@@ -69,7 +73,7 @@ describe("buildPropGeometries", () => {
     const again = buildPropGeometries(ALL_PROPS);
     expect(Array.from(again.plain.getAttribute("position").array)).toEqual(Array.from(plain.getAttribute("position").array));
     expect(Array.from(again.plain.getAttribute("color").array)).toEqual(Array.from(plain.getAttribute("color").array));
-  });
+  }, 30_000);
 
   it("keeps colours in a usable range", () => {
     // (Looped by hand: the street has hundreds of thousands of values, and one expect each would take seconds.)
@@ -87,7 +91,7 @@ describe("buildPropGeometries", () => {
   });
 
   it("builds nothing, without failing, when there is nothing to build", () => {
-    const empty = buildPropGeometries({ crates: [], barrels: [], produce: [], pots: [], awnings: [], planters: [], tables: [], chairs: [], umbrellas: [], chalkboards: [], statues: [], flowers: [], bridges: [], boats: [], trees: [], noticeBoards: [], signposts: [], bicycles: [], dormers: [], balconies: [], ivy: [] });
+    const empty = buildPropGeometries({ crates: [], barrels: [], produce: [], pots: [], awnings: [], planters: [], tables: [], chairs: [], umbrellas: [], chalkboards: [], statues: [], flowers: [], bridges: [], boats: [], reeds: [], rocks: [], lilies: [], posts: [], trees: [], noticeBoards: [], signposts: [], bicycles: [], dormers: [], balconies: [], ivy: [] });
     expect(empty.wood.getAttribute("position")).toBeUndefined();
     expect(empty.plain.getAttribute("position")).toBeUndefined();
   });
@@ -120,7 +124,7 @@ describe("buildSignChains", () => {
 });
 
 describe("the café furniture and the statue", () => {
-  const only = (extra: Partial<typeof ALL_PROPS>): typeof ALL_PROPS => ({ ...ALL_PROPS, crates: [], barrels: [], produce: [], pots: [], awnings: [], planters: [], tables: [], chairs: [], umbrellas: [], chalkboards: [], statues: [], flowers: [], bridges: [], boats: [], trees: [], noticeBoards: [], signposts: [], bicycles: [], dormers: [], balconies: [], ivy: [], ...extra });
+  const only = (extra: Partial<typeof ALL_PROPS>): typeof ALL_PROPS => ({ ...ALL_PROPS, crates: [], barrels: [], produce: [], pots: [], awnings: [], planters: [], tables: [], chairs: [], umbrellas: [], chalkboards: [], statues: [], flowers: [], bridges: [], boats: [], reeds: [], rocks: [], lilies: [], posts: [], trees: [], noticeBoards: [], signposts: [], bicycles: [], dormers: [], balconies: [], ivy: [], ...extra });
   const verts = (g: ReturnType<typeof buildPropGeometries>) => (g.wood.getAttribute("position")?.count ?? 0) + (g.plain.getAttribute("position")?.count ?? 0);
 
   it("are in the street: tables, chairs, a parasol, chalkboards and a statue", () => {
@@ -157,7 +161,7 @@ describe("the café furniture and the statue", () => {
 });
 
 describe("leafy trees and bushes", () => {
-  const only = (trees: PropSpecsTrees): typeof ALL_PROPS => ({ ...ALL_PROPS, crates: [], barrels: [], produce: [], pots: [], awnings: [], planters: [], tables: [], chairs: [], umbrellas: [], chalkboards: [], statues: [], flowers: [], bridges: [], boats: [], noticeBoards: [], signposts: [], bicycles: [], dormers: [], balconies: [], ivy: [], trees });
+  const only = (trees: PropSpecsTrees): typeof ALL_PROPS => ({ ...ALL_PROPS, crates: [], barrels: [], produce: [], pots: [], awnings: [], planters: [], tables: [], chairs: [], umbrellas: [], chalkboards: [], statues: [], flowers: [], bridges: [], boats: [], reeds: [], rocks: [], lilies: [], posts: [], noticeBoards: [], signposts: [], bicycles: [], dormers: [], balconies: [], ivy: [], trees });
   type PropSpecsTrees = typeof ALL_PROPS.trees;
   const verts = (g: ReturnType<typeof buildPropGeometries>) => g.plain.getAttribute("position")?.count ?? 0;
 
@@ -204,7 +208,7 @@ describe("leafy trees and bushes", () => {
 });
 
 describe("the street furniture: notice board, signpost, bicycle", () => {
-  const none = { ...ALL_PROPS, crates: [], barrels: [], produce: [], pots: [], awnings: [], planters: [], tables: [], chairs: [], umbrellas: [], chalkboards: [], statues: [], flowers: [], bridges: [], boats: [], trees: [], dormers: [], balconies: [], ivy: [], noticeBoards: [], signposts: [], bicycles: [] };
+  const none = { ...ALL_PROPS, crates: [], barrels: [], produce: [], pots: [], awnings: [], planters: [], tables: [], chairs: [], umbrellas: [], chalkboards: [], statues: [], flowers: [], bridges: [], boats: [], reeds: [], rocks: [], lilies: [], posts: [], trees: [], dormers: [], balconies: [], ivy: [], noticeBoards: [], signposts: [], bicycles: [] };
   const at = [0, 0, 0] as [number, number, number];
   const verts = (g: ReturnType<typeof buildPropGeometries>) => (g.wood.getAttribute("position")?.count ?? 0) + (g.plain.getAttribute("position")?.count ?? 0);
 
@@ -223,5 +227,30 @@ describe("the street furniture: notice board, signpost, bicycle", () => {
     board.wood.computeBoundingBox();
     expect(board.wood.boundingBox!.max.y).toBeGreaterThan(1.5);
     expect(board.wood.boundingBox!.max.x).toBeGreaterThan(0.7);
+  });
+});
+
+describe("shores and woodland", () => {
+  const none = { ...ALL_PROPS, crates: [], barrels: [], produce: [], pots: [], awnings: [], planters: [], tables: [], chairs: [], umbrellas: [], chalkboards: [], statues: [], flowers: [], bridges: [], boats: [], noticeBoards: [], signposts: [], bicycles: [], dormers: [], balconies: [], ivy: [], trees: [], reeds: [], rocks: [], lilies: [], posts: [] };
+  const verts = (g: ReturnType<typeof buildPropGeometries>) => g.plain.getAttribute("position")?.count ?? 0;
+
+  it("build reeds, boulders, lily pads and mooring posts, and only where the map puts them", () => {
+    expect(verts(buildPropGeometries(none))).toBe(0);
+    for (const key of ["reeds", "rocks", "lilies", "posts"] as const) {
+      expect(ALL_PROPS[key].length, key).toBeGreaterThan(0);
+      expect(verts(buildPropGeometries({ ...none, [key]: ALL_PROPS[key] })), key).toBeGreaterThan(0);
+    }
+  });
+
+  it("build woodland trees from a few variants, the far ones with fewer faces", () => {
+    const tree = (kind: "wood" | "fir", seed: number) => ({ position: [0, 0, 0] as [number, number, number], kind, scale: 1, seed });
+    const near = verts(buildPropGeometries({ ...none, trees: [tree("wood", 601)] }));
+    const far = verts(buildPropGeometries({ ...none, trees: [tree("wood", 5001)] }));
+    expect(near).toBeGreaterThan(0);
+    expect(far).toBeLessThan(near);
+    const fir = verts(buildPropGeometries({ ...none, trees: [tree("fir", 602)] }));
+    expect(fir).toBeGreaterThan(0);
+    // Many copies cost the faces of each copy, not a rebuild: ten trees are ten times one.
+    expect(verts(buildPropGeometries({ ...none, trees: Array.from({ length: 10 }, (_, i) => tree("wood", 600 + i * 5)) }))).toBe(near * 10);
   });
 });

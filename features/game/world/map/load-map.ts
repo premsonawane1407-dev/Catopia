@@ -11,7 +11,7 @@ import { buildHouse, type WindowSpec } from "./build-house";
 import { BARREL, BICYCLE, BUSH, CHAIR, CHALKBOARD, NOTICE_BOARD, SIGNPOST, TREE_TRUNK, CRATE_RADIUS_PER_SIZE, HOUSE_HEIGHT, LAMP_POST, PIECE_PROFILES, POT, TABLE, UMBRELLA_POLE } from "./collision-profiles";
 import { heightAt, heightColliders, rasterizeTerrain, waterColliders, type TerrainGrid } from "./terrain";
 import { deckHeight } from "../stone-geometry";
-import { mapSchema, type AwningSpec, type BarrelSpec, type BuntingString, type BalconySpec, type BicycleSpec, type BoatSpec, type NoticeBoardSpec, type SignpostSpec, type BridgeSpec, type DormerSpec, type IvySpec, type SignSpec, type TreeSpec, type ChairSpec, type ChalkboardSpec, type CrateSpec, type FlowerClusterSpec, type StatueSpec, type TableSpec, type UmbrellaSpec, type MapCamera, type MapData, type PlanterSpec, type PosterSpec, type PotSpec, type ProduceSpec } from "./map-schema";
+import { mapSchema, type AwningSpec, type BarrelSpec, type BuntingString, type BalconySpec, type BicycleSpec, type BoatSpec, type ReedSpec, type RockSpec, type LilySpec, type PostSpec, type NoticeBoardSpec, type SignpostSpec, type BridgeSpec, type DormerSpec, type IvySpec, type SignSpec, type TreeSpec, type ChairSpec, type ChalkboardSpec, type CrateSpec, type FlowerClusterSpec, type StatueSpec, type TableSpec, type UmbrellaSpec, type MapCamera, type MapData, type PlanterSpec, type PosterSpec, type PotSpec, type ProduceSpec } from "./map-schema";
 
 export class MapError extends Error {
   constructor(
@@ -52,6 +52,10 @@ export interface PropSpecs {
   ivy: readonly IvySpec[];
   bridges: readonly BridgeSpec[];
   boats: readonly BoatSpec[];
+  reeds: readonly ReedSpec[];
+  rocks: readonly RockSpec[];
+  lilies: readonly LilySpec[];
+  posts: readonly PostSpec[];
 }
 
 /** Where a window's sill is, within its floor, for each kind of window (the flower box sits just under it). */
@@ -332,6 +336,10 @@ export function loadMap(raw: unknown): LoadedMap {
     ivy: [...liftProp(data.props.ivy), ...houseIvy],
     bridges: liftProp(data.props.bridges),
     boats: liftProp(data.props.boats),
+    reeds: liftProp(data.props.reeds),
+    rocks: liftProp(data.props.rocks),
+    lilies: liftProp(data.props.lilies),
+    posts: liftProp(data.props.posts),
   };
 
   const colliders = [
@@ -361,8 +369,8 @@ export function loadMap(raw: unknown): LoadedMap {
     glows,
     worldGlows: glows.filter((g) => g.kind !== "foreground"),
     framingGlows: glows.filter((g) => g.kind === "foreground"),
-    worldProps: { crates: framing(props.crates, false), barrels: framing(props.barrels, false), produce: props.produce, pots: framing(props.pots, false), awnings: framing(props.awnings, false), planters, tables: props.tables, chairs: props.chairs, umbrellas: props.umbrellas, chalkboards: props.chalkboards, statues: props.statues, flowers: props.flowers, trees: props.trees, noticeBoards: props.noticeBoards, signposts: props.signposts, bicycles: props.bicycles, dormers: props.dormers, balconies: props.balconies, ivy: props.ivy, bridges: props.bridges, boats: props.boats },
-    framingProps: { crates: framing(props.crates, true), barrels: framing(props.barrels, true), produce: [], pots: framing(props.pots, true), awnings: framing(props.awnings, true), planters: [], tables: [], chairs: [], umbrellas: [], chalkboards: [], statues: [], flowers: [], trees: [], noticeBoards: [], signposts: [], bicycles: [], dormers: [], balconies: [], ivy: [], bridges: [], boats: [] },
+    worldProps: { crates: framing(props.crates, false), barrels: framing(props.barrels, false), produce: props.produce, pots: framing(props.pots, false), awnings: framing(props.awnings, false), planters, tables: props.tables, chairs: props.chairs, umbrellas: props.umbrellas, chalkboards: props.chalkboards, statues: props.statues, flowers: props.flowers, trees: props.trees, noticeBoards: props.noticeBoards, signposts: props.signposts, bicycles: props.bicycles, dormers: props.dormers, balconies: props.balconies, ivy: props.ivy, bridges: props.bridges, boats: props.boats, reeds: props.reeds, rocks: props.rocks, lilies: props.lilies, posts: props.posts },
+    framingProps: { crates: framing(props.crates, true), barrels: framing(props.barrels, true), produce: [], pots: framing(props.pots, true), awnings: framing(props.awnings, true), planters: [], tables: [], chairs: [], umbrellas: [], chalkboards: [], statues: [], flowers: [], trees: [], noticeBoards: [], signposts: [], bicycles: [], dormers: [], balconies: [], ivy: [], bridges: [], boats: [], reeds: [], rocks: [], lilies: [], posts: [] },
     bunting: data.bunting.map((b) => ({ ...b, from: lift(b.from as Vec3), to: lift(b.to as Vec3) })),
     posters: data.posters.map((p) => ({ ...p, position: lift(p.position as Vec3) })),
     sign: data.sign ? lift(data.sign.position as Vec3) : null,

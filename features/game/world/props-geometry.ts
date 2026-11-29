@@ -2,12 +2,15 @@
 // materials: `wood` (crates and barrels, which wear the plank pattern) and `plain` (iron hoops, fruit,
 // flower pots). Colour is baked into the vertices, so a whole market of props costs two draw calls.
 import { BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Float32BufferAttribute, IcosahedronGeometry, LatheGeometry, Matrix4, SphereGeometry, TorusGeometry, Vector2 } from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Vec3 } from "./stage-constants";
 import type { PropSpecs } from "./map/load-map";
 import type { BuntingString } from "./map/map-schema";
 import { placementMatrix } from "./static-batch";
 import { archHeight, deckHeight, face } from "./stone-geometry";
+import { PartList, lcg } from "./part-list";
+import { buildShore } from "./shore-geometry";
+
+export { lcg };
 
 export interface PropGeometries {
   /** Masonry: bridges. It wears the stone pattern. */
@@ -26,46 +29,6 @@ const LEAVES = "#3f7a3a";
 const FRUIT_COLORS = ["#d23b2a", "#f08a24", "#7a3a8a", "#6aa84f", "#e8c33a", "#c9506a"];
 const FLOWER_COLORS = ["#f06a8a", "#f4d03f", "#f4f0e0", "#a56be0", "#ff9a3c"];
 const BUNTING_COLORS = ["#d9573b", "#f0b441", "#3a9a8a", "#e9e0c8", "#c9506a"];
-
-/** The small repeatable random sequence the Phase 0 look test used, so the props look the way they were approved. */
-export function lcg(start: number): () => number {
-  let s = start;
-  return () => {
-    s = (s * 9301 + 49297) % 233280;
-    return s / 233280;
-  };
-}
-
-/** Collects pieces, bakes a colour into each one's vertices and merges them. */
-class PartList {
-  private readonly parts: BufferGeometry[] = [];
-
-  add(source: BufferGeometry, color: string | Color, matrix?: Matrix4): void {
-    // The primitives mix indexed and plain triangle lists; merging needs them all the same.
-    const geometry = source.index ? source.toNonIndexed() : source.clone();
-    if (matrix) geometry.applyMatrix4(matrix);
-    const c = typeof color === "string" ? new Color(color) : color;
-    const count = geometry.getAttribute("position").count;
-    const colors = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      colors[i * 3] = c.r;
-      colors[i * 3 + 1] = c.g;
-      colors[i * 3 + 2] = c.b;
-    }
-    geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
-    this.parts.push(geometry);
-  }
-
-  merge(): BufferGeometry {
-    if (this.parts.length === 0) return new BufferGeometry();
-    const merged = mergeGeometries(this.parts, false);
-    for (const part of this.parts) part.dispose();
-    if (!merged) throw new Error("Could not merge the prop geometry: attributes differ");
-    merged.computeBoundingBox();
-    merged.computeBoundingSphere();
-    return merged;
-  }
-}
 
 const lathe = (points: [number, number][], segments: number) => new LatheGeometry(points.map(([r, y]) => new Vector2(r, y)), segments);
 
@@ -175,6 +138,7 @@ export function buildPropGeometries(specs: PropSpecs): PropGeometries {
   buildCafeProps(specs, wood, plain);
   buildFlowerClusters(specs, plain);
   buildTrees(specs, plain);
+  buildShore(specs, plain);
   buildHouseDetails(specs, wood, plain);
   buildStreetFurniture(specs, wood, plain);
   buildBridges(specs, stone);
@@ -346,6 +310,11 @@ function buildHouseDetails(specs: PropSpecs, wood: PartList, plain: PartList): v
 }
 
 const BARK = ["#6b4a2e", "#5c3f27"];
+/** How many different woodland trees of each kind are built; the rest are copies turned about. */
+const WOODLAND_VARIANTS = 5;
+/** A tree whose seed is this or more is distant woodland: the same shape with simpler lobes (a map marks its far trees this way). */
+export const FAR_TREE_SEED = 5000;
+const FIR_GREENS = ["#2f5d3a", "#356b3f", "#2a5236", "#3c7446"];
 const CANOPY_DARK = ["#24562a", "#2b6330"];
 const CANOPY_MID = ["#2f6b2e", "#3a7d34", "#45903a", "#3d8236"];
 const CANOPY_LIGHT = ["#55a043", "#62ab48", "#6fb44c"];
@@ -358,6 +327,18 @@ const CANOPY_GOLD = ["#8cb84a", "#9ec24f", "#b0cc58"];
  */
 function buildTrees(specs: PropSpecs, plain: PartList): void {
   const blob = new IcosahedronGeometry(1, 1);
+  // Distant woodland uses 20-face lobes shaded as if they were round (each vertex's normal points away from the centre).
+  const blobFar = new IcosahedronGeometry(1, 0);
+  {
+    const p = blobFar.getAttribute("position");
+    const n = blobFar.getAttribute("normal");
+    for (let i = 0; i < p.count; i++) {
+      const len = Math.hypot(p.getX(i), p.getY(i), p.getZ(i)) || 1;
+      n.setXYZ(i, p.getX(i) / len, p.getY(i) / len, p.getZ(i) / len);
+    }
+  }
+  const blobLow = new IcosahedronGeometry(1, 1);
+  const fir = new ConeGeometry(1, 1.1, 11);
   const trunkShape = lathe([[0, 0], [0.3, 0], [0.26, 0.08], [0.18, 0.4], [0.14, 1.2], [0.12, 1.7], [0, 1.7]], 9);
   const limb = new CylinderGeometry(0.045, 0.07, 1, 6);
   const pick = (rand: () => number, list: string[]) => list[Math.floor(rand() * list.length)];
@@ -373,6 +354,34 @@ function buildTrees(specs: PropSpecs, plain: PartList): void {
       const tone = top > 0.75 && rand() < 0.35 ? pick(rand, CANOPY_GOLD) : top > 0.5 ? pick(rand, CANOPY_LIGHT) : top > 0.2 ? pick(rand, CANOPY_MID) : pick(rand, CANOPY_DARK);
       plain.add(blob, vary(tone, rand), g.clone().multiply(new Matrix4().makeTranslation(cx + Math.cos(a) * d, cy + lift, cz + Math.sin(a) * d)).multiply(new Matrix4().makeRotationY(rand() * 6)).multiply(new Matrix4().makeScale(r, r * 0.82, r)));
     }
+  };
+  const woodland = new Map<string, BufferGeometry>();
+  const woodTree = (kind: "wood" | "fir", variant: number, far: boolean): BufferGeometry => {
+    const key = kind + variant + (far ? "-far" : "");
+    const cached = woodland.get(key);
+    if (cached) return cached;
+    const parts = new PartList();
+    const rand = lcg((variant + (kind === "fir" ? 17 : 3)) * 5113 + 41);
+    parts.add(trunkShape, pick(rand, BARK), new Matrix4().makeScale(0.7, kind === "fir" ? 0.9 : 0.75, 0.7));
+    if (kind === "fir") {
+      const tiers = 4;
+      for (let i = 0; i < tiers; i++) {
+        const w = 0.95 - i * 0.2;
+        parts.add(fir, vary(pick(rand, FIR_GREENS), rand), new Matrix4().makeTranslation(0, 0.9 + i * 0.62, 0).multiply(new Matrix4().makeRotationY(rand() * 6)).multiply(new Matrix4().makeScale(w, 0.85 + (i === tiers - 1 ? 0.2 : 0), w)));
+      }
+    } else {
+      for (let i = 0; i < 7; i++) {
+        const angle = (i / 7) * Math.PI * 2 + rand();
+        const d = i === 0 ? 0 : 0.5 + rand() * 0.3;
+        const y = 1.9 + (i === 0 ? 0.6 : (rand() - 0.4) * 0.7);
+        const r = i === 0 ? 0.95 : 0.6 + rand() * 0.3;
+        const tone = y > 2.3 ? pick(rand, CANOPY_LIGHT) : y > 1.9 ? pick(rand, CANOPY_MID) : pick(rand, CANOPY_DARK);
+        parts.add(far ? blobFar : blobLow, vary(tone, rand), new Matrix4().makeTranslation(Math.cos(angle) * d, y, Math.sin(angle) * d).multiply(new Matrix4().makeRotationY(rand() * 6)).multiply(new Matrix4().makeScale(r, r * 0.85, r)));
+      }
+    }
+    const merged = parts.merge();
+    woodland.set(key, merged);
+    return merged;
   };
   for (const t of specs.trees) {
     const g = placementMatrix({ position: t.position, scale: t.scale });
@@ -394,6 +403,11 @@ function buildTrees(specs: PropSpecs, plain: PartList): void {
           plain.add(bloom, new Color(palette[i % 2]).multiplyScalar(1.15), g.clone().multiply(new Matrix4().makeTranslation(Math.cos(a) * d, y, Math.sin(a) * d)).multiply(new Matrix4().makeScale(0.034, 0.034, 0.034)));
         }
       }
+      continue;
+    }
+    if (t.kind === "wood" || t.kind === "fir") {
+      // Woodland trees for the edge of the world: a handful of variants are built once and stamped, so a whole forest is cheap.
+      plain.addBaked(woodTree(t.kind, t.seed % WOODLAND_VARIANTS, t.seed >= FAR_TREE_SEED), placementMatrix({ position: t.position, scale: t.scale, rotationY: t.seed * 2.4 }));
       continue;
     }
     const oak = t.kind === "oak";

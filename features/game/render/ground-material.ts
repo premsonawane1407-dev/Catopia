@@ -3,8 +3,8 @@
 // tile, and then looks at the four neighbouring squares to draw the edges between surfaces by hand, in whole
 // texels: a stone kerb where a built surface meets grass, earth or a flower bed, a wide kerb and a dark wet line
 // where land meets water, ragged tufts where grass meets stone. Water is the same pixel water as the fountain's.
-import { DataTexture, MeshStandardMaterial, NearestFilter, RedFormat, UnsignedByteType, type Texture } from "three";
-import type { TerrainGrid } from "../world/map/terrain";
+import { DataTexture, MeshStandardMaterial, NearestFilter, RGFormat, UnsignedByteType, type Texture } from "three";
+import { shoreDistances, type TerrainGrid } from "../world/map/terrain";
 import { makeBedTexture, makeDirtTexture, makeGrassTexture, makePavingTexture, makeRoadTexture } from "./ground-textures";
 import { TEXELS_PER_UNIT, makeCobblePixel } from "./pixel-textures";
 import { WATER_PIXEL_GLSL, waterUniforms } from "./water-material";
@@ -24,8 +24,15 @@ export function createGroundTextures(): GroundTextures {
   return { ...t, dispose: () => Object.values(t).forEach((x) => x.dispose()) };
 }
 
+/** Two bytes a square: which surface it is, and how far it is from the other side of the shore (see shoreDistances). */
 export function createTerrainTexture(grid: TerrainGrid): DataTexture {
-  const texture = new DataTexture(grid.data, grid.cols, grid.rows, RedFormat, UnsignedByteType);
+  const shore = shoreDistances(grid);
+  const packed = new Uint8Array(grid.cols * grid.rows * 2);
+  for (let i = 0; i < grid.data.length; i++) {
+    packed[i * 2] = grid.data[i];
+    packed[i * 2 + 1] = shore[i];
+  }
+  const texture = new DataTexture(packed, grid.cols, grid.rows, RGFormat, UnsignedByteType);
   texture.magFilter = NearestFilter;
   texture.minFilter = NearestFilter;
   texture.generateMipmaps = false;
@@ -53,10 +60,10 @@ ${WATER_PIXEL_GLSL}
 
 float gHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 vec3 gLin(vec3 c) { return pow(c, vec3(2.2)); }
-int gCell(ivec2 c) {
-  c = clamp(c, ivec2(0), ivec2(int(uTerrainInfo.z) - 1, int(uTerrainInfo.w) - 1));
-  return int(texelFetch(uTerrain, c, 0).r * 255.0 + 0.5);
-}
+ivec2 gClamp(ivec2 c) { return clamp(c, ivec2(0), ivec2(int(uTerrainInfo.z) - 1, int(uTerrainInfo.w) - 1)); }
+int gCell(ivec2 c) { return int(texelFetch(uTerrain, gClamp(c), 0).r * 255.0 + 0.5); }
+// How far this square is from the other side of the shore, in world units.
+float gShore(ivec2 c) { return texelFetch(uTerrain, gClamp(c), 0).g * 2.55; }
 bool gSoft(int s) { return s == 3 || s == 4 || s == 5; }
 int gRank(int s) { return s == 6 ? 0 : (gSoft(s) ? 1 : (s == 1 ? 5 : 4)); }
 
@@ -108,10 +115,33 @@ const FRAGMENT_COLOR = /* glsl */ `
   vec3 gcol = gSurface(gs, vGroundWorld.xz * uTile, gq);
   vec2 gd0 = gf * uCell;
   vec2 gd1 = (1.0 - gf) * uCell;
+  // The squares are fine, so an edge looks one and two squares out.
   gEdge(gs, gCell(gc + ivec2(-1, 0)), gd0.x, gq, gcol);
   gEdge(gs, gCell(gc + ivec2(1, 0)), gd1.x, gq, gcol);
   gEdge(gs, gCell(gc + ivec2(0, -1)), gd0.y, gq, gcol);
   gEdge(gs, gCell(gc + ivec2(0, 1)), gd1.y, gq, gcol);
+  gEdge(gs, gCell(gc + ivec2(-2, 0)), gd0.x + uCell, gq, gcol);
+  gEdge(gs, gCell(gc + ivec2(2, 0)), gd1.x + uCell, gq, gcol);
+  gEdge(gs, gCell(gc + ivec2(0, -2)), gd0.y + uCell, gq, gcol);
+  gEdge(gs, gCell(gc + ivec2(0, 2)), gd1.y + uCell, gq, gcol);
+  // The shore itself: water goes from pale shallows to deep blue with foam lapping the bank, and a bank of grass or earth gets a
+  // ragged fringe of sand and pebbles where it meets the water.
+  float gsd = gShore(gc);
+  float gh = gHash(floor(gq * ${TEXELS}) + 7.0);
+  if (gs == 6) {
+    float depth = smoothstep(0.08, 1.5, gsd);
+    vec3 shallow = gcol * vec3(1.12, 1.1, 0.96) + gLin(vec3(0.05, 0.1, 0.07));
+    vec3 deep = gcol * vec3(0.72, 0.82, 1.0);
+    gcol = mix(shallow, deep, depth);
+    float lap = 0.075 + 0.04 * sin(uGroundTime * 1.4 + gq.x * 4.0 + gq.y * 3.0);
+    if (gsd < lap * (0.55 + 0.9 * gh)) gcol = mix(gcol, gLin(vec3(0.92, 0.97, 1.0)), 0.7);
+  } else if (gSoft(gs) && gsd < 0.46) {
+    float reach = 0.14 + 0.3 * gHash(floor(gq * ${TEXELS} * 0.45) + 3.0);
+    if (gsd < reach) {
+      vec3 sand = gh > 0.86 ? gLin(vec3(0.62, 0.6, 0.56)) : gLin(vec3(0.78, 0.7, 0.5)) * (0.9 + 0.2 * gh);
+      gcol = mix(gcol, sand, gsd < reach * 0.7 ? 0.95 : 0.55);
+    }
+  }
   diffuseColor.rgb = gcol;
 `;
 
@@ -144,6 +174,6 @@ export function createGroundMaterial({ textures, terrain, grid, tile }: GroundMa
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGroundWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;");
     shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>\n${FRAGMENT_COMMON}`).replace("#include <color_fragment>", `#include <color_fragment>\n${FRAGMENT_COLOR}`);
   };
-  material.customProgramCacheKey = () => "ground-1";
+  material.customProgramCacheKey = () => "ground-3";
   return material;
 }

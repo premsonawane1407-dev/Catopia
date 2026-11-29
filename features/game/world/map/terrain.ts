@@ -4,6 +4,7 @@
 // (is there water here? how high is the floor? what can the cat walk onto?). Plain data and maths, no rendering.
 import type { Collider } from "../../player/colliders";
 import { SURFACES, type MapData, type Surface } from "./map-schema";
+import { strokeShape } from "./terrain-shapes";
 
 export interface TerrainGrid {
   cols: number;
@@ -34,21 +35,25 @@ export function rasterizeTerrain(terrain: MapData["terrain"]): TerrainGrid {
   const height = new Float32Array(cols * rows);
   for (const stroke of terrain.paint) {
     const surface = stroke.surface === undefined ? null : surfaceIndex(stroke.surface);
-    for (let r = 0; r < rows; r++) {
+    const shape = strokeShape(stroke);
+    // Only the squares near the stroke are visited.
+    const c0 = Math.max(0, Math.floor((shape.minX - minX) / cell) - 1);
+    const c1 = Math.min(cols - 1, Math.ceil((shape.maxX - minX) / cell) + 1);
+    const r0 = Math.max(0, Math.floor((shape.minZ - minZ) / cell) - 1);
+    const r1 = Math.min(rows - 1, Math.ceil((shape.maxZ - minZ) / cell) + 1);
+    for (let r = r0; r <= r1; r++) {
       const z = minZ + (r + 0.5) * cell;
-      for (let c = 0; c < cols; c++) {
+      for (let c = c0; c <= c1; c++) {
         const x = minX + (c + 0.5) * cell;
-        const inRect = stroke.rect && x >= stroke.rect.minX && x <= stroke.rect.maxX && z >= stroke.rect.minZ && z <= stroke.rect.maxZ;
-        const inCircle = stroke.circle && Math.hypot(x - stroke.circle.x, z - stroke.circle.z) <= stroke.circle.r;
-        const inEllipse = stroke.ellipse && ((x - stroke.ellipse.x) / stroke.ellipse.rx) ** 2 + ((z - stroke.ellipse.z) / stroke.ellipse.rz) ** 2 <= 1;
-        if (!inRect && !inCircle && !inEllipse) continue;
+        if (!shape.has(x, z)) continue;
         const i = r * cols + c;
         if (surface !== null) data[i] = surface;
         if (stroke.height !== undefined) height[i] = stroke.height;
         if (stroke.stairs) {
           const { axis, from, to, tread } = stroke.stairs;
-          const lo = stroke.rect ? (axis === "x" ? stroke.rect.minX : stroke.rect.minZ) : stroke.circle ? (axis === "x" ? stroke.circle.x - stroke.circle.r : stroke.circle.z - stroke.circle.r) : axis === "x" ? stroke.ellipse!.x - stroke.ellipse!.rx : stroke.ellipse!.z - stroke.ellipse!.rz;
-          const hi = stroke.rect ? (axis === "x" ? stroke.rect.maxX : stroke.rect.maxZ) : stroke.circle ? (axis === "x" ? stroke.circle.x + stroke.circle.r : stroke.circle.z + stroke.circle.r) : axis === "x" ? stroke.ellipse!.x + stroke.ellipse!.rx : stroke.ellipse!.z + stroke.ellipse!.rz;
+          // The flight runs over the stroke's bounding box (a rectangle's own sides, a disc's or oval's diameter).
+          const lo = axis === "x" ? shape.minX : shape.minZ;
+          const hi = axis === "x" ? shape.maxX : shape.maxZ;
           const treads = Math.max(1, Math.round((hi - lo) / tread));
           const k = Math.min(treads - 1, Math.max(0, Math.floor(((axis === "x" ? x : z) - lo) / ((hi - lo) / treads))));
           height[i] = from + ((to - from) * (k + 1)) / treads;
@@ -144,4 +149,56 @@ export function heightColliders(grid: TerrainGrid): Collider[] {
     (n) => `ground-${n}`,
     (i) => grid.height[i],
   );
+}
+
+/**
+ * For every square, how far it is (in world units, times 100, at most 255) from the other side of the shore: a water square's
+ * distance to the nearest land, a land square's distance to the nearest water. The ground shader uses it to paint shallows and foam
+ * on the water and a sandy fringe on the bank. A two-pass sweep, so it is cheap even on a fine grid.
+ */
+export function shoreDistances(grid: TerrainGrid): Uint8Array {
+  const { cols, rows, cell } = grid;
+  const water = surfaceIndex("water");
+  const DIAG = Math.SQRT2;
+  const BIG = 1e6;
+  // d[i] is the distance in squares to the nearest square of the other kind.
+  const d = new Float32Array(cols * rows);
+  for (let i = 0; i < d.length; i++) d[i] = BIG;
+  // Squares touching a square of the other kind are half a square from it.
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const i = r * cols + c;
+      const isWater = grid.data[i] === water;
+      const other = (cc: number, rr: number) => cc >= 0 && rr >= 0 && cc < cols && rr < rows && (grid.data[rr * cols + cc] === water) !== isWater;
+      if (other(c - 1, r) || other(c + 1, r) || other(c, r - 1) || other(c, r + 1)) d[i] = 0.5;
+    }
+  }
+  const relax = (i: number, c: number, r: number, dc: number, dr: number, w: number) => {
+    const cc = c + dc;
+    const rr = r + dr;
+    if (cc < 0 || rr < 0 || cc >= cols || rr >= rows) return;
+    const v = d[rr * cols + cc] + w;
+    if (v < d[i]) d[i] = v;
+  };
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const i = r * cols + c;
+      relax(i, c, r, -1, 0, 1);
+      relax(i, c, r, 0, -1, 1);
+      relax(i, c, r, -1, -1, DIAG);
+      relax(i, c, r, 1, -1, DIAG);
+    }
+  }
+  for (let r = rows - 1; r >= 0; r--) {
+    for (let c = cols - 1; c >= 0; c--) {
+      const i = r * cols + c;
+      relax(i, c, r, 1, 0, 1);
+      relax(i, c, r, 0, 1, 1);
+      relax(i, c, r, 1, 1, DIAG);
+      relax(i, c, r, -1, 1, DIAG);
+    }
+  }
+  const out = new Uint8Array(cols * rows);
+  for (let i = 0; i < out.length; i++) out[i] = Math.min(255, Math.round(d[i] * cell * 100));
+  return out;
 }

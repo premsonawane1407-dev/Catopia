@@ -2,6 +2,8 @@
 // world units) plus the edge of the walkable area. The cat is a circle; a move that ends inside something is
 // pushed back out the shortest way, which makes it slide along walls instead of sticking to them.
 
+import { collidersNear } from "./collider-index";
+
 export interface BoxCollider {
   kind: "box";
   id: string;
@@ -86,9 +88,12 @@ const isBelowCat = (c: Collider, y: number): boolean => c.height !== undefined &
  */
 export function resolveCollisions(p: Point, radius: number, colliders: readonly Collider[], bounds: Bounds, y = 0): Point {
   let pos = p;
+  // Only what is near can touch the cat (a push moves it by about its own size, so a generous margin covers the passes).
+  const reach = radius + 1.2;
+  const near = collidersNear(colliders, p.x - reach, p.x + reach, p.z - reach, p.z + reach);
   for (let pass = 0; pass < 8; pass++) {
     let moved = false;
-    for (const c of colliders) {
+    for (const c of near) {
       if (isBelowCat(c, y)) continue;
       const next = pushOut(pos, radius, c);
       if (next !== pos) {
@@ -124,7 +129,8 @@ function overFootprint(p: Point, c: Collider, margin: number): boolean {
  */
 export function supportHeight(p: Point, radius: number, colliders: readonly Collider[], y: number): number {
   let best = 0;
-  for (const c of colliders) {
+  const reach = radius * 0.7;
+  for (const c of collidersNear(colliders, p.x - reach, p.x + reach, p.z - reach, p.z + reach)) {
     if (c.height === undefined) continue;
     if (c.height > y + STEP_UP) continue;
     if (c.height > best && overFootprint(p, c, radius * 0.7)) best = c.height;
@@ -137,9 +143,13 @@ export function platformAhead(p: Point, dx: number, dz: number, radius: number, 
   const len = Math.hypot(dx, dz);
   if (len < 1e-6) return 0;
   let best = 0;
+  const ex = p.x + (dx / len) * reach;
+  const ez = p.z + (dz / len) * reach;
+  const margin = radius * 0.5;
+  const near = collidersNear(colliders, Math.min(p.x, ex) - margin, Math.max(p.x, ex) + margin, Math.min(p.z, ez) - margin, Math.max(p.z, ez) + margin);
   for (let d = radius; d <= reach + 1e-9; d += 0.08) {
     const q = { x: p.x + (dx / len) * d, z: p.z + (dz / len) * d };
-    for (const c of colliders) {
+    for (const c of near) {
       if (c.height === undefined || c.height <= y + 0.03) continue;
       if (c.height > best && overFootprint(q, c, radius * 0.5)) best = c.height;
     }

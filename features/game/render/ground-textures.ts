@@ -107,11 +107,26 @@ export function makeGrassTexture(seed = 35): DataTexture {
 /** Bare earth: dry brown with pebbles, ruts and the odd stalk. */
 export function makeDirtTexture(seed = 37): DataTexture {
   return dataTexture(SIZE, seed, true, (set, rand) => {
-    const tones: RGB[] = [[138, 106, 76], [126, 96, 68], [148, 116, 84], [118, 90, 64]];
+    // Packed earth: soft blotches of lighter and darker brown (tileable value noise, in a few flat tones, like pixel art), not a regular pattern.
+    const tones: RGB[] = [[116, 88, 62], [126, 96, 68], [136, 104, 74], [146, 114, 82], [156, 124, 90]];
+    const lattice = (n: number) => Array.from({ length: n * n }, () => rand());
+    const coarse = lattice(8);
+    const fine = lattice(32);
+    const sample = (grid: number[], n: number, x: number, y: number) => {
+      const fx = (x / SIZE) * n;
+      const fy = (y / SIZE) * n;
+      const ix = Math.floor(fx);
+      const iy = Math.floor(fy);
+      const u = (fx - ix) * (fx - ix) * (3 - 2 * (fx - ix));
+      const v = (fy - iy) * (fy - iy) * (3 - 2 * (fy - iy));
+      const at = (a: number, b: number) => grid[(((b % n) + n) % n) * n + (((a % n) + n) % n)];
+      return at(ix, iy) * (1 - u) * (1 - v) + at(ix + 1, iy) * u * (1 - v) + at(ix, iy + 1) * (1 - u) * v + at(ix + 1, iy + 1) * u * v;
+    };
     for (let y = 0; y < SIZE; y++) {
       for (let x = 0; x < SIZE; x++) {
-        const t = tones[((x >> 3) * 5 + (y >> 3) * 11) % tones.length];
-        put(set, x, y, shade(t, 0.93 + rand() * 0.14));
+        const v = sample(coarse, 8, x, y) * 0.65 + sample(fine, 32, x, y) * 0.35;
+        const t = tones[Math.min(tones.length - 1, Math.max(0, Math.floor(v * tones.length * 1.15 - 0.1)))];
+        put(set, x, y, shade(t, 0.96 + rand() * 0.08));
       }
     }
     for (let i = 0; i < 70; i++) {

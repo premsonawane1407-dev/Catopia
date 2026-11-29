@@ -28,11 +28,14 @@ export function Ground({ terrain, grid, surfaces }: { terrain: MapData["terrain"
   const material = useMemo(() => createGroundMaterial({ textures, terrain: index, grid, tile: terrain.repeat / terrain.size[0] }), [textures, index, grid, terrain.repeat, terrain.size]);
   const geometry = useMemo(() => buildTerrainGeometry(grid), [grid]);
   const wallMaterial = useMemo(() => createSurfaceMaterial({ profile: "stone", textures: surfaces, tint: [0.78, 0.72, 0.64] }), [surfaces]);
+  // The coping along the top of every wall is a little lighter, like freshly cut stone.
+  const capMaterial = useMemo(() => createSurfaceMaterial({ profile: "stone", textures: surfaces, tint: [0.84, 0.8, 0.72] }), [surfaces]);
   useEffect(() => () => textures.dispose(), [textures]);
   useEffect(() => () => index.dispose(), [index]);
   useEffect(() => () => material.dispose(), [material]);
-  useEffect(() => () => [geometry.tops, geometry.risers].forEach((g) => g.dispose()), [geometry]);
+  useEffect(() => () => [geometry.tops, geometry.risers, geometry.caps].forEach((g) => g.dispose()), [geometry]);
   useEffect(() => () => wallMaterial.dispose(), [wallMaterial]);
+  useEffect(() => () => capMaterial.dispose(), [capMaterial]);
   return (
     <group>
       <mesh rotation-x={-Math.PI / 2} position={[terrain.center?.[0] ?? 0, 0, terrain.center?.[1] ?? 0]} receiveShadow material={material}>
@@ -40,6 +43,7 @@ export function Ground({ terrain, grid, surfaces }: { terrain: MapData["terrain"
       </mesh>
       {geometry.topCount > 0 && <mesh geometry={geometry.tops} material={material} castShadow receiveShadow />}
       {geometry.riserCount > 0 && <mesh geometry={geometry.risers} material={wallMaterial} castShadow receiveShadow />}
+      {geometry.riserCount > 0 && <mesh geometry={geometry.caps} material={capMaterial} receiveShadow />}
     </group>
   );
 }

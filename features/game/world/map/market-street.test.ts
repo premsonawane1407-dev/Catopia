@@ -4,7 +4,7 @@ import { buildHouse } from "./build-house";
 import { MapError, loadMap } from "./load-map";
 import { mapSchema } from "./map-schema";
 import { MARKET_STREET as M } from "./market-street";
-import { heightAt } from "./terrain";
+import { heightAt, surfaceAt } from "./terrain";
 import street from "./maps/market-street.json";
 import { CAMERA } from "../stage-constants";
 
@@ -238,6 +238,7 @@ describe("loading a map that is not right", () => {
     delete m.sign;
     delete m.watcher;
     m.interactables = [];
+    m.colliders = [];
     m.terrain.paint = [];
     const g = loadMap(m);
     expect(g.id).toBe("garden");
@@ -348,5 +349,138 @@ describe("the notice board, the signpost and the bicycle", () => {
     const base = heightAt(M.terrainGrid, board.position[0], board.position[2]);
     expect(M.worldProps.flowers.some((f) => Math.abs(f.position[0] - board.position[0]) < 0.6 && f.position[1] > base + 1.4)).toBe(true);
     expect(M.worldProps.pots.some((p) => Math.hypot(p.position[0] - board.position[0], p.position[2] - board.position[2]) < 1.5)).toBe(true);
+  });
+});
+
+describe("the coast and the edge of the world", () => {
+  const water = data.terrain.paint.find((p) => p.surface === "water" && p.path);
+  const onGrid = (x: number, z: number) => x > M.terrainGrid.minX && x < M.terrainGrid.minX + M.terrainGrid.cols * M.terrainGrid.cell && z > M.terrainGrid.minZ && z < M.terrainGrid.minZ + M.terrainGrid.rows * M.terrainGrid.cell;
+  const RIM = { x: 3, z: 4, rx: 21.5, rz: 17.5 };
+  const insideRim = (x: number, z: number, scale = 1) => ((x - RIM.x) / (RIM.rx * scale)) ** 2 + ((z - RIM.z) / (RIM.rz * scale)) ** 2 < 1;
+
+  it("has a fine ground grid, so shores are smooth", () => {
+    expect(M.terrainGrid.cell).toBeLessThanOrEqual(0.05);
+    expect(M.terrainGrid.cols).toBeGreaterThanOrEqual(1000);
+  });
+
+  it("has a canal that winds: water along its whole curve, not a straight strip", () => {
+    expect(water?.path).toBeDefined();
+    const points = water!.path!.points.filter(([x, z]) => onGrid(x, z));
+    expect(points.length).toBeGreaterThan(8);
+    for (const [x, z] of points) expect(surfaceAt(M.terrainGrid, x, z), `${x}, ${z}`).toBe("water");
+    // It bends: its centre drifts several units sideways along its length.
+    const xs = points.map((p) => p[0]);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(5);
+    // And it widens into a lake.
+    const widths = water!.path!.points.map((p) => p[2]);
+    expect(Math.max(...widths)).toBeGreaterThan(Math.min(...widths) * 2);
+  });
+
+  it("has a stone quay on the village side and a natural bank with a sandy edge on the other", () => {
+    // Walking east along z = 3: the paved terrace (0.8), the quay wall, then the water.
+    expect(heightAt(M.terrainGrid, 11, 3)).toBeCloseTo(0.8, 6);
+    expect(surfaceAt(M.terrainGrid, 15.4, 3)).toBe("water");
+    // North of the bridge the east bank is plain ground level with the water (no wall): where the water meets grass at height 0.
+    let natural = 0;
+    for (let z = -13; z < -6; z += 0.25) {
+      for (let x = 14; x < 24; x += 0.05) {
+        if (surfaceAt(M.terrainGrid, x, z) === "water" && surfaceAt(M.terrainGrid, x + 0.1, z) === "grass" && heightAt(M.terrainGrid, x + 0.1, z) === 0) {
+          natural++;
+          break;
+        }
+      }
+    }
+    expect(natural).toBeGreaterThan(15);
+  });
+
+  it("lands the bridge on a paved landing with steps down to the meadow, every step within the cat's reach", () => {
+    expect(heightAt(M.terrainGrid, 18.5, -1.6)).toBeCloseTo(0.8, 6);
+    expect(surfaceAt(M.terrainGrid, 18.5, -1.6)).toBe("paving");
+    let prev = heightAt(M.terrainGrid, 19.5, -1.6);
+    for (let x = 19.55; x <= 24; x += 0.05) {
+      const h = heightAt(M.terrainGrid, x, -1.6);
+      expect(Math.abs(h - prev), `x=${x}`).toBeLessThanOrEqual(0.18);
+      prev = h;
+    }
+    expect(prev).toBe(0);
+    // The earth track leaves the foot of the steps.
+    expect(surfaceAt(M.terrainGrid, 24.5, -1.2)).toBe("dirt");
+  });
+
+  it("closes the world with a ring of solid shapes round the village, none of them in the water, with the spawn well inside", () => {
+    const rim = M.colliders.filter((c) => c.id.startsWith("rim-"));
+    expect(rim.length).toBeGreaterThan(50);
+    for (const c of rim) {
+      expect(c.kind).toBe("circle");
+      expect(insideRim(c.x, c.z, 1.02)).toBe(true);
+      expect(insideRim(c.x, c.z, 0.98)).toBe(false);
+      expect(surfaceAt(M.terrainGrid, c.x, c.z)).not.toBe("water");
+    }
+    expect(insideRim(M.spawn.x, M.spawn.z, 0.5)).toBe(true);
+    // Every place the cat is sent or can sit lies inside the ring.
+    for (const i of M.interactables) expect(insideRim(i.approach?.x ?? i.x, i.approach?.z ?? i.z, 0.9)).toBe(true);
+  });
+
+  it("closes the three earth tracks at the rim with a low gate of fences", () => {
+    const fences = data.pieces.filter((p) => p.piece === "fence");
+    for (const [x, z] of [[0.4, -13.35], [1, 21.45], [23.5, -1.4]]) expect(fences.some((f) => Math.hypot(f.position[0] - x, f.position[2] - z) < 1.1), `${x}, ${z}`).toBe(true);
+  });
+
+  it("grows woodland past the ring: many trees of two kinds, near ones full and far ones simple, none in water or on a track", () => {
+    const woods = M.worldProps.trees.filter((t) => t.kind === "wood" || t.kind === "fir");
+    expect(woods.length).toBeGreaterThan(150);
+    expect(woods.some((t) => t.kind === "wood")).toBe(true);
+    expect(woods.some((t) => t.kind === "fir")).toBe(true);
+    expect(woods.some((t) => t.seed >= 5000)).toBe(true);
+    expect(woods.some((t) => t.seed < 5000)).toBe(true);
+    for (const t of woods) {
+      expect(onGrid(t.position[0], t.position[2])).toBe(true);
+      expect(surfaceAt(M.terrainGrid, t.position[0], t.position[2])).not.toBe("water");
+      expect(surfaceAt(M.terrainGrid, t.position[0], t.position[2])).not.toBe("dirt");
+    }
+  });
+
+  it("puts reeds at the water's edge, boulders on the bank and lily pads on the water", () => {
+    expect(M.worldProps.reeds.length).toBeGreaterThanOrEqual(8);
+    expect(M.worldProps.rocks.length).toBeGreaterThanOrEqual(4);
+    expect(M.worldProps.lilies.length).toBeGreaterThanOrEqual(4);
+    for (const l of M.worldProps.lilies) expect(surfaceAt(M.terrainGrid, l.position[0], l.position[2])).toBe("water");
+    for (const r of M.worldProps.rocks) expect(surfaceAt(M.terrainGrid, r.position[0], r.position[2])).not.toBe("water");
+    // Reeds stand within a few steps of the water, on one side or the other.
+    for (const r of M.worldProps.reeds) {
+      let nearest = Infinity;
+      for (let dx = -0.4; dx <= 0.4; dx += 0.05) for (let dz = -0.4; dz <= 0.4; dz += 0.05) if (surfaceAt(M.terrainGrid, r.position[0] + dx, r.position[2] + dz) === "water") nearest = Math.min(nearest, Math.hypot(dx, dz));
+      expect(nearest, `${r.position[0]}, ${r.position[2]}`).toBeLessThan(0.45);
+    }
+  });
+
+  it("has harbour steps from the quay down to the waterline, each step within the cat's reach, and the café terrace's hedges are gone", () => {
+    // Walking east along z = 4.1 from the quay: down by steps to just above the water, then water.
+    expect(heightAt(M.terrainGrid, 12.5, 4.1)).toBeCloseTo(0.8, 6);
+    let prev = heightAt(M.terrainGrid, 12.9, 4.1);
+    let steps = 0;
+    for (let x = 13.0; x <= 14.3; x += 0.05) {
+      const h = heightAt(M.terrainGrid, x, 4.1);
+      expect(surfaceAt(M.terrainGrid, x, 4.1), "x=" + x).toBe("paving");
+      expect(Math.abs(h - prev), "x=" + x).toBeLessThanOrEqual(0.18);
+      if (h < prev - 1e-6) steps++;
+      prev = h;
+    }
+    expect(steps).toBeGreaterThanOrEqual(4);
+    expect(prev).toBeLessThan(0.25);
+    expect(surfaceAt(M.terrainGrid, 15, 4.1)).toBe("water");
+    expect(data.pieces.some((p) => p.piece === "hedge")).toBe(false);
+  });
+
+  it("moors posts along the quay and the bank, on dry ground, each one solid", () => {
+    expect(M.worldProps.posts.length).toBeGreaterThanOrEqual(4);
+    for (const p of M.worldProps.posts) {
+      expect(surfaceAt(M.terrainGrid, p.position[0], p.position[2]), String(p.position)).not.toBe("water");
+      expect(M.colliders.some((c) => c.id.startsWith("post-") && Math.hypot(c.x - p.position[0], c.z - p.position[2]) < 0.01)).toBe(true);
+    }
+  });
+
+  it("keeps the number of colliders in check, whatever the shore looks like", () => {
+    expect(M.colliders.length).toBeLessThan(3000);
   });
 });
