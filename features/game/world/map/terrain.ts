@@ -152,11 +152,11 @@ export function heightColliders(grid: TerrainGrid): Collider[] {
 }
 
 /**
- * For every square, how far it is (in world units, times 100, at most 255) from the other side of the shore: a water square's
+ * For every square, how far it is (in world units, times `perUnit` (100, or 25 for a sea that is many units wide), at most 255) from the other side of the shore: a water square's
  * distance to the nearest land, a land square's distance to the nearest water. The ground shader uses it to paint shallows and foam
  * on the water and a sandy fringe on the bank. A two-pass sweep, so it is cheap even on a fine grid.
  */
-export function shoreDistances(grid: TerrainGrid): Uint8Array {
+export function shoreDistances(grid: TerrainGrid, perUnit = 100): Uint8Array {
   const { cols, rows, cell } = grid;
   const water = surfaceIndex("water");
   const DIAG = Math.SQRT2;
@@ -199,6 +199,6 @@ export function shoreDistances(grid: TerrainGrid): Uint8Array {
     }
   }
   const out = new Uint8Array(cols * rows);
-  for (let i = 0; i < out.length; i++) out[i] = Math.min(255, Math.round(d[i] * cell * 100));
+  for (let i = 0; i < out.length; i++) out[i] = Math.min(255, Math.round(d[i] * cell * perUnit));
   return out;
 }

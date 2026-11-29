@@ -18,6 +18,8 @@ export interface PlayerState {
   pending: Interactable | null;
   prompt: Interactable | null;
   caption: { text: string; left: number } | null;
+  /** A way out the cat has just taken; the world reads it once and clears it. */
+  travel: Interactable["travel"] | null;
 }
 
 export function createPlayer(x: number, z: number, direction = 0, y = 0): PlayerState {
@@ -25,7 +27,7 @@ export function createPlayer(x: number, z: number, direction = 0, y = 0): Player
   // The cat starts standing on the floor under it, which may be raised ground.
   anim.air.y = y;
   anim.air.support = y;
-  return { motion: { x, z, vx: 0, vz: 0 }, anim, autoWalk: null, stuck: { time: 0 }, rest: null, pending: null, prompt: null, caption: null };
+  return { motion: { x, z, vx: 0, vz: 0 }, anim, autoWalk: null, stuck: { time: 0 }, rest: null, pending: null, prompt: null, caption: null, travel: null };
 }
 
 export interface SimInput {
@@ -98,6 +100,8 @@ export function stepPlayer(s: PlayerState, input: SimInput, env: SimEnv): SimOut
     const it = s.prompt;
     if (it.verb === "look") {
       s.caption = { text: it.text ?? it.label, left: CAPTION_SECONDS };
+    } else if (it.verb === "travel") {
+      s.travel = it.travel ?? null;
     } else {
       s.pending = it;
       s.autoWalk = { x: it.approach.x, z: it.approach.z, arriveRadius: AUTO_WALK_ARRIVE, runBeyond: AUTO_WALK_RUN_BEYOND };

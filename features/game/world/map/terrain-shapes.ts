@@ -159,6 +159,19 @@ export function strokeShape(stroke: PaintStroke): StrokeShape {
       maxZ = Math.max(maxZ, z);
     }
     const m = wobble * 1.05;
+    // The edges are sorted into horizontal bands, so a point only tests the few edges that can cross its own row.
+    const BAND = 0.5;
+    const bands = new Map<number, number[]>();
+    for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+      const lo = Math.floor(Math.min(outline[i][1], outline[j][1]) / BAND);
+      const hi = Math.floor(Math.max(outline[i][1], outline[j][1]) / BAND);
+      for (let band = lo; band <= hi; band++) {
+        const list = bands.get(band);
+        if (list) list.push(i);
+        else bands.set(band, [i]);
+      }
+    }
+    const last = outline.length - 1;
     return {
       minX: minX - m,
       maxX: maxX + m,
@@ -166,10 +179,12 @@ export function strokeShape(stroke: PaintStroke): StrokeShape {
       maxZ: maxZ + m,
       has: (px, pz) => {
         const [x, z] = wobbled(px, pz, wobble);
+        const edges = bands.get(Math.floor(z / BAND));
+        if (!edges) return false;
         let inside = false;
-        for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+        for (const i of edges) {
           const [xi, zi] = outline[i];
-          const [xj, zj] = outline[j];
+          const [xj, zj] = outline[i === 0 ? last : i - 1];
           if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
         }
         return inside;

@@ -284,6 +284,8 @@ j.interactables = [
   { id: "flowers", x: -2.6, z: -4.4, radius: 0.9, label: "Smell the bakery", verb: "look", text: "Warm bread and rain-wet stone. A very good smell. (Made up for this prototype square.)", approach: { x: -2.6, z: -4.0 } },
   { id: "notice", x: -5.6, z: 0.9, radius: 0.9, label: "Read the notice", verb: "look", text: "A notice: \"Lost, one blue button. Ask at the paw-print shop.\" (Made up for this prototype square.)", approach: { x: -5.6, z: 1.8 } },
   { id: "terrace", x: 9.2, z: 3.6, radius: 1.0, label: "Curl up by the café", verb: "sleep", approach: { x: 9.2, z: 3.6 }, facing: 0 },
+  // the way south: the coast path to Meowshore Beach (it leaves the lower level past the fence gate)
+  { id: "to-meowshore", x: 1, z: 19.4, radius: 1.6, label: "Follow the coast path to Meowshore Beach", verb: "travel", travel: { map: "meowshore-beach", x: 39.2, z: 13.4, direction: 6 }, approach: { x: 1, z: 19.4 } },
 ];
 
 // ---------------------------------------------------------------- leafy trees and bushes (replacing the stock low-poly trees)

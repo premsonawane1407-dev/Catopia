@@ -11,6 +11,7 @@ import { buildHouse, type WindowSpec } from "./build-house";
 import { BARREL, BICYCLE, BUSH, CHAIR, CHALKBOARD, NOTICE_BOARD, SIGNPOST, TREE_TRUNK, CRATE_RADIUS_PER_SIZE, HOUSE_HEIGHT, LAMP_POST, PIECE_PROFILES, POT, TABLE, UMBRELLA_POLE } from "./collision-profiles";
 import { heightAt, heightColliders, rasterizeTerrain, waterColliders, type TerrainGrid } from "./terrain";
 import { deckHeight } from "../stone-geometry";
+import { coastColliders, dockFootprint, placeCoast, type CoastSpecs } from "./coast";
 import { mapSchema, type AwningSpec, type BarrelSpec, type BuntingString, type BalconySpec, type BicycleSpec, type BoatSpec, type ReedSpec, type RockSpec, type LilySpec, type PostSpec, type NoticeBoardSpec, type SignpostSpec, type BridgeSpec, type DormerSpec, type IvySpec, type SignSpec, type TreeSpec, type ChairSpec, type ChalkboardSpec, type CrateSpec, type FlowerClusterSpec, type StatueSpec, type TableSpec, type UmbrellaSpec, type MapCamera, type MapData, type PlanterSpec, type PosterSpec, type PotSpec, type ProduceSpec } from "./map-schema";
 
 export class MapError extends Error {
@@ -91,6 +92,8 @@ export interface LoadedMap {
   signs: { position: Vec3; kind: SignSpec["kind"] }[];
   colliders: Collider[];
   interactables: Interactable[];
+  /** Piers, lighthouses, palms, seaside decorations, boats and animals. */
+  coast: CoastSpecs;
 }
 
 const inside = (b: Bounds, x: number, z: number) => x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ;
@@ -236,6 +239,7 @@ export function checkMap(data: MapData, colliders: readonly Collider[], windows:
     const blocker = solid(at.x, at.z);
     if (blocker) problems.push(`the spot for "${i.id}" is inside "${blocker.id}"`);
     if (i.verb === "look" && !i.text) problems.push(`"${i.id}" looks at something but has no text`);
+    if ((i.verb === "travel") !== (i.travel !== undefined)) problems.push(`"${i.id}" must have a destination if and only if it is a way out`);
   }
   const colliderIds = new Set<string>();
   for (const c of colliders) {
@@ -296,7 +300,7 @@ export function loadMap(raw: unknown): LoadedMap {
   });
   // What each house asks for: dormers on the front slope, a balcony, ivy up the wall. (The house's own floor is already lifted by the ground.)
   const ROOF_RISE: Record<string, number> = { "roof-high-gable": 1.11, "roof-high": 1.14, "roof-gable": 0.57 };
-  const ROOF_HEX = { terracotta: "#c8683e", slate: "#6d8499", moss: "#5e9a68" } as const;
+  const ROOF_HEX = { terracotta: "#c8683e", slate: "#6d8499", moss: "#5e9a68", teal: "#4a9a96", mustard: "#d9a63e", coral: "#d9777a" } as const;
   const houseDormers: DormerSpec[] = [];
   const houseBalconies: BalconySpec[] = [];
   const houseIvy: IvySpec[] = [];
@@ -342,11 +346,13 @@ export function loadMap(raw: unknown): LoadedMap {
     posts: liftProp(data.props.posts),
   };
 
+  const coast = placeCoast(data.coast, baseAt);
   const colliders = [
     ...buildColliders(data, terrainGrid),
-    ...waterColliders(terrainGrid, props.bridges.map(bridgeWalkway)),
+    ...waterColliders(terrainGrid, [...props.bridges.map(bridgeWalkway), ...data.coast.docks.map(dockFootprint)]),
     ...heightColliders(terrainGrid),
     ...props.bridges.flatMap((b, i) => bridgeColliders(b, i, b.position[1])),
+    ...coastColliders(coast),
   ];
   const problems = checkMap(data, colliders, windows, terrainGrid);
   if (problems.length) throw new MapError(data.id, problems);
@@ -376,6 +382,7 @@ export function loadMap(raw: unknown): LoadedMap {
     sign: data.sign ? lift(data.sign.position as Vec3) : null,
     signs: data.signs.map((s) => ({ position: lift(s.position as Vec3), kind: s.kind })),
     colliders,
+    coast,
     interactables: data.interactables.map<Interactable>((i) => ({ ...i, approach: i.approach ?? { x: i.x, z: i.z }, facing: i.facing ?? 0 })),
   };
 }

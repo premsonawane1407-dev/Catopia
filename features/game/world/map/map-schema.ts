@@ -14,7 +14,7 @@ import { PIECE_NAMES } from "../pieces";
 export const MAP_FORMAT_VERSION = 1;
 
 /** The kinds of ground. Order matters: the number is what the ground shader reads from the terrain grid. */
-export const SURFACES = ["cobbles", "road", "paving", "grass", "dirt", "bed", "water"] as const;
+export const SURFACES = ["cobbles", "road", "paving", "grass", "dirt", "bed", "water", "sand", "rock"] as const;
 export type Surface = (typeof SURFACES)[number];
 
 const num = z.number();
@@ -77,8 +77,8 @@ export const houseSchema = z
     /** One string per floor, one letter per column: c corner, w wall, d door, a / b / s windows. */
     floors: z.array(z.string().regex(/^[cwdabs]+$/)).min(1).max(6),
     roof: z.enum(PIECE_NAMES),
-    /** The roof tiles: terracotta (the default for steep roofs), slate (blue-grey) or moss. */
-    roofColor: z.enum(["terracotta", "slate", "moss"]).optional(),
+    /** The roof tiles: terracotta (the default for steep roofs), slate (blue-grey), moss, or the seaside teal, mustard and coral. */
+    roofColor: z.enum(["terracotta", "slate", "moss", "teal", "mustard", "coral"]).optional(),
     roofScaleY: num.positive().optional(),
     chimneyAt: int.min(0).optional(),
     /** A flower box under every shuttered or glazed window (the small ones have no sill for one). */
@@ -205,6 +205,44 @@ export const chalkboardSchema = z.strictObject({ position: vec3, rotationY: num.
 /** A stone cat on a round pedestal, like the one on the fountain; `position` is the foot of the pedestal. */
 export const statueSchema = z.strictObject({ position: vec3, rotationY: num.optional(), scale: num.positive().default(1) });
 
+/** A wooden pier or boardwalk: planks on posts a little above the water, walkable. `position` is its middle; it runs along `axis`. */
+export const dockSchema = z.strictObject({
+  position: z.tuple([num, num]),
+  axis: z.enum(["x", "z"]),
+  length: num.min(1).max(40),
+  width: num.min(0.8).max(6),
+  /** The height of the planks above the water (a cat walks up a step of about 0.18, so a pier stays low and is walked onto from the sand). */
+  height: num.min(0.08).max(0.18).default(0.16),
+  /** Rope rails along the sides, with posts. */
+  rails: z.boolean().default(true),
+  seed: int,
+});
+/** A lighthouse: a stone footing, a tall tower in white and terracotta bands, a gallery and a lantern room. `position` is the middle of its foot. */
+export const lighthouseSchema = z.strictObject({ position: z.tuple([num, num]), scale: num.min(0.5).max(2).default(1), seed: int });
+/** A coconut palm with a curved trunk and a crown of fronds that sway. */
+export const palmSchema = z.strictObject({ position: vec3, scale: num.min(0.4).max(2).default(1), lean: num.min(0).max(1).default(0.3), seed: int });
+export const DECOR_KINDS = ["lounger", "towel", "sandcastle", "bucket", "shell", "starfish", "driftwood", "buoy", "net", "basket", "crabpot", "footprints", "rowboat", "ringbuoy", "anchor", "seaweed", "pebbles", "tidepool", "treasure", "bottle", "fishrack", "beachgrass"] as const;
+/** A small thing of the seaside (see DECOR_KINDS), built in code and merged with the rest; `scale` and `seed` make each one different. */
+export const decorSchema = z.strictObject({ kind: z.enum(DECOR_KINDS), position: vec3, rotationY: num.default(0), scale: num.min(0.2).max(4).default(1), seed: int });
+/** A boat that rides the water (bobs, rolls and swings a little). */
+export const fishingBoatSchema = z.strictObject({ kind: z.enum(["fishing", "sail", "row"]), position: vec3, rotationY: num.default(0), scale: num.min(0.5).max(3).default(1), seed: int });
+/** A little flock or family of animals that live in the scene: gulls (they stand, peck and take off) and crabs (they scuttle sideways). They never come near the cat's path on purpose, and cannot be fed or touched. */
+export const creatureSchema = z.strictObject({ kind: z.enum(["gull", "crab", "butterfly"]), position: vec3, radius: num.min(0.5).max(12).default(2), count: int.min(1).max(12).default(3), seed: int });
+
+/** A character cat who stays where it is: it sits or stands in its own coat, facing one of the eight directions, and is solid (a small round shape). Its words are an interaction with the same place. */
+export const npcSchema = z.strictObject({
+  id: z.string().min(1),
+  /** The name shown over its lines. */
+  name: z.string().min(1).max(40),
+  position: vec3,
+  /** One of the coats of the cat maker (marmalade, storm, midnight, tuxedo, patches, biscuit). */
+  coat: z.string().min(1),
+  direction: int.min(0).max(7).default(0),
+  pose: z.enum(["sit", "idle"]).default("sit"),
+  /** Smaller (a kitten) or larger. */
+  scale: num.min(0.6).max(1.3).default(1),
+});
+
 export const buntingSchema = z.strictObject({ from: vec3, to: vec3, sag: num, flags: int.min(1).max(60), size: num.positive() });
 export const posterSchema = z.strictObject({ position: vec3, seed: int, rotationZ: num });
 
@@ -219,7 +257,9 @@ export const interactableSchema = z.strictObject({
   z: num,
   radius: num.positive(),
   label: z.string().min(1).max(80),
-  verb: z.enum(["sit", "sleep", "look"]),
+  verb: z.enum(["sit", "sleep", "look", "travel"]),
+  /** For "travel": the map the way leads to, and where the cat arrives in it. */
+  travel: z.strictObject({ map: z.string().regex(/^[a-z0-9-]+$/), x: num, z: num, direction: int.min(0).max(7) }).optional(),
   /** For "look": the line that appears. */
   text: z.string().max(240).optional(),
   /** Where the cat walks to first. Left out, the middle of the circle. */
@@ -245,6 +285,10 @@ export const mapSchema = z.strictObject({
     repeat: num.positive(),
     /** Side of one square of the terrain grid, in world units. */
     cell: num.min(0.025).max(2).default(0.5),
+    /** True for a seaside map: wide water is drawn as turquoise shallows into deep sea, and sand gets a wet band at the tide line. */
+    sea: z.boolean().default(false),
+    /** What raised ground is faced with: built stone (the village) or natural rock (cliffs). */
+    wall: z.enum(["stone", "rock"]).default("stone"),
     /** Painted in order, later strokes over earlier ones. */
     paint: z.array(paintSchema).default([]),
   }),
@@ -284,6 +328,16 @@ export const mapSchema = z.strictObject({
     lilies: z.array(lilySchema).default([]),
     posts: z.array(postSchema).default([]),
   }),
+  /** The seaside: piers, lighthouses, palms, small decorations, boats and animals (all optional). */
+  coast: z.strictObject({
+    docks: z.array(dockSchema).default([]),
+    lighthouses: z.array(lighthouseSchema).default([]),
+    palms: z.array(palmSchema).default([]),
+    decor: z.array(decorSchema).default([]),
+    boats: z.array(fishingBoatSchema).default([]),
+    creatures: z.array(creatureSchema).default([]),
+    npcs: z.array(npcSchema).default([]),
+  }).default({ docks: [], lighthouses: [], palms: [], decor: [], boats: [], creatures: [], npcs: [] }),
   bunting: z.array(buntingSchema),
   posters: z.array(posterSchema),
   sign: z.strictObject({ position: vec3 }).optional(),
@@ -327,4 +381,13 @@ export type LilySpec = z.infer<typeof lilySchema>;
 export type PostSpec = z.infer<typeof postSchema>;
 export type BuntingString = z.infer<typeof buntingSchema>;
 export type PosterSpec = z.infer<typeof posterSchema>;
+export type MapTravel = NonNullable<z.infer<typeof interactableSchema>["travel"]>;
+export type DockSpec = z.infer<typeof dockSchema>;
+export type LighthouseSpec = z.infer<typeof lighthouseSchema>;
+export type PalmSpec = z.infer<typeof palmSchema>;
+export type DecorSpec = z.infer<typeof decorSchema>;
+export type FishingBoatSpec = z.infer<typeof fishingBoatSchema>;
+export type CreatureSpec = z.infer<typeof creatureSchema>;
+export type NpcSpec = z.infer<typeof npcSchema>;
+export type CoastData = MapData["coast"];
 export type MapInteractable = z.infer<typeof interactableSchema>;

@@ -39,6 +39,11 @@ export class PartList {
 
   merge(): BufferGeometry {
     if (this.parts.length === 0) return new BufferGeometry();
+    // Hand-made geometry (a boat's hull, a frond) has no texture coordinates; the primitives do, and merging needs them all alike.
+    for (const part of this.parts) {
+      if (!part.getAttribute("uv")) part.setAttribute("uv", new Float32BufferAttribute(new Float32Array(part.getAttribute("position").count * 2), 2));
+      if (!part.getAttribute("normal")) part.computeVertexNormals();
+    }
     const merged = mergeGeometries(this.parts, false);
     for (const part of this.parts) part.dispose();
     if (!merged) throw new Error("Could not merge the prop geometry: attributes differ");

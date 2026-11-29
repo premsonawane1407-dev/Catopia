@@ -5,7 +5,7 @@
 // where land meets water, ragged tufts where grass meets stone. Water is the same pixel water as the fountain's.
 import { DataTexture, MeshStandardMaterial, NearestFilter, RGFormat, UnsignedByteType, type Texture } from "three";
 import { shoreDistances, type TerrainGrid } from "../world/map/terrain";
-import { makeBedTexture, makeDirtTexture, makeGrassTexture, makePavingTexture, makeRoadTexture } from "./ground-textures";
+import { makeBedTexture, makeDirtTexture, makeGrassTexture, makePavingTexture, makeRoadTexture, makeRockTexture, makeSandTexture } from "./ground-textures";
 import { TEXELS_PER_UNIT, makeCobblePixel } from "./pixel-textures";
 import { WATER_PIXEL_GLSL, waterUniforms } from "./water-material";
 
@@ -16,17 +16,22 @@ export interface GroundTextures {
   grass: Texture;
   dirt: Texture;
   bed: Texture;
+  sand: Texture;
+  rock: Texture;
   dispose(): void;
 }
 
 export function createGroundTextures(): GroundTextures {
-  const t = { cobbles: makeCobblePixel(), road: makeRoadTexture(), paving: makePavingTexture(), grass: makeGrassTexture(), dirt: makeDirtTexture(), bed: makeBedTexture() };
+  const t = { cobbles: makeCobblePixel(), road: makeRoadTexture(), paving: makePavingTexture(), grass: makeGrassTexture(), dirt: makeDirtTexture(), bed: makeBedTexture(), sand: makeSandTexture(), rock: makeRockTexture() };
   return { ...t, dispose: () => Object.values(t).forEach((x) => x.dispose()) };
 }
 
 /** Two bytes a square: which surface it is, and how far it is from the other side of the shore (see shoreDistances). */
-export function createTerrainTexture(grid: TerrainGrid): DataTexture {
-  const shore = shoreDistances(grid);
+/** Steps of the shore distance per world unit: fine for a canal, coarser (and so reaching farther, 10 units) for a sea. */
+export const shoreSteps = (sea: boolean): number => (sea ? 25 : 100);
+
+export function createTerrainTexture(grid: TerrainGrid, sea = false): DataTexture {
+  const shore = shoreDistances(grid, shoreSteps(sea));
   const packed = new Uint8Array(grid.cols * grid.rows * 2);
   for (let i = 0; i < grid.data.length; i++) {
     packed[i * 2] = grid.data[i];
@@ -51,6 +56,10 @@ uniform sampler2D uPaving;
 uniform sampler2D uGrass;
 uniform sampler2D uDirt;
 uniform sampler2D uBed;
+uniform sampler2D uSand;
+uniform sampler2D uRock;
+uniform float uSea;
+uniform float uShoreRange;
 uniform sampler2D uTerrain;
 uniform vec4 uTerrainInfo; // minX, minZ, columns, rows
 uniform float uCell;
@@ -63,9 +72,9 @@ vec3 gLin(vec3 c) { return pow(c, vec3(2.2)); }
 ivec2 gClamp(ivec2 c) { return clamp(c, ivec2(0), ivec2(int(uTerrainInfo.z) - 1, int(uTerrainInfo.w) - 1)); }
 int gCell(ivec2 c) { return int(texelFetch(uTerrain, gClamp(c), 0).r * 255.0 + 0.5); }
 // How far this square is from the other side of the shore, in world units.
-float gShore(ivec2 c) { return texelFetch(uTerrain, gClamp(c), 0).g * 2.55; }
+float gShore(ivec2 c) { return texelFetch(uTerrain, gClamp(c), 0).g * uShoreRange; }
 bool gSoft(int s) { return s == 3 || s == 4 || s == 5; }
-int gRank(int s) { return s == 6 ? 0 : (gSoft(s) ? 1 : (s == 1 ? 5 : 4)); }
+int gRank(int s) { return s == 6 ? 0 : ((gSoft(s) || s == 7 || s == 8) ? 1 : (s == 1 ? 5 : 4)); }
 
 vec3 gSurface(int s, vec2 uv, vec2 xz) {
   if (s == 1) return textureLod(uRoad, uv, 0.0).rgb;
@@ -74,6 +83,8 @@ vec3 gSurface(int s, vec2 uv, vec2 xz) {
   if (s == 4) return textureLod(uDirt, uv, 0.0).rgb;
   if (s == 5) return textureLod(uBed, uv, 0.0).rgb;
   if (s == 6) return waterPixel(xz, uGroundTime);
+  if (s == 7) return textureLod(uSand, uv, 0.0).rgb;
+  if (s == 8) return textureLod(uRock, uv, 0.0).rgb;
   return textureLod(uCobbles, uv, 0.0).rgb;
 }
 
@@ -83,7 +94,11 @@ void gEdge(int self, int other, float dist, vec2 px, inout vec3 col) {
   float h = gHash(floor(px * ${TEXELS}));
   if (self == 6) {
     // Water: a dark line under the bank.
-    if (dist < 0.03) col *= 0.6;
+    if (dist < 0.03 && other != 7 && other != 8) col *= 0.6;
+    return;
+  }
+  if (self == 7 || self == 8) {
+    // Sand and rock: no kerb. Where it meets grass the grass is ragged over it (below); where it meets stone it just stops.
     return;
   }
   if (gSoft(self)) {
@@ -128,13 +143,38 @@ const FRAGMENT_COLOR = /* glsl */ `
   // ragged fringe of sand and pebbles where it meets the water.
   float gsd = gShore(gc);
   float gh = gHash(floor(gq * ${TEXELS}) + 7.0);
-  if (gs == 6) {
+  if (gs == 6 && uSea > 0.5) {
+    // The sea: turquoise shallows over pale sand, then azure, then deep blue. The ripples of the water pixel still shimmer over it.
+    vec3 turq = vec3(0.34, 0.74, 0.72);
+    vec3 azure = vec3(0.15, 0.47, 0.68);
+    vec3 abyss = vec3(0.07, 0.27, 0.5);
+    vec3 tone = mix(turq, mix(azure, abyss, smoothstep(2.6, 8.0, gsd)), smoothstep(0.25, 2.6, gsd));
+    float shimmer = dot(gcol, vec3(0.3, 0.59, 0.11)) / 0.37;
+    gcol = tone * mix(1.0, shimmer, 0.5);
+    // Waves roll in toward the shore as lines of foam: broken, fading with distance, and following the coast.
+    float wavePhase = gsd * 0.62 + uGroundTime * 0.1;
+    float crest = fract(wavePhase);
+    float reach = 1.0 - smoothstep(0.4, 3.4, gsd);
+    float broken = gHash(floor(gq * ${TEXELS} * 0.5) + floor(uGroundTime * 0.3));
+    if (crest < 0.07 && broken < 0.55 + 0.4 * reach && gsd < 3.4) gcol = mix(gcol, gLin(vec3(0.96, 0.99, 1.0)), 0.55 * reach + 0.2);
+    float lap = 0.1 + 0.07 * sin(uGroundTime * 1.1 + gq.x * 2.3 + gq.y * 1.7);
+    if (gsd < lap * (0.6 + 0.9 * gh)) gcol = mix(gcol, gLin(vec3(0.97, 0.99, 1.0)), 0.85);
+  } else if (gs == 6) {
     float depth = smoothstep(0.08, 1.5, gsd);
     vec3 shallow = gcol * vec3(1.12, 1.1, 0.96) + gLin(vec3(0.05, 0.1, 0.07));
     vec3 deep = gcol * vec3(0.72, 0.82, 1.0);
     gcol = mix(shallow, deep, depth);
     float lap = 0.075 + 0.04 * sin(uGroundTime * 1.4 + gq.x * 4.0 + gq.y * 3.0);
     if (gsd < lap * (0.55 + 0.9 * gh)) gcol = mix(gcol, gLin(vec3(0.92, 0.97, 1.0)), 0.7);
+  } else if (gs == 7 && uSea > 0.5) {
+    // The tide line: the sand is dark and shiny where the last wave wet it, drying lighter up the beach, with a thin line of seaweed and foam bubbles.
+    float tide = 0.55 + 0.22 * sin(uGroundTime * 0.35 + gq.x * 0.6 + gq.y * 0.4);
+    if (gsd < tide) {
+      float wet = 1.0 - smoothstep(tide * 0.3, tide, gsd);
+      gcol = mix(gcol, gcol * vec3(0.66, 0.58, 0.48), 0.35 + 0.5 * wet);
+    }
+    if (gsd > tide && gsd < tide + 0.05 && gh > 0.35) gcol = mix(gcol, gLin(vec3(0.97, 0.95, 0.9)), 0.6);
+    if (gsd > tide + 0.1 && gsd < tide + 0.26 && gh > 0.93) gcol = gLin(vec3(0.3, 0.34, 0.2));
   } else if (gSoft(gs) && gsd < 0.46) {
     float reach = 0.14 + 0.3 * gHash(floor(gq * ${TEXELS} * 0.45) + 3.0);
     if (gsd < reach) {
@@ -151,9 +191,11 @@ export interface GroundMaterialOptions {
   grid: TerrainGrid;
   /** Repeats of the 128-texel tile per world unit. */
   tile: number;
+  /** A seaside map: the sea and the tide line are drawn. */
+  sea?: boolean;
 }
 
-export function createGroundMaterial({ textures, terrain, grid, tile }: GroundMaterialOptions): MeshStandardMaterial {
+export function createGroundMaterial({ textures, terrain, grid, tile, sea = false }: GroundMaterialOptions): MeshStandardMaterial {
   const material = new MeshStandardMaterial({ color: "#ffffff", roughness: 0.85, metalness: 0 });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
@@ -163,6 +205,10 @@ export function createGroundMaterial({ textures, terrain, grid, tile }: GroundMa
       uGrass: { value: textures.grass },
       uDirt: { value: textures.dirt },
       uBed: { value: textures.bed },
+      uSand: { value: textures.sand },
+      uRock: { value: textures.rock },
+      uSea: { value: sea ? 1 : 0 },
+      uShoreRange: { value: 255 / shoreSteps(sea) },
       uTerrain: { value: terrain },
       uTerrainInfo: { value: [grid.minX, grid.minZ, grid.cols, grid.rows] },
       uCell: { value: grid.cell },
@@ -174,6 +220,6 @@ export function createGroundMaterial({ textures, terrain, grid, tile }: GroundMa
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGroundWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;");
     shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>\n${FRAGMENT_COMMON}`).replace("#include <color_fragment>", `#include <color_fragment>\n${FRAGMENT_COLOR}`);
   };
-  material.customProgramCacheKey = () => "ground-3";
+  material.customProgramCacheKey = () => sea ? "ground-3-sea" : "ground-3";
   return material;
 }

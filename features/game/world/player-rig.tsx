@@ -10,7 +10,7 @@ import { frameIndex, RUN_SPEED_PX, WALK_SPEED_PX } from "../cat/clips";
 import { followTarget, stepFollow, type Follow } from "../player/follow-camera";
 import { resolveCollisions } from "../player/colliders";
 import type { InputHub } from "../player/input-hub";
-import type { Interactable } from "../player/interactions";
+import type { Interactable, Travel } from "../player/interactions";
 import { createPlayer, stepPlayer, type PlayerState, type SimEnv } from "../player/player-sim";
 import { cameraPose } from "./camera-pose";
 import { CAT_FOCUS_RATIO, CAT_FRAME_PX, CAT_POSITION, type Vec3 } from "./stage-constants";
@@ -68,6 +68,8 @@ export interface PlayerRigProps {
   footLock: number;
   onPrompt: (prompt: Interactable | null) => void;
   onCaption: (text: string | null) => void;
+  /** The cat has taken a way out to another map. */
+  onTravel?: (travel: Travel) => void;
   debugRef?: RefObject<PlayerDebug | null>;
 }
 
@@ -145,6 +147,11 @@ export function PlayerRig(props: PlayerRigProps) {
     if (promptId !== lastPrompt.current) {
       lastPrompt.current = promptId;
       p.onPrompt(sim.current.prompt);
+    }
+    if (sim.current.travel) {
+      const travel = sim.current.travel;
+      sim.current.travel = null;
+      p.onTravel?.(travel);
     }
     const caption = sim.current.caption?.text ?? null;
     if (caption !== lastCaption.current) {

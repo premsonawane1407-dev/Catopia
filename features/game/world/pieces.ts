@@ -34,13 +34,17 @@ export interface Surface {
 }
 
 /** The colours a roof can be given on top of the stock red: terracotta tiles, blue-grey slate, mossy green. */
-export type RoofVariant = "terracotta" | "slate" | "moss";
+export type RoofVariant = "terracotta" | "slate" | "moss" | "teal" | "mustard" | "coral";
 const ROOF_TINTS: Record<RoofVariant, [number, number, number]> = {
   terracotta: [0.8, 3.0, 1.2],
   // The stock tile is a saturated red and the multiplication happens in linear colour, so these are large: they take it to a
   // burnt terracotta and to a muted slate blue.
   slate: [0.12, 3.4, 4.4],
   moss: [0.82, 0.96, 0.9],
+  // The seaside roofs: painted tiles in sea-green, sun-yellow and coral pink.
+  teal: [0.2, 2.4, 2.1],
+  mustard: [1.15, 4.6, 0.4],
+  coral: [1.0, 3.6, 3.0],
 };
 
 export function surfaceFor(name: string, variant?: RoofVariant): Surface {

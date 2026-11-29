@@ -4,7 +4,7 @@
 // problem screen), owns the settings, the quality governor and the audio, and mounts the 3D canvas only
 // while it is needed. The screen-by-screen rules live in shell-state.ts; this file wires them to the world.
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { createAudioBus } from "../audio/audio-bus";
 import { benchFrames, frameFingerprint } from "../debug/bench";
 import { perfStore } from "../debug/perf-store";
@@ -31,7 +31,8 @@ import { EMOTES } from "../cat/clips";
 import { PauseMenu } from "./pause-menu";
 import { hasCanvas, initialShellState, loopRunning, shellReducer } from "./shell-state";
 import { BeginScreen, COMMUNITY_HREF, LoadingScreen, PauseButton, ProblemScreen, RotateScreen } from "./screens";
-import { MARKET_STREET } from "../world/map/market-street";
+import { START_REGION, isRegionId, regionMap } from "../world/map/regions";
+import type { Travel } from "../player/interactions";
 import { usePrefersReducedMotion } from "./use-reduced-motion";
 import { useViewport } from "./use-viewport";
 import "./game.css";
@@ -73,6 +74,32 @@ export default function GameShell() {
   const [touchUi, setTouchUi] = useState(() => window.matchMedia("(pointer: coarse)").matches);
   const [prompt, setPrompt] = useState<Interactable | null>(null);
   const [caption, setCaption] = useState<string | null>(null);
+  // Where the cat is: a region and, after taking a way out, where it arrived. /play?region=meowshore-beach opens on another region (to look at it).
+  const [place, setPlace] = useState<{ region: string; arrival: Travel | null }>(() => {
+    const asked = new URLSearchParams(window.location.search).get("region");
+    return { region: isRegionId(asked) ? asked : START_REGION, arrival: null };
+  });
+  const [fading, setFading] = useState(false);
+  const map = useMemo(() => {
+    const base = regionMap(place.region);
+    return place.arrival ? { ...base, spawn: { x: place.arrival.x, z: place.arrival.z, direction: place.arrival.direction } } : base;
+  }, [place]);
+  const travelTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(travelTimer.current), []);
+  // The cat takes a way out: the screen dims, the other region is built, and the screen clears again.
+  const travel = useCallback((to: Travel) => {
+    if (!isRegionId(to.map) || travelTimer.current !== undefined) return;
+    setFading(true);
+    travelTimer.current = window.setTimeout(() => {
+      setPlace({ region: to.map, arrival: to });
+      setPrompt(null);
+      setCaption(null);
+      window.setTimeout(() => {
+        setFading(false);
+        travelTimer.current = undefined;
+      }, 250);
+    }, 380);
+  }, []);
   const playerDebug = useRef<PlayerDebug | null>(null);
   const [emoteOpen, setEmoteOpen] = useState(false);
   const [emoteChoice, setEmoteChoice] = useState(0);
@@ -350,8 +377,8 @@ export default function GameShell() {
       <div className="cg-stage">
         {assets && hasCanvas(phase) && (
           <GameCanvas
-            key={shell.attempt}
-            map={MARKET_STREET}
+            key={`${shell.attempt}-${place.region}`}
+            map={map}
             assets={assets}
             tier={tier}
             time={timeSetting}
@@ -365,6 +392,7 @@ export default function GameShell() {
             hub={hub}
             onPrompt={setPrompt}
             onCaption={setCaption}
+            onTravel={travel}
             debugRef={playerDebug}
             greybox={greybox}
             footLock={footLock}
@@ -372,6 +400,7 @@ export default function GameShell() {
         )}
       </div>
 
+      <div className="cg-fade" data-on={fading ? "true" : "false"} aria-hidden="true" />
       {(phase === "checking" || phase === "loading") && <LoadingScreen progress={assets ? 1 : progress} />}
       {phase === "unsupported" && <ProblemScreen kind="unsupported" />}
       {phase === "error" && <ProblemScreen kind="error" detail={shell.message} onRetry={() => dispatch({ type: "retry" })} />}

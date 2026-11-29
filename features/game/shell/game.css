@@ -836,3 +836,17 @@ html.cg-locked body {
 .cg-root[data-motion="reduced"] .cg-emote-list {
   animation: none;
 }
+
+/* The dim between two regions: it covers the screen while one is swapped for the other. */
+.cg-fade {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #1b2138;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.cg-fade[data-on="true"] {
+  opacity: 1;
+}

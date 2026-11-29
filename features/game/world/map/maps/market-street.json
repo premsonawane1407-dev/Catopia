@@ -6548,6 +6548,24 @@
         "z": 3.6
       },
       "facing": 0
+    },
+    {
+      "id": "to-meowshore",
+      "x": 1,
+      "z": 19.4,
+      "radius": 1.6,
+      "label": "Follow the coast path to Meowshore Beach",
+      "verb": "travel",
+      "travel": {
+        "map": "meowshore-beach",
+        "x": 39.2,
+        "z": 13.4,
+        "direction": 6
+      },
+      "approach": {
+        "x": 1,
+        "z": 19.4
+      }
     }
   ],
   "signs": [

@@ -3,7 +3,15 @@
 // handles a cat.
 import type { Point } from "./colliders";
 
-export type Verb = "sit" | "sleep" | "look";
+export type Verb = "sit" | "sleep" | "look" | "travel";
+
+/** Where a way out leads: the map, and where the cat arrives there. */
+export interface Travel {
+  map: string;
+  x: number;
+  z: number;
+  direction: number;
+}
 
 export interface Interactable {
   id: string;
@@ -16,6 +24,8 @@ export interface Interactable {
   verb: Verb;
   /** For "look": the line that appears. */
   text?: string;
+  /** For "travel": where the way leads. */
+  travel?: Travel;
   /** Where the cat walks to before settling or looking, and the direction (0 to 7) it faces there. */
   approach: Point;
   facing: number;

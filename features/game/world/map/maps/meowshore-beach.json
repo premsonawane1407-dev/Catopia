@@ -1,0 +1,8576 @@
+{
+  "format": 1,
+  "id": "meowshore-beach",
+  "name": "Meowshore Beach",
+  "sample": true,
+  "camera": {
+    "fov": 28,
+    "pitch": 34,
+    "distance": 14,
+    "catScreen": 0.115,
+    "target": [
+      0,
+      0.9,
+      -0.9
+    ],
+    "follow": {
+      "minX": -33,
+      "maxX": 37,
+      "minZ": -24,
+      "maxZ": 17
+    }
+  },
+  "terrain": {
+    "size": [
+      102,
+      84
+    ],
+    "center": [
+      -1,
+      -2
+    ],
+    "surface": "water",
+    "repeat": 27.85,
+    "cell": 0.06,
+    "sea": true,
+    "wall": "rock",
+    "paint": [
+      {
+        "surface": "sand",
+        "height": 0,
+        "blob": {
+          "points": [
+            [
+              -38,
+              8
+            ],
+            [
+              -39,
+              -2
+            ],
+            [
+              -36,
+              -12
+            ],
+            [
+              -34,
+              -22
+            ],
+            [
+              -28,
+              -27
+            ],
+            [
+              -22,
+              -24
+            ],
+            [
+              -20,
+              -14
+            ],
+            [
+              -16,
+              -7
+            ],
+            [
+              -9,
+              -4.5
+            ],
+            [
+              0,
+              -3.6
+            ],
+            [
+              9,
+              -4.6
+            ],
+            [
+              15,
+              -7.5
+            ],
+            [
+              21,
+              -9
+            ],
+            [
+              26,
+              -10
+            ],
+            [
+              33,
+              -9
+            ],
+            [
+              38,
+              -5
+            ],
+            [
+              44,
+              -1
+            ],
+            [
+              48,
+              12
+            ],
+            [
+              48,
+              40
+            ],
+            [
+              0,
+              42
+            ],
+            [
+              -38,
+              40
+            ],
+            [
+              -44,
+              22
+            ]
+          ],
+          "wobble": 0.22
+        }
+      },
+      {
+        "surface": "grass",
+        "blob": {
+          "points": [
+            [
+              -34,
+              14
+            ],
+            [
+              -33,
+              8
+            ],
+            [
+              -27,
+              3.5
+            ],
+            [
+              -19,
+              1.5
+            ],
+            [
+              -10,
+              5.5
+            ],
+            [
+              -3,
+              7
+            ],
+            [
+              6,
+              6.5
+            ],
+            [
+              14,
+              4.2
+            ],
+            [
+              19,
+              0.8
+            ],
+            [
+              27,
+              -0.5
+            ],
+            [
+              36,
+              0.5
+            ],
+            [
+              42,
+              4
+            ],
+            [
+              46,
+              12
+            ],
+            [
+              46,
+              38
+            ],
+            [
+              0,
+              40
+            ],
+            [
+              -36,
+              38
+            ]
+          ],
+          "wobble": 0.35
+        }
+      },
+      {
+        "surface": "grass",
+        "height": 1.5,
+        "blob": {
+          "points": [
+            [
+              -37,
+              11
+            ],
+            [
+              -38.5,
+              1
+            ],
+            [
+              -36,
+              -11
+            ],
+            [
+              -33,
+              -21
+            ],
+            [
+              -28.5,
+              -26
+            ],
+            [
+              -24,
+              -22.5
+            ],
+            [
+              -23.2,
+              -13
+            ],
+            [
+              -24.2,
+              -5.5
+            ],
+            [
+              -27,
+              3.5
+            ],
+            [
+              -28.5,
+              10.5
+            ],
+            [
+              -32,
+              13.5
+            ]
+          ],
+          "wobble": 0.3
+        }
+      },
+      {
+        "surface": "rock",
+        "height": 1.5,
+        "blob": {
+          "points": [
+            [
+              -33.5,
+              -17
+            ],
+            [
+              -30.5,
+              -23
+            ],
+            [
+              -27,
+              -24
+            ],
+            [
+              -24.8,
+              -20.5
+            ],
+            [
+              -27,
+              -16.5
+            ],
+            [
+              -31,
+              -15
+            ]
+          ],
+          "wobble": 0.25
+        }
+      },
+      {
+        "surface": "rock",
+        "height": 1.5,
+        "blob": {
+          "points": [
+            [
+              -38,
+              2
+            ],
+            [
+              -36.5,
+              -5
+            ],
+            [
+              -33.5,
+              -4
+            ],
+            [
+              -34,
+              2.5
+            ],
+            [
+              -36,
+              6
+            ]
+          ],
+          "wobble": 0.25
+        }
+      },
+      {
+        "surface": "paving",
+        "height": 1.5,
+        "circle": {
+          "x": -29,
+          "z": -19.5,
+          "r": 3.1
+        }
+      },
+      {
+        "surface": "dirt",
+        "height": 1.5,
+        "path": {
+          "points": [
+            [
+              -27,
+              -4.5,
+              1.5
+            ],
+            [
+              -29,
+              -7,
+              1.5
+            ],
+            [
+              -28,
+              -10.5,
+              1.5
+            ],
+            [
+              -30.5,
+              -13.5,
+              1.5
+            ],
+            [
+              -29.2,
+              -16.4,
+              1.6
+            ]
+          ],
+          "wobble": 0.1
+        }
+      },
+      {
+        "surface": "dirt",
+        "height": 1.5,
+        "path": {
+          "points": [
+            [
+              -27.5,
+              -4.5,
+              1.4
+            ],
+            [
+              -30,
+              -3,
+              1.4
+            ],
+            [
+              -33.2,
+              -1.5,
+              1.4
+            ],
+            [
+              -34.2,
+              1.6,
+              1.6
+            ]
+          ],
+          "wobble": 0.1
+        }
+      },
+      {
+        "surface": "rock",
+        "height": 1.5,
+        "rect": {
+          "minX": -27.6,
+          "maxX": -24.2,
+          "minZ": -5.4,
+          "maxZ": -3.4
+        }
+      },
+      {
+        "surface": "paving",
+        "rect": {
+          "minX": -27.4,
+          "maxX": -24,
+          "minZ": -5.2,
+          "maxZ": -3.6
+        },
+        "stairs": {
+          "axis": "x",
+          "from": 1.5,
+          "to": 0,
+          "tread": 0.38
+        }
+      },
+      {
+        "surface": "paving",
+        "height": 1.5,
+        "blob": {
+          "points": [
+            [
+              -37.2,
+              4.2
+            ],
+            [
+              -35.4,
+              1.2
+            ],
+            [
+              -33.6,
+              2.4
+            ],
+            [
+              -33.8,
+              5.6
+            ],
+            [
+              -35.6,
+              7
+            ]
+          ],
+          "wobble": 0.05
+        }
+      },
+      {
+        "surface": "rock",
+        "height": 1.5,
+        "rect": {
+          "minX": -31.8,
+          "maxX": -28.6,
+          "minZ": 10.4,
+          "maxZ": 12.2
+        }
+      },
+      {
+        "surface": "paving",
+        "rect": {
+          "minX": -31.6,
+          "maxX": -28.8,
+          "minZ": 12,
+          "maxZ": 15
+        },
+        "stairs": {
+          "axis": "z",
+          "from": 1.5,
+          "to": 0,
+          "tread": 0.33
+        }
+      },
+      {
+        "surface": "dirt",
+        "path": {
+          "points": [
+            [
+              -30.2,
+              15.3,
+              1.8
+            ],
+            [
+              -27.5,
+              17.5,
+              1.8
+            ],
+            [
+              -22.5,
+              18,
+              1.8
+            ],
+            [
+              -16,
+              16.5,
+              1.8
+            ],
+            [
+              -9,
+              15.5,
+              1.8
+            ]
+          ],
+          "wobble": 0.1
+        }
+      },
+      {
+        "surface": "rock",
+        "blob": {
+          "points": [
+            [
+              -22.8,
+              -16.5
+            ],
+            [
+              -20.6,
+              -13.8
+            ],
+            [
+              -19.4,
+              -9.2
+            ],
+            [
+              -20.2,
+              -5.4
+            ],
+            [
+              -22.8,
+              -3.6
+            ],
+            [
+              -23.4,
+              -9
+            ],
+            [
+              -23,
+              -13.5
+            ]
+          ],
+          "wobble": 0.3
+        }
+      },
+      {
+        "surface": "water",
+        "blob": {
+          "points": [
+            [
+              -21.8,
+              -10.5
+            ],
+            [
+              -20.8,
+              -9.7
+            ],
+            [
+              -20.5,
+              -8.6
+            ],
+            [
+              -21.6,
+              -8.1
+            ],
+            [
+              -22.2,
+              -9.2
+            ]
+          ],
+          "wobble": 0.1
+        }
+      },
+      {
+        "surface": "water",
+        "blob": {
+          "points": [
+            [
+              -22,
+              -14.6
+            ],
+            [
+              -21,
+              -14.2
+            ],
+            [
+              -20.9,
+              -13.2
+            ],
+            [
+              -21.9,
+              -12.9
+            ]
+          ],
+          "wobble": 0.08
+        }
+      },
+      {
+        "surface": "paving",
+        "path": {
+          "points": [
+            [
+              14,
+              -6.6,
+              2.2
+            ],
+            [
+              20,
+              -9.4,
+              2.4
+            ],
+            [
+              27,
+              -9.1,
+              2.6
+            ],
+            [
+              33,
+              -8.4,
+              2.4
+            ],
+            [
+              37.5,
+              -5.6,
+              2.2
+            ]
+          ],
+          "wobble": 0.05
+        }
+      },
+      {
+        "surface": "rock",
+        "height": 0.5,
+        "blob": {
+          "points": [
+            [
+              33.5,
+              -8.6
+            ],
+            [
+              37,
+              -11.5
+            ],
+            [
+              38.5,
+              -17.5
+            ],
+            [
+              36.2,
+              -23
+            ],
+            [
+              33.6,
+              -23.2
+            ],
+            [
+              35.4,
+              -17.5
+            ],
+            [
+              34.6,
+              -12.5
+            ],
+            [
+              32.5,
+              -9.8
+            ]
+          ],
+          "wobble": 0.18
+        }
+      },
+      {
+        "surface": "paving",
+        "height": 0.5,
+        "path": {
+          "points": [
+            [
+              34,
+              -10.5,
+              1
+            ],
+            [
+              36.2,
+              -14.5,
+              1
+            ],
+            [
+              35.6,
+              -19,
+              1
+            ]
+          ],
+          "wobble": 0.05
+        }
+      },
+      {
+        "surface": "paving",
+        "path": {
+          "points": [
+            [
+              -19,
+              6.2,
+              1.6
+            ],
+            [
+              -8,
+              6.9,
+              1.6
+            ],
+            [
+              4,
+              6.2,
+              1.6
+            ],
+            [
+              14,
+              5.4,
+              1.6
+            ]
+          ],
+          "wobble": 0.08
+        }
+      },
+      {
+        "surface": "paving",
+        "rect": {
+          "minX": 6.5,
+          "maxX": 41,
+          "minZ": 12.4,
+          "maxZ": 14.4
+        }
+      },
+      {
+        "surface": "paving",
+        "rect": {
+          "minX": 6.5,
+          "maxX": 41,
+          "minZ": 19.2,
+          "maxZ": 20.8
+        }
+      },
+      {
+        "surface": "paving",
+        "rect": {
+          "minX": 14.5,
+          "maxX": 16.1,
+          "minZ": 5.4,
+          "maxZ": 20.8
+        }
+      },
+      {
+        "surface": "paving",
+        "rect": {
+          "minX": 25.5,
+          "maxX": 27.1,
+          "minZ": 5.4,
+          "maxZ": 20.8
+        }
+      },
+      {
+        "surface": "paving",
+        "rect": {
+          "minX": 36,
+          "maxX": 37.6,
+          "minZ": 12.4,
+          "maxZ": 20.8
+        }
+      },
+      {
+        "surface": "paving",
+        "ellipse": {
+          "x": 21,
+          "z": 13.4,
+          "rx": 3.6,
+          "rz": 2.2
+        }
+      },
+      {
+        "surface": "bed",
+        "blob": {
+          "points": [
+            [
+              -12,
+              9
+            ],
+            [
+              -7,
+              8.2
+            ],
+            [
+              -2,
+              9.4
+            ],
+            [
+              1,
+              12.5
+            ],
+            [
+              -1,
+              16.6
+            ],
+            [
+              -7,
+              17.8
+            ],
+            [
+              -12.5,
+              15.5
+            ],
+            [
+              -14,
+              12
+            ]
+          ],
+          "wobble": 0.2
+        }
+      },
+      {
+        "surface": "water",
+        "blob": {
+          "points": [
+            [
+              -8.8,
+              11.4
+            ],
+            [
+              -5.8,
+              10.8
+            ],
+            [
+              -3.6,
+              12.4
+            ],
+            [
+              -4.4,
+              14.8
+            ],
+            [
+              -7.4,
+              15.4
+            ],
+            [
+              -9.6,
+              13.8
+            ]
+          ],
+          "wobble": 0.14
+        }
+      },
+      {
+        "surface": "paving",
+        "path": {
+          "points": [
+            [
+              -12,
+              7.8,
+              1.3
+            ],
+            [
+              -9,
+              9.5,
+              1.3
+            ],
+            [
+              -9.6,
+              12.4,
+              1.3
+            ],
+            [
+              -8.6,
+              16,
+              1.3
+            ],
+            [
+              -4.6,
+              17,
+              1.3
+            ],
+            [
+              -0.6,
+              15.4,
+              1.3
+            ],
+            [
+              1.4,
+              12.6,
+              1.3
+            ],
+            [
+              4.6,
+              10.6,
+              1.3
+            ],
+            [
+              6.8,
+              12.4,
+              1.3
+            ]
+          ],
+          "wobble": 0.05
+        }
+      },
+      {
+        "surface": "paving",
+        "rect": {
+          "minX": -0.2,
+          "maxX": 3.4,
+          "minZ": 4,
+          "maxZ": 7.4
+        }
+      },
+      {
+        "surface": "dirt",
+        "path": {
+          "points": [
+            [
+              41,
+              13.4,
+              2.2
+            ],
+            [
+              44,
+              13.2,
+              2.2
+            ],
+            [
+              47,
+              12.8,
+              2.2
+            ]
+          ],
+          "wobble": 0.08
+        }
+      },
+      {
+        "surface": "grass",
+        "height": 0.6,
+        "blob": {
+          "points": [
+            [
+              30,
+              16.2
+            ],
+            [
+              36,
+              15.8
+            ],
+            [
+              39.6,
+              17.5
+            ],
+            [
+              39,
+              20.4
+            ],
+            [
+              33,
+              21
+            ],
+            [
+              29.5,
+              19.2
+            ]
+          ],
+          "wobble": 0.15
+        }
+      },
+      {
+        "surface": "paving",
+        "rect": {
+          "minX": 36,
+          "maxX": 37.6,
+          "minZ": 15.6,
+          "maxZ": 20.8
+        }
+      }
+    ]
+  },
+  "walkBounds": {
+    "minX": -37,
+    "maxX": 41,
+    "minZ": -25.5,
+    "maxZ": 20.5
+  },
+  "spawn": {
+    "x": 34.2,
+    "z": 13.4,
+    "direction": 6
+  },
+  "houses": [
+    {
+      "x0": -13,
+      "cols": 3,
+      "zFront": 3.6,
+      "depth": 2,
+      "style": "wood",
+      "floors": [
+        "cdc"
+      ],
+      "roof": "roof-gable",
+      "roofColor": "coral",
+      "roofScaleY": 1.3,
+      "windowBoxes": true
+    },
+    {
+      "x0": -6.5,
+      "cols": 3,
+      "zFront": 3.9,
+      "depth": 2,
+      "style": "wood",
+      "floors": [
+        "cdc"
+      ],
+      "roof": "roof-gable",
+      "roofColor": "teal",
+      "roofScaleY": 1.3,
+      "windowBoxes": true
+    },
+    {
+      "x0": 6.4,
+      "cols": 3,
+      "zFront": 3.7,
+      "depth": 2,
+      "style": "wood",
+      "floors": [
+        "cdc"
+      ],
+      "roof": "roof-gable",
+      "roofColor": "mustard",
+      "roofScaleY": 1.3,
+      "windowBoxes": true
+    },
+    {
+      "x0": 7.5,
+      "cols": 5,
+      "zFront": 11,
+      "depth": 3,
+      "style": "stone",
+      "floors": [
+        "cbdac",
+        "cabac"
+      ],
+      "roof": "roof-high-gable",
+      "roofColor": "teal",
+      "roofScaleY": 0.95,
+      "chimneyAt": 3,
+      "windowBoxes": true,
+      "dormers": [
+        1,
+        3
+      ],
+      "balcony": {
+        "floor": 1,
+        "from": 1,
+        "to": 3
+      }
+    },
+    {
+      "x0": 17.2,
+      "cols": 4,
+      "zFront": 11,
+      "depth": 3,
+      "style": "wood",
+      "floors": [
+        "cadc",
+        "cbac"
+      ],
+      "roof": "roof-high-gable",
+      "roofColor": "coral",
+      "roofScaleY": 0.9,
+      "chimneyAt": 1,
+      "windowBoxes": true,
+      "dormers": [
+        1
+      ],
+      "balcony": {
+        "floor": 1,
+        "from": 1,
+        "to": 2
+      },
+      "ivy": [
+        {
+          "col": 0,
+          "height": 1.8
+        }
+      ]
+    },
+    {
+      "x0": 22.1,
+      "cols": 3,
+      "zFront": 10.6,
+      "depth": 2,
+      "style": "stone",
+      "floors": [
+        "cdc",
+        "cbc"
+      ],
+      "roof": "roof-high-gable",
+      "roofColor": "slate",
+      "roofScaleY": 0.9,
+      "chimneyAt": 0,
+      "windowBoxes": true,
+      "dormers": [
+        1
+      ]
+    },
+    {
+      "x0": 28,
+      "cols": 4,
+      "zFront": 11,
+      "depth": 3,
+      "style": "wood",
+      "floors": [
+        "cbdc",
+        "cabc",
+        "cbac"
+      ],
+      "roof": "roof-high-gable",
+      "roofColor": "mustard",
+      "roofScaleY": 0.8,
+      "chimneyAt": 2,
+      "windowBoxes": true,
+      "dormers": [
+        1,
+        2
+      ],
+      "balcony": {
+        "floor": 2,
+        "from": 1,
+        "to": 2
+      },
+      "ivy": [
+        {
+          "col": 3,
+          "height": 2.4
+        }
+      ]
+    },
+    {
+      "x0": 32.7,
+      "cols": 3,
+      "zFront": 10.7,
+      "depth": 2,
+      "style": "stone",
+      "floors": [
+        "cdc",
+        "cac"
+      ],
+      "roof": "roof-high-gable",
+      "roofColor": "terracotta",
+      "roofScaleY": 0.95,
+      "chimneyAt": 1,
+      "windowBoxes": true,
+      "dormers": [
+        1
+      ],
+      "ivy": [
+        {
+          "col": 2,
+          "height": 1.4
+        }
+      ]
+    },
+    {
+      "x0": 38.2,
+      "cols": 3,
+      "zFront": 11,
+      "depth": 3,
+      "style": "wood",
+      "floors": [
+        "cdc",
+        "cbc"
+      ],
+      "roof": "roof-high-gable",
+      "roofColor": "teal",
+      "roofScaleY": 0.9,
+      "windowBoxes": true,
+      "dormers": [
+        1
+      ]
+    },
+    {
+      "x0": 9,
+      "cols": 4,
+      "zFront": 18.3,
+      "depth": 2,
+      "style": "wood",
+      "floors": [
+        "cdbc"
+      ],
+      "roof": "roof-high-gable",
+      "roofColor": "moss",
+      "roofScaleY": 0.8,
+      "windowBoxes": true
+    },
+    {
+      "x0": 17,
+      "cols": 3,
+      "zFront": 18.3,
+      "depth": 2,
+      "style": "wood",
+      "floors": [
+        "cdc",
+        "cac"
+      ],
+      "roof": "roof-high-gable",
+      "roofColor": "coral",
+      "roofScaleY": 0.9,
+      "chimneyAt": 0,
+      "windowBoxes": true
+    },
+    {
+      "x0": 28,
+      "cols": 4,
+      "zFront": 18.3,
+      "depth": 2,
+      "style": "stone",
+      "floors": [
+        "cbdc",
+        "cabc"
+      ],
+      "roof": "roof-high-gable",
+      "roofColor": "slate",
+      "roofScaleY": 0.8,
+      "chimneyAt": 3,
+      "windowBoxes": true,
+      "dormers": [
+        1,
+        2
+      ]
+    },
+    {
+      "x0": 32.4,
+      "cols": 3,
+      "zFront": 17.2,
+      "depth": 2,
+      "style": "stone",
+      "floors": [
+        "cdc",
+        "cac"
+      ],
+      "roof": "roof-high-gable",
+      "roofColor": "terracotta",
+      "roofScaleY": 0.9,
+      "windowBoxes": true,
+      "dormers": [
+        1
+      ]
+    },
+    {
+      "x0": -34.5,
+      "cols": 3,
+      "zFront": -11.6,
+      "depth": 2,
+      "style": "stone",
+      "floors": [
+        "cdc",
+        "cbc"
+      ],
+      "roof": "roof-high-gable",
+      "roofColor": "terracotta",
+      "roofScaleY": 0.95,
+      "chimneyAt": 2,
+      "windowBoxes": true,
+      "dormers": [
+        1
+      ],
+      "ivy": [
+        {
+          "col": 0,
+          "height": 1.6
+        }
+      ]
+    },
+    {
+      "x0": 29.3,
+      "cols": 3,
+      "zFront": -5.6,
+      "depth": 2,
+      "style": "wood",
+      "floors": [
+        "cdc"
+      ],
+      "roof": "roof-high-gable",
+      "roofColor": "slate",
+      "roofScaleY": 0.8,
+      "windowBoxes": true
+    },
+    {
+      "x0": 16.2,
+      "cols": 3,
+      "zFront": -5.4,
+      "depth": 2,
+      "style": "wood",
+      "floors": [
+        "cdc"
+      ],
+      "roof": "roof-gable",
+      "roofColor": "mustard",
+      "roofScaleY": 1.2,
+      "windowBoxes": true
+    }
+  ],
+  "pieces": [
+    {
+      "piece": "stall-bench",
+      "position": [
+        -15.5,
+        0,
+        5.4
+      ],
+      "rotationY": 1.5707963267948966
+    },
+    {
+      "piece": "stall-bench",
+      "position": [
+        -1.5,
+        0,
+        5.2
+      ],
+      "rotationY": 1.5707963267948966
+    },
+    {
+      "piece": "stall-bench",
+      "position": [
+        10.5,
+        0,
+        4.7
+      ],
+      "rotationY": 1.5707963267948966
+    },
+    {
+      "piece": "stall-bench",
+      "position": [
+        19.5,
+        0,
+        -7.2
+      ],
+      "rotationY": 1.5707963267948966
+    },
+    {
+      "piece": "stall-bench",
+      "position": [
+        -36,
+        0.16,
+        2.2
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "stall-bench",
+      "position": [
+        -36,
+        0.16,
+        6
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "stall-bench",
+      "position": [
+        -2.2,
+        0,
+        8.4
+      ],
+      "rotationY": 0
+    },
+    {
+      "piece": "stall-bench",
+      "position": [
+        -10.8,
+        0,
+        17.2
+      ],
+      "rotationY": 1.5707963267948966
+    },
+    {
+      "piece": "pillar-wood",
+      "position": [
+        -6.2,
+        0,
+        15.8
+      ]
+    },
+    {
+      "piece": "pillar-wood",
+      "position": [
+        -6.2,
+        1,
+        15.8
+      ],
+      "solid": false
+    },
+    {
+      "piece": "pillar-wood",
+      "position": [
+        -3.8,
+        0,
+        15.8
+      ]
+    },
+    {
+      "piece": "pillar-wood",
+      "position": [
+        -3.8,
+        1,
+        15.8
+      ],
+      "solid": false
+    },
+    {
+      "piece": "pillar-wood",
+      "position": [
+        -6.2,
+        0,
+        18.2
+      ]
+    },
+    {
+      "piece": "pillar-wood",
+      "position": [
+        -6.2,
+        1,
+        18.2
+      ],
+      "solid": false
+    },
+    {
+      "piece": "pillar-wood",
+      "position": [
+        -3.8,
+        0,
+        18.2
+      ]
+    },
+    {
+      "piece": "pillar-wood",
+      "position": [
+        -3.8,
+        1,
+        18.2
+      ],
+      "solid": false
+    },
+    {
+      "piece": "roof-point",
+      "position": [
+        -5,
+        2,
+        17
+      ],
+      "scale": [
+        3.2,
+        1.3,
+        3.2
+      ],
+      "solid": false
+    },
+    {
+      "piece": "stall-bench",
+      "position": [
+        -5,
+        0,
+        17.8
+      ],
+      "rotationY": 0
+    },
+    {
+      "piece": "fence",
+      "position": [
+        6,
+        0,
+        21.4
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        7,
+        0,
+        21.4
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        8,
+        0,
+        21.4
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        9,
+        0,
+        21.4
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        10,
+        0,
+        21.4
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        11,
+        0,
+        21.4
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        12,
+        0,
+        21.4
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        13,
+        0,
+        21.4
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        14,
+        0,
+        21.4
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        26.5,
+        0,
+        21.4
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        27.5,
+        0,
+        21.4
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        28.5,
+        0,
+        21.4
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        29.5,
+        0,
+        21.4
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        30.5,
+        0,
+        21.4
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        31.5,
+        0,
+        21.4
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        32.5,
+        0,
+        21.4
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        33.5,
+        0,
+        21.4
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        34.5,
+        0,
+        21.4
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        35.5,
+        0,
+        21.4
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        41.2,
+        0,
+        15
+      ],
+      "rotationY": 0
+    },
+    {
+      "piece": "fence",
+      "position": [
+        41.2,
+        0,
+        16
+      ],
+      "rotationY": 0
+    },
+    {
+      "piece": "fence",
+      "position": [
+        41.2,
+        0,
+        17
+      ],
+      "rotationY": 0
+    },
+    {
+      "piece": "fence",
+      "position": [
+        41.2,
+        0,
+        18
+      ],
+      "rotationY": 0
+    },
+    {
+      "piece": "fence",
+      "position": [
+        41.2,
+        0,
+        19
+      ],
+      "rotationY": 0
+    },
+    {
+      "piece": "fence",
+      "position": [
+        41.2,
+        0,
+        20
+      ],
+      "rotationY": 0
+    },
+    {
+      "piece": "fence",
+      "position": [
+        -14,
+        0,
+        12.6
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        -13,
+        0,
+        12.6
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        -12,
+        0,
+        12.6
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        -11,
+        0,
+        12.6
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        -10,
+        0,
+        12.6
+      ],
+      "rotationY": -1.5707963267948966
+    },
+    {
+      "piece": "fence",
+      "position": [
+        -37.6,
+        0,
+        -14
+      ],
+      "rotationY": 0
+    },
+    {
+      "piece": "fence",
+      "position": [
+        -37.6,
+        0,
+        -13
+      ],
+      "rotationY": 0
+    },
+    {
+      "piece": "fence",
+      "position": [
+        -37.6,
+        0,
+        -12
+      ],
+      "rotationY": 0
+    },
+    {
+      "piece": "fence",
+      "position": [
+        -37.6,
+        0,
+        -11
+      ],
+      "rotationY": 0
+    },
+    {
+      "piece": "fence",
+      "position": [
+        -37.6,
+        0,
+        -10
+      ],
+      "rotationY": 0
+    },
+    {
+      "piece": "fence",
+      "position": [
+        -37.6,
+        0,
+        -9
+      ],
+      "rotationY": 0
+    },
+    {
+      "piece": "fence",
+      "position": [
+        -37.6,
+        0,
+        -8
+      ],
+      "rotationY": 0
+    },
+    {
+      "piece": "stall",
+      "position": [
+        18,
+        0,
+        12.1
+      ],
+      "rotationY": 1.5707963267948966
+    },
+    {
+      "piece": "stall",
+      "position": [
+        18.8,
+        0,
+        12.1
+      ],
+      "rotationY": 1.5707963267948966
+    },
+    {
+      "piece": "stall",
+      "position": [
+        19.6,
+        0,
+        12.1
+      ],
+      "rotationY": 1.5707963267948966
+    },
+    {
+      "piece": "stall",
+      "position": [
+        9.2,
+        0,
+        12.1
+      ],
+      "rotationY": 1.5707963267948966
+    },
+    {
+      "piece": "stall",
+      "position": [
+        10,
+        0,
+        12.1
+      ],
+      "rotationY": 1.5707963267948966
+    }
+  ],
+  "lamps": [
+    {
+      "head": [
+        18.6,
+        1.95,
+        -7.6
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        25.4,
+        1.95,
+        -8.2
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        31.8,
+        1.95,
+        -7.6
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        23.4,
+        1.95,
+        -20.2
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        20.6,
+        1.95,
+        -20.2
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        30.4,
+        1.95,
+        -18.2
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        -17.5,
+        1.95,
+        6.4
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        -9,
+        1.95,
+        6
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        3,
+        1.95,
+        5.6
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        12,
+        1.95,
+        4.7
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        8.4,
+        1.95,
+        13.2
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        15.4,
+        1.95,
+        13.2
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        21,
+        1.95,
+        15.8
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        26.3,
+        1.95,
+        13.2
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        32,
+        1.95,
+        13.2
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        36.8,
+        1.95,
+        13.2
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        15.4,
+        1.95,
+        19.9
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        26.3,
+        1.95,
+        19.9
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        36.8,
+        1.95,
+        19.9
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        -3.4,
+        1.95,
+        10.2
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        -9.8,
+        1.95,
+        10
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        -33.4,
+        1.95,
+        4.6
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        -28.4,
+        1.95,
+        -6.4
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        -30.6,
+        1.95,
+        -14.4
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    },
+    {
+      "head": [
+        -26.2,
+        1.95,
+        -17.6
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.7
+    }
+  ],
+  "glows": [
+    {
+      "position": [
+        -29,
+        8.4,
+        -19.5
+      ],
+      "size": 3.2,
+      "kind": "far"
+    }
+  ],
+  "props": {
+    "crates": [
+      {
+        "position": [
+          10.4,
+          0,
+          12.3
+        ],
+        "rotationY": 0.3,
+        "size": 0.24
+      },
+      {
+        "position": [
+          10.7,
+          0.24,
+          12.3
+        ],
+        "rotationY": -0.2,
+        "size": 0.18
+      },
+      {
+        "position": [
+          23.8,
+          0,
+          -6
+        ],
+        "rotationY": 0.2,
+        "size": 0.26
+      },
+      {
+        "position": [
+          24.2,
+          0.26,
+          -6.2
+        ],
+        "rotationY": -0.3,
+        "size": 0.2
+      },
+      {
+        "position": [
+          30,
+          0,
+          -7
+        ],
+        "rotationY": 0.5,
+        "size": 0.24
+      },
+      {
+        "position": [
+          18.3,
+          0,
+          -6.1
+        ],
+        "rotationY": 0.1,
+        "size": 0.24
+      },
+      {
+        "position": [
+          21.7,
+          0.16,
+          -16
+        ],
+        "rotationY": 0.2,
+        "size": 0.26
+      },
+      {
+        "position": [
+          29.6,
+          0.16,
+          -12.4
+        ],
+        "rotationY": -0.2,
+        "size": 0.24
+      },
+      {
+        "position": [
+          35,
+          0,
+          -7.6
+        ],
+        "rotationY": 0.4,
+        "size": 0.25
+      }
+    ],
+    "barrels": [
+      {
+        "position": [
+          12,
+          0,
+          12.3
+        ],
+        "scale": 1.1
+      },
+      {
+        "position": [
+          27,
+          0,
+          -7.2
+        ],
+        "scale": 1.1
+      },
+      {
+        "position": [
+          17.4,
+          0,
+          -7
+        ],
+        "scale": 1
+      },
+      {
+        "position": [
+          33.8,
+          0,
+          -7.4
+        ],
+        "scale": 1.05
+      },
+      {
+        "position": [
+          22.3,
+          0.16,
+          -13.4
+        ],
+        "scale": 1
+      },
+      {
+        "position": [
+          35.2,
+          0,
+          12.8
+        ],
+        "scale": 1
+      },
+      {
+        "position": [
+          8.6,
+          0,
+          17.4
+        ],
+        "scale": 1
+      }
+    ],
+    "produce": [
+      {
+        "position": [
+          18,
+          0.37,
+          12.1
+        ],
+        "rotationY": 0.1,
+        "seed": 3
+      },
+      {
+        "position": [
+          18.8,
+          0.37,
+          12.1
+        ],
+        "rotationY": -0.1,
+        "seed": 6
+      },
+      {
+        "position": [
+          19.6,
+          0.37,
+          12.1
+        ],
+        "rotationY": 0.2,
+        "seed": 9
+      }
+    ],
+    "pots": [
+      {
+        "position": [
+          8.3,
+          0,
+          12.2
+        ],
+        "seed": 1,
+        "scale": 1
+      },
+      {
+        "position": [
+          12.1,
+          0,
+          12.2
+        ],
+        "seed": 2,
+        "scale": 1
+      },
+      {
+        "position": [
+          21,
+          0,
+          11.4
+        ],
+        "seed": 3,
+        "scale": 1
+      },
+      {
+        "position": [
+          30.2,
+          0,
+          12.2
+        ],
+        "seed": 4,
+        "scale": 1
+      },
+      {
+        "position": [
+          -12.6,
+          0,
+          5.4
+        ],
+        "seed": 5,
+        "scale": 1
+      },
+      {
+        "position": [
+          -5.2,
+          0,
+          5.6
+        ],
+        "seed": 6,
+        "scale": 1
+      },
+      {
+        "position": [
+          8,
+          0,
+          5.4
+        ],
+        "seed": 7,
+        "scale": 1
+      },
+      {
+        "position": [
+          35,
+          0,
+          19.3
+        ],
+        "seed": 8,
+        "scale": 1
+      },
+      {
+        "position": [
+          -32.9,
+          1.5,
+          -9.5
+        ],
+        "seed": 9,
+        "scale": 1
+      }
+    ],
+    "awnings": [
+      {
+        "position": [
+          17.8,
+          0.95,
+          11.5
+        ],
+        "width": 3.2,
+        "reach": 0.9,
+        "drop": 0.22,
+        "colors": [
+          "#f4f0e4",
+          "#3a9a9a"
+        ]
+      },
+      {
+        "position": [
+          10.4,
+          0.95,
+          11.5
+        ],
+        "width": 2.4,
+        "reach": 0.9,
+        "drop": 0.22,
+        "colors": [
+          "#f4f0e4",
+          "#e0654a"
+        ]
+      },
+      {
+        "position": [
+          23.6,
+          0.96,
+          10.1
+        ],
+        "width": 2.2,
+        "reach": 0.55,
+        "drop": 0.16,
+        "colors": [
+          "#f4f0e4",
+          "#e9b43c"
+        ]
+      }
+    ],
+    "planters": [],
+    "tables": [
+      {
+        "position": [
+          -17,
+          0,
+          8
+        ],
+        "radius": 0.3,
+        "seed": 1
+      },
+      {
+        "position": [
+          -15.4,
+          0,
+          8.4
+        ],
+        "radius": 0.3,
+        "seed": 2
+      },
+      {
+        "position": [
+          -16.2,
+          0,
+          9.6
+        ],
+        "radius": 0.3,
+        "seed": 3
+      }
+    ],
+    "chairs": [
+      {
+        "position": [
+          -17,
+          0,
+          7.4
+        ],
+        "rotationY": 0
+      },
+      {
+        "position": [
+          -17.6,
+          0,
+          8
+        ],
+        "rotationY": 1.57
+      },
+      {
+        "position": [
+          -15.4,
+          0,
+          7.8
+        ],
+        "rotationY": 0
+      },
+      {
+        "position": [
+          -14.9,
+          0,
+          8.6
+        ],
+        "rotationY": -1.95
+      },
+      {
+        "position": [
+          -16.2,
+          0,
+          10.2
+        ],
+        "rotationY": 3.14
+      },
+      {
+        "position": [
+          -16.9,
+          0,
+          9.5
+        ],
+        "rotationY": 1.43
+      }
+    ],
+    "umbrellas": [
+      {
+        "position": [
+          -11.5,
+          0,
+          0.4
+        ],
+        "radius": 1.25,
+        "height": 1.99,
+        "colors": [
+          "#f4f0e4",
+          "#e0654a"
+        ]
+      },
+      {
+        "position": [
+          -5.5,
+          0,
+          -0.9
+        ],
+        "radius": 1.31,
+        "height": 1.83,
+        "colors": [
+          "#f4f0e4",
+          "#3a9a9a"
+        ]
+      },
+      {
+        "position": [
+          -0.5,
+          0,
+          0.8
+        ],
+        "radius": 1.39,
+        "height": 1.99,
+        "colors": [
+          "#f4f0e4",
+          "#e9b43c"
+        ]
+      },
+      {
+        "position": [
+          5.2,
+          0,
+          -0.6
+        ],
+        "radius": 1.17,
+        "height": 1.83,
+        "colors": [
+          "#f4f0e4",
+          "#4a78b8"
+        ]
+      },
+      {
+        "position": [
+          10.6,
+          0,
+          1.2
+        ],
+        "radius": 1.1,
+        "height": 1.75,
+        "colors": [
+          "#f4f0e4",
+          "#d9707e"
+        ]
+      },
+      {
+        "position": [
+          14.3,
+          0,
+          -0.4
+        ],
+        "radius": 1.32,
+        "height": 1.94,
+        "colors": [
+          "#f4f0e4",
+          "#5fb87a"
+        ]
+      },
+      {
+        "position": [
+          -16.2,
+          0,
+          8.7
+        ],
+        "radius": 1.3,
+        "height": 1.75,
+        "colors": [
+          "#f4f0e4",
+          "#e9b43c"
+        ]
+      }
+    ],
+    "chalkboards": [
+      {
+        "position": [
+          8.9,
+          0,
+          12.7
+        ],
+        "rotationY": 0.15,
+        "seed": 1
+      },
+      {
+        "position": [
+          19.4,
+          0,
+          13.1
+        ],
+        "rotationY": -0.2,
+        "seed": 2
+      },
+      {
+        "position": [
+          -15,
+          0,
+          6.9
+        ],
+        "rotationY": 0.1,
+        "seed": 3
+      }
+    ],
+    "statues": [
+      {
+        "position": [
+          21,
+          0,
+          13.4
+        ],
+        "scale": 1
+      }
+    ],
+    "flowers": [
+      {
+        "position": [
+          -4.59,
+          0,
+          15.79
+        ],
+        "radius": 0.3728362589608878,
+        "seed": 1
+      },
+      {
+        "position": [
+          -3.27,
+          0,
+          9.84
+        ],
+        "radius": 0.5629347134148701,
+        "seed": 2
+      },
+      {
+        "position": [
+          -2.19,
+          0,
+          15.4
+        ],
+        "radius": 0.4947401594836265,
+        "seed": 3
+      },
+      {
+        "position": [
+          0.29,
+          0,
+          11.96
+        ],
+        "radius": 0.4646310021402314,
+        "seed": 4
+      },
+      {
+        "position": [
+          -2.32,
+          0,
+          9.39
+        ],
+        "radius": 0.5683413411024958,
+        "seed": 5
+      },
+      {
+        "position": [
+          -12.9,
+          0,
+          13.3
+        ],
+        "radius": 0.6286496850429102,
+        "seed": 6
+      },
+      {
+        "position": [
+          -6.27,
+          0,
+          9.76
+        ],
+        "radius": 0.36555751943960785,
+        "seed": 7
+      },
+      {
+        "position": [
+          -4.34,
+          0,
+          15.38
+        ],
+        "radius": 0.6474960758117958,
+        "seed": 8
+      },
+      {
+        "position": [
+          -7.1,
+          0,
+          10.79
+        ],
+        "radius": 0.5521139625925571,
+        "seed": 9
+      },
+      {
+        "position": [
+          -2.99,
+          0,
+          10.51
+        ],
+        "radius": 0.4206835461081937,
+        "seed": 10
+      },
+      {
+        "position": [
+          -12.98,
+          0,
+          14.18
+        ],
+        "radius": 0.5327089105732739,
+        "seed": 11
+      },
+      {
+        "position": [
+          -11.3,
+          0,
+          9.65
+        ],
+        "radius": 0.4313502359436825,
+        "seed": 12
+      },
+      {
+        "position": [
+          -12.76,
+          0,
+          13.79
+        ],
+        "radius": 0.5615416660439223,
+        "seed": 13
+      },
+      {
+        "position": [
+          -10.28,
+          0,
+          13.59
+        ],
+        "radius": 0.5466897938167676,
+        "seed": 14
+      },
+      {
+        "position": [
+          -10.67,
+          0,
+          15.62
+        ],
+        "radius": 0.45381522751413284,
+        "seed": 15
+      },
+      {
+        "position": [
+          -7.75,
+          0,
+          9.72
+        ],
+        "radius": 0.48449444717261936,
+        "seed": 16
+      },
+      {
+        "position": [
+          -9.75,
+          0,
+          17.01
+        ],
+        "radius": 0.41465086149983105,
+        "seed": 17
+      },
+      {
+        "position": [
+          -10.85,
+          0,
+          12.28
+        ],
+        "radius": 0.5263006448978558,
+        "seed": 18
+      },
+      {
+        "position": [
+          -3.58,
+          0,
+          14.73
+        ],
+        "radius": 0.5143404204398393,
+        "seed": 19
+      },
+      {
+        "position": [
+          -7.41,
+          0,
+          8.95
+        ],
+        "radius": 0.6031097596744075,
+        "seed": 20
+      },
+      {
+        "position": [
+          -3.97,
+          0,
+          11.28
+        ],
+        "radius": 0.5675150649622083,
+        "seed": 21
+      },
+      {
+        "position": [
+          -6.73,
+          0,
+          10.72
+        ],
+        "radius": 0.47875363014172756,
+        "seed": 22
+      },
+      {
+        "position": [
+          -13,
+          0,
+          4.5
+        ],
+        "radius": 0.35,
+        "seed": 23
+      },
+      {
+        "position": [
+          -11,
+          0,
+          4.5
+        ],
+        "radius": 0.35,
+        "seed": 24
+      },
+      {
+        "position": [
+          -6.5,
+          0,
+          4.8
+        ],
+        "radius": 0.35,
+        "seed": 25
+      },
+      {
+        "position": [
+          -4.5,
+          0,
+          4.8
+        ],
+        "radius": 0.35,
+        "seed": 26
+      },
+      {
+        "position": [
+          6.4,
+          0,
+          4.6
+        ],
+        "radius": 0.35,
+        "seed": 27
+      },
+      {
+        "position": [
+          8.4,
+          0,
+          4.6
+        ],
+        "radius": 0.35,
+        "seed": 28
+      },
+      {
+        "position": [
+          7.5,
+          0,
+          11.9
+        ],
+        "radius": 0.35,
+        "seed": 29
+      },
+      {
+        "position": [
+          9.5,
+          0,
+          11.9
+        ],
+        "radius": 0.35,
+        "seed": 30
+      },
+      {
+        "position": [
+          11.5,
+          0,
+          11.9
+        ],
+        "radius": 0.35,
+        "seed": 31
+      },
+      {
+        "position": [
+          17.2,
+          0,
+          11.9
+        ],
+        "radius": 0.35,
+        "seed": 32
+      },
+      {
+        "position": [
+          24.1,
+          0,
+          11.5
+        ],
+        "radius": 0.35,
+        "seed": 33
+      },
+      {
+        "position": [
+          28,
+          0,
+          11.9
+        ],
+        "radius": 0.35,
+        "seed": 34
+      },
+      {
+        "position": [
+          30,
+          0,
+          11.9
+        ],
+        "radius": 0.35,
+        "seed": 35
+      },
+      {
+        "position": [
+          32.7,
+          0,
+          11.6
+        ],
+        "radius": 0.35,
+        "seed": 36
+      },
+      {
+        "position": [
+          34.7,
+          0,
+          11.6
+        ],
+        "radius": 0.35,
+        "seed": 37
+      },
+      {
+        "position": [
+          38.2,
+          0,
+          11.9
+        ],
+        "radius": 0.35,
+        "seed": 38
+      },
+      {
+        "position": [
+          40.2,
+          0,
+          11.9
+        ],
+        "radius": 0.35,
+        "seed": 39
+      },
+      {
+        "position": [
+          30,
+          0,
+          19.2
+        ],
+        "radius": 0.35,
+        "seed": 40
+      },
+      {
+        "position": [
+          32.4,
+          0,
+          18.1
+        ],
+        "radius": 0.35,
+        "seed": 41
+      },
+      {
+        "position": [
+          34.4,
+          0,
+          18.1
+        ],
+        "radius": 0.35,
+        "seed": 42
+      },
+      {
+        "position": [
+          29.3,
+          0,
+          -4.7
+        ],
+        "radius": 0.35,
+        "seed": 43
+      },
+      {
+        "position": [
+          31.3,
+          0,
+          -4.7
+        ],
+        "radius": 0.35,
+        "seed": 44
+      },
+      {
+        "position": [
+          16.2,
+          0,
+          -4.5
+        ],
+        "radius": 0.35,
+        "seed": 45
+      },
+      {
+        "position": [
+          18.2,
+          0,
+          -4.5
+        ],
+        "radius": 0.35,
+        "seed": 46
+      },
+      {
+        "position": [
+          -19,
+          0,
+          3.5
+        ],
+        "radius": 0.45,
+        "seed": 47
+      },
+      {
+        "position": [
+          -15,
+          0,
+          4.4
+        ],
+        "radius": 0.45,
+        "seed": 48
+      },
+      {
+        "position": [
+          -9,
+          0,
+          4
+        ],
+        "radius": 0.45,
+        "seed": 49
+      },
+      {
+        "position": [
+          8,
+          0,
+          4.2
+        ],
+        "radius": 0.45,
+        "seed": 50
+      },
+      {
+        "position": [
+          12.5,
+          0,
+          3.6
+        ],
+        "radius": 0.45,
+        "seed": 51
+      },
+      {
+        "position": [
+          16.5,
+          0,
+          3.2
+        ],
+        "radius": 0.45,
+        "seed": 52
+      }
+    ],
+    "trees": [
+      {
+        "position": [
+          -12.5,
+          0,
+          9
+        ],
+        "kind": "bush",
+        "scale": 1.17,
+        "seed": 100
+      },
+      {
+        "position": [
+          -13.4,
+          0,
+          14
+        ],
+        "kind": "flowering",
+        "scale": 1.22,
+        "seed": 101
+      },
+      {
+        "position": [
+          -11.4,
+          0,
+          18.2
+        ],
+        "kind": "bush",
+        "scale": 1.23,
+        "seed": 102
+      },
+      {
+        "position": [
+          -2,
+          0,
+          18.6
+        ],
+        "kind": "flowering",
+        "scale": 1.24,
+        "seed": 103
+      },
+      {
+        "position": [
+          1.2,
+          0,
+          14
+        ],
+        "kind": "bush",
+        "scale": 1.28,
+        "seed": 104
+      },
+      {
+        "position": [
+          0.6,
+          0,
+          9.2
+        ],
+        "kind": "flowering",
+        "scale": 1.34,
+        "seed": 105
+      },
+      {
+        "position": [
+          -7,
+          0,
+          8.2
+        ],
+        "kind": "bush",
+        "scale": 1.34,
+        "seed": 106
+      },
+      {
+        "position": [
+          -3.4,
+          0,
+          16
+        ],
+        "kind": "flowering",
+        "scale": 1.2,
+        "seed": 107
+      },
+      {
+        "position": [
+          -9,
+          0,
+          18
+        ],
+        "kind": "bush",
+        "scale": 1.04,
+        "seed": 108
+      },
+      {
+        "position": [
+          -16,
+          0,
+          10
+        ],
+        "kind": "round",
+        "scale": 1.21,
+        "seed": 109
+      },
+      {
+        "position": [
+          -17.5,
+          0,
+          15
+        ],
+        "kind": "round",
+        "scale": 1.19,
+        "seed": 110
+      },
+      {
+        "position": [
+          3.6,
+          0,
+          17.5
+        ],
+        "kind": "round",
+        "scale": 1.16,
+        "seed": 111
+      },
+      {
+        "position": [
+          5.2,
+          0,
+          9.5
+        ],
+        "kind": "round",
+        "scale": 1.22,
+        "seed": 112
+      },
+      {
+        "position": [
+          6.4,
+          0,
+          14.6
+        ],
+        "kind": "round",
+        "scale": 1.27,
+        "seed": 113
+      },
+      {
+        "position": [
+          -20.5,
+          0,
+          12
+        ],
+        "kind": "oak",
+        "scale": 1.17,
+        "seed": 114
+      },
+      {
+        "position": [
+          5,
+          0,
+          21
+        ],
+        "kind": "oak",
+        "scale": 1.37,
+        "seed": 115
+      },
+      {
+        "position": [
+          -16,
+          0,
+          20.5
+        ],
+        "kind": "oak",
+        "scale": 1.13,
+        "seed": 116
+      },
+      {
+        "position": [
+          16.3,
+          0,
+          11.7
+        ],
+        "kind": "bush",
+        "scale": 1.06,
+        "seed": 117
+      },
+      {
+        "position": [
+          27.1,
+          0,
+          11.7
+        ],
+        "kind": "bush",
+        "scale": 0.94,
+        "seed": 118
+      },
+      {
+        "position": [
+          31.8,
+          0,
+          11.4
+        ],
+        "kind": "bush",
+        "scale": 1.08,
+        "seed": 119
+      },
+      {
+        "position": [
+          37.3,
+          0,
+          11.7
+        ],
+        "kind": "bush",
+        "scale": 1.17,
+        "seed": 120
+      },
+      {
+        "position": [
+          8.1,
+          0,
+          19
+        ],
+        "kind": "bush",
+        "scale": 1.05,
+        "seed": 121
+      },
+      {
+        "position": [
+          16.1,
+          0,
+          19
+        ],
+        "kind": "bush",
+        "scale": 1.17,
+        "seed": 122
+      },
+      {
+        "position": [
+          27.1,
+          0,
+          19
+        ],
+        "kind": "bush",
+        "scale": 1.17,
+        "seed": 123
+      },
+      {
+        "position": [
+          31.5,
+          0,
+          17.9
+        ],
+        "kind": "bush",
+        "scale": 0.95,
+        "seed": 124
+      },
+      {
+        "position": [
+          28.4,
+          0,
+          -4.9
+        ],
+        "kind": "bush",
+        "scale": 1.14,
+        "seed": 125
+      },
+      {
+        "position": [
+          15.3,
+          0,
+          -4.7
+        ],
+        "kind": "bush",
+        "scale": 0.92,
+        "seed": 126
+      },
+      {
+        "position": [
+          -21.5,
+          0,
+          8.5
+        ],
+        "kind": "bush",
+        "scale": 1.08,
+        "seed": 127
+      },
+      {
+        "position": [
+          -23.5,
+          0,
+          -2.5
+        ],
+        "kind": "bush",
+        "scale": 1.02,
+        "seed": 128
+      },
+      {
+        "position": [
+          -31,
+          0,
+          -7
+        ],
+        "kind": "bush",
+        "scale": 1.18,
+        "seed": 129
+      },
+      {
+        "position": [
+          -33,
+          0,
+          -1
+        ],
+        "kind": "bush",
+        "scale": 1.3,
+        "seed": 130
+      },
+      {
+        "position": [
+          -32,
+          0,
+          11.5
+        ],
+        "kind": "bush",
+        "scale": 1.28,
+        "seed": 131
+      },
+      {
+        "position": [
+          -26,
+          0,
+          6
+        ],
+        "kind": "bush",
+        "scale": 1.13,
+        "seed": 132
+      },
+      {
+        "position": [
+          -29.5,
+          0,
+          -9.2
+        ],
+        "kind": "bush",
+        "scale": 1.1,
+        "seed": 133
+      },
+      {
+        "position": [
+          -33.5,
+          0,
+          -17.5
+        ],
+        "kind": "bush",
+        "scale": 1.1,
+        "seed": 134
+      },
+      {
+        "position": [
+          -26,
+          0,
+          -14
+        ],
+        "kind": "bush",
+        "scale": 1.1,
+        "seed": 135
+      },
+      {
+        "position": [
+          -31.5,
+          0,
+          -6.6
+        ],
+        "kind": "bush",
+        "scale": 1.1,
+        "seed": 136
+      },
+      {
+        "position": [
+          -36.88,
+          0,
+          22.5
+        ],
+        "kind": "wood",
+        "scale": 1.28,
+        "seed": 237
+      },
+      {
+        "position": [
+          -36.58,
+          0,
+          25.68
+        ],
+        "kind": "wood",
+        "scale": 1.26,
+        "seed": 238
+      },
+      {
+        "position": [
+          -37.62,
+          0,
+          28.15
+        ],
+        "kind": "wood",
+        "scale": 1.32,
+        "seed": 5000
+      },
+      {
+        "position": [
+          -36.3,
+          0,
+          30.29
+        ],
+        "kind": "fir",
+        "scale": 1.82,
+        "seed": 5001
+      },
+      {
+        "position": [
+          -36.71,
+          0,
+          32.48
+        ],
+        "kind": "fir",
+        "scale": 1.5,
+        "seed": 5002
+      },
+      {
+        "position": [
+          -34.6,
+          0,
+          23.71
+        ],
+        "kind": "fir",
+        "scale": 1.67,
+        "seed": 242
+      },
+      {
+        "position": [
+          -34.88,
+          0,
+          25.57
+        ],
+        "kind": "wood",
+        "scale": 1.87,
+        "seed": 243
+      },
+      {
+        "position": [
+          -35.04,
+          0,
+          26.95
+        ],
+        "kind": "wood",
+        "scale": 1.31,
+        "seed": 5003
+      },
+      {
+        "position": [
+          -34.45,
+          0,
+          29.59
+        ],
+        "kind": "wood",
+        "scale": 1.66,
+        "seed": 5004
+      },
+      {
+        "position": [
+          -33.92,
+          0,
+          33.2
+        ],
+        "kind": "fir",
+        "scale": 2.11,
+        "seed": 5005
+      },
+      {
+        "position": [
+          -31.55,
+          0,
+          23.66
+        ],
+        "kind": "fir",
+        "scale": 1.77,
+        "seed": 247
+      },
+      {
+        "position": [
+          -32.97,
+          0,
+          24.96
+        ],
+        "kind": "wood",
+        "scale": 1.42,
+        "seed": 248
+      },
+      {
+        "position": [
+          -32.75,
+          0,
+          28.7
+        ],
+        "kind": "fir",
+        "scale": 1.67,
+        "seed": 5006
+      },
+      {
+        "position": [
+          -32.63,
+          0,
+          30.34
+        ],
+        "kind": "wood",
+        "scale": 1.75,
+        "seed": 5007
+      },
+      {
+        "position": [
+          -32.51,
+          0,
+          31.63
+        ],
+        "kind": "wood",
+        "scale": 1.6,
+        "seed": 5008
+      },
+      {
+        "position": [
+          -32.56,
+          0,
+          34.85
+        ],
+        "kind": "fir",
+        "scale": 2.19,
+        "seed": 5009
+      },
+      {
+        "position": [
+          -30.91,
+          0,
+          23.41
+        ],
+        "kind": "wood",
+        "scale": 1.6,
+        "seed": 253
+      },
+      {
+        "position": [
+          -30.59,
+          0,
+          26.28
+        ],
+        "kind": "wood",
+        "scale": 1.57,
+        "seed": 254
+      },
+      {
+        "position": [
+          -29.9,
+          0,
+          27.67
+        ],
+        "kind": "wood",
+        "scale": 1.97,
+        "seed": 5010
+      },
+      {
+        "position": [
+          -30.29,
+          0,
+          29.91
+        ],
+        "kind": "wood",
+        "scale": 1.72,
+        "seed": 5011
+      },
+      {
+        "position": [
+          -29.66,
+          0,
+          31.73
+        ],
+        "kind": "wood",
+        "scale": 1.78,
+        "seed": 5012
+      },
+      {
+        "position": [
+          -30.93,
+          0,
+          34
+        ],
+        "kind": "fir",
+        "scale": 1.75,
+        "seed": 5013
+      },
+      {
+        "position": [
+          -28.42,
+          0,
+          22.67
+        ],
+        "kind": "wood",
+        "scale": 1.17,
+        "seed": 259
+      },
+      {
+        "position": [
+          -28.19,
+          0,
+          25.65
+        ],
+        "kind": "wood",
+        "scale": 1.75,
+        "seed": 260
+      },
+      {
+        "position": [
+          -28.52,
+          0,
+          27.48
+        ],
+        "kind": "fir",
+        "scale": 1.42,
+        "seed": 5014
+      },
+      {
+        "position": [
+          -28.24,
+          0,
+          30.8
+        ],
+        "kind": "fir",
+        "scale": 1.67,
+        "seed": 5015
+      },
+      {
+        "position": [
+          -27.86,
+          0,
+          33.22
+        ],
+        "kind": "wood",
+        "scale": 2.06,
+        "seed": 5016
+      },
+      {
+        "position": [
+          -27.43,
+          0,
+          34.22
+        ],
+        "kind": "wood",
+        "scale": 2,
+        "seed": 5017
+      },
+      {
+        "position": [
+          -25.77,
+          0,
+          22.9
+        ],
+        "kind": "wood",
+        "scale": 1.34,
+        "seed": 265
+      },
+      {
+        "position": [
+          -26.2,
+          0,
+          26
+        ],
+        "kind": "wood",
+        "scale": 1.83,
+        "seed": 266
+      },
+      {
+        "position": [
+          -25.95,
+          0,
+          28.16
+        ],
+        "kind": "fir",
+        "scale": 1.89,
+        "seed": 5018
+      },
+      {
+        "position": [
+          -25.7,
+          0,
+          30.72
+        ],
+        "kind": "wood",
+        "scale": 1.87,
+        "seed": 5019
+      },
+      {
+        "position": [
+          -24.94,
+          0,
+          33.13
+        ],
+        "kind": "wood",
+        "scale": 2.07,
+        "seed": 5020
+      },
+      {
+        "position": [
+          -26.06,
+          0,
+          34.45
+        ],
+        "kind": "wood",
+        "scale": 1.5,
+        "seed": 5021
+      },
+      {
+        "position": [
+          -23.94,
+          0,
+          22.76
+        ],
+        "kind": "wood",
+        "scale": 1.28,
+        "seed": 271
+      },
+      {
+        "position": [
+          -22.88,
+          0,
+          25.79
+        ],
+        "kind": "wood",
+        "scale": 1.81,
+        "seed": 272
+      },
+      {
+        "position": [
+          -23.29,
+          0,
+          28.22
+        ],
+        "kind": "wood",
+        "scale": 1.55,
+        "seed": 5022
+      },
+      {
+        "position": [
+          -22.33,
+          0,
+          30.29
+        ],
+        "kind": "wood",
+        "scale": 1.44,
+        "seed": 5023
+      },
+      {
+        "position": [
+          -22.33,
+          0,
+          32.43
+        ],
+        "kind": "wood",
+        "scale": 2.04,
+        "seed": 5024
+      },
+      {
+        "position": [
+          -20.2,
+          0,
+          22.32
+        ],
+        "kind": "wood",
+        "scale": 1.66,
+        "seed": 276
+      },
+      {
+        "position": [
+          -20.24,
+          0,
+          24.89
+        ],
+        "kind": "wood",
+        "scale": 1.34,
+        "seed": 277
+      },
+      {
+        "position": [
+          -21.54,
+          0,
+          28.65
+        ],
+        "kind": "wood",
+        "scale": 1.88,
+        "seed": 5025
+      },
+      {
+        "position": [
+          -20.83,
+          0,
+          29.71
+        ],
+        "kind": "fir",
+        "scale": 1.65,
+        "seed": 5026
+      },
+      {
+        "position": [
+          -21.28,
+          0,
+          32.76
+        ],
+        "kind": "wood",
+        "scale": 1.81,
+        "seed": 5027
+      },
+      {
+        "position": [
+          -20.72,
+          0,
+          34.87
+        ],
+        "kind": "wood",
+        "scale": 2.11,
+        "seed": 5028
+      },
+      {
+        "position": [
+          -18.81,
+          0,
+          23.88
+        ],
+        "kind": "wood",
+        "scale": 1.29,
+        "seed": 282
+      },
+      {
+        "position": [
+          -19.21,
+          0,
+          24.78
+        ],
+        "kind": "wood",
+        "scale": 1.47,
+        "seed": 283
+      },
+      {
+        "position": [
+          -19,
+          0,
+          28.22
+        ],
+        "kind": "wood",
+        "scale": 1.59,
+        "seed": 5029
+      },
+      {
+        "position": [
+          -18.19,
+          0,
+          30.44
+        ],
+        "kind": "fir",
+        "scale": 1.81,
+        "seed": 5030
+      },
+      {
+        "position": [
+          -18.87,
+          0,
+          32.24
+        ],
+        "kind": "fir",
+        "scale": 1.91,
+        "seed": 5031
+      },
+      {
+        "position": [
+          -19.12,
+          0,
+          34.06
+        ],
+        "kind": "wood",
+        "scale": 1.59,
+        "seed": 5032
+      },
+      {
+        "position": [
+          -16.66,
+          0,
+          22.56
+        ],
+        "kind": "wood",
+        "scale": 1.13,
+        "seed": 288
+      },
+      {
+        "position": [
+          -17.19,
+          0,
+          26.38
+        ],
+        "kind": "wood",
+        "scale": 1.37,
+        "seed": 289
+      },
+      {
+        "position": [
+          -15.47,
+          0,
+          27.35
+        ],
+        "kind": "wood",
+        "scale": 1.83,
+        "seed": 5033
+      },
+      {
+        "position": [
+          -17.01,
+          0,
+          29.44
+        ],
+        "kind": "wood",
+        "scale": 1.6,
+        "seed": 5034
+      },
+      {
+        "position": [
+          -16.78,
+          0,
+          33.19
+        ],
+        "kind": "wood",
+        "scale": 1.72,
+        "seed": 5035
+      },
+      {
+        "position": [
+          -16.7,
+          0,
+          34.43
+        ],
+        "kind": "fir",
+        "scale": 1.6,
+        "seed": 5036
+      },
+      {
+        "position": [
+          -14.79,
+          0,
+          24.01
+        ],
+        "kind": "wood",
+        "scale": 1.57,
+        "seed": 294
+      },
+      {
+        "position": [
+          -14.26,
+          0,
+          25.54
+        ],
+        "kind": "fir",
+        "scale": 1.4,
+        "seed": 295
+      },
+      {
+        "position": [
+          -14.11,
+          0,
+          28.61
+        ],
+        "kind": "fir",
+        "scale": 1.66,
+        "seed": 5037
+      },
+      {
+        "position": [
+          -13.99,
+          0,
+          30.59
+        ],
+        "kind": "fir",
+        "scale": 1.72,
+        "seed": 5038
+      },
+      {
+        "position": [
+          -13.93,
+          0,
+          32.95
+        ],
+        "kind": "wood",
+        "scale": 1.48,
+        "seed": 5039
+      },
+      {
+        "position": [
+          -13.76,
+          0,
+          34.37
+        ],
+        "kind": "wood",
+        "scale": 2.18,
+        "seed": 5040
+      },
+      {
+        "position": [
+          -11.11,
+          0,
+          23.42
+        ],
+        "kind": "wood",
+        "scale": 1.4,
+        "seed": 300
+      },
+      {
+        "position": [
+          -11.11,
+          0,
+          24.97
+        ],
+        "kind": "wood",
+        "scale": 1.67,
+        "seed": 301
+      },
+      {
+        "position": [
+          -11.99,
+          0,
+          28.03
+        ],
+        "kind": "wood",
+        "scale": 1.73,
+        "seed": 5041
+      },
+      {
+        "position": [
+          -11.1,
+          0,
+          30.75
+        ],
+        "kind": "fir",
+        "scale": 2.06,
+        "seed": 5042
+      },
+      {
+        "position": [
+          -10.95,
+          0,
+          33.02
+        ],
+        "kind": "fir",
+        "scale": 1.76,
+        "seed": 5043
+      },
+      {
+        "position": [
+          -11.43,
+          0,
+          34.46
+        ],
+        "kind": "fir",
+        "scale": 1.53,
+        "seed": 5044
+      },
+      {
+        "position": [
+          -9.28,
+          0,
+          23.34
+        ],
+        "kind": "wood",
+        "scale": 1.31,
+        "seed": 306
+      },
+      {
+        "position": [
+          -10.07,
+          0,
+          25.83
+        ],
+        "kind": "wood",
+        "scale": 1.34,
+        "seed": 307
+      },
+      {
+        "position": [
+          -8.7,
+          0,
+          28.23
+        ],
+        "kind": "wood",
+        "scale": 1.31,
+        "seed": 5045
+      },
+      {
+        "position": [
+          -9.07,
+          0,
+          30.18
+        ],
+        "kind": "fir",
+        "scale": 1.58,
+        "seed": 5046
+      },
+      {
+        "position": [
+          -9.37,
+          0,
+          33.22
+        ],
+        "kind": "wood",
+        "scale": 1.94,
+        "seed": 5047
+      },
+      {
+        "position": [
+          -10.24,
+          0,
+          34.32
+        ],
+        "kind": "wood",
+        "scale": 1.75,
+        "seed": 5048
+      },
+      {
+        "position": [
+          -6.78,
+          0,
+          23.21
+        ],
+        "kind": "wood",
+        "scale": 1.41,
+        "seed": 312
+      },
+      {
+        "position": [
+          -7.97,
+          0,
+          25.34
+        ],
+        "kind": "wood",
+        "scale": 1.57,
+        "seed": 313
+      },
+      {
+        "position": [
+          -6.63,
+          0,
+          26.99
+        ],
+        "kind": "fir",
+        "scale": 1.36,
+        "seed": 5049
+      },
+      {
+        "position": [
+          -7.15,
+          0,
+          30.96
+        ],
+        "kind": "fir",
+        "scale": 1.83,
+        "seed": 5050
+      },
+      {
+        "position": [
+          -7.99,
+          0,
+          31.86
+        ],
+        "kind": "fir",
+        "scale": 1.54,
+        "seed": 5051
+      },
+      {
+        "position": [
+          -5.56,
+          0,
+          23.41
+        ],
+        "kind": "fir",
+        "scale": 1.78,
+        "seed": 317
+      },
+      {
+        "position": [
+          -5.05,
+          0,
+          24.88
+        ],
+        "kind": "wood",
+        "scale": 1.66,
+        "seed": 318
+      },
+      {
+        "position": [
+          -5.18,
+          0,
+          27.64
+        ],
+        "kind": "wood",
+        "scale": 1.68,
+        "seed": 5052
+      },
+      {
+        "position": [
+          -4.02,
+          0,
+          30.72
+        ],
+        "kind": "fir",
+        "scale": 1.88,
+        "seed": 5053
+      },
+      {
+        "position": [
+          -4.71,
+          0,
+          32.83
+        ],
+        "kind": "fir",
+        "scale": 1.54,
+        "seed": 5054
+      },
+      {
+        "position": [
+          -4.02,
+          0,
+          34.19
+        ],
+        "kind": "fir",
+        "scale": 1.93,
+        "seed": 5055
+      },
+      {
+        "position": [
+          -2.9,
+          0,
+          24.07
+        ],
+        "kind": "wood",
+        "scale": 1.78,
+        "seed": 323
+      },
+      {
+        "position": [
+          -2.59,
+          0,
+          25.91
+        ],
+        "kind": "wood",
+        "scale": 1.77,
+        "seed": 324
+      },
+      {
+        "position": [
+          -2.54,
+          0,
+          27.67
+        ],
+        "kind": "fir",
+        "scale": 1.88,
+        "seed": 5056
+      },
+      {
+        "position": [
+          -2.04,
+          0,
+          30.92
+        ],
+        "kind": "wood",
+        "scale": 1.73,
+        "seed": 5057
+      },
+      {
+        "position": [
+          -2.86,
+          0,
+          32.88
+        ],
+        "kind": "wood",
+        "scale": 1.88,
+        "seed": 5058
+      },
+      {
+        "position": [
+          -1.76,
+          0,
+          34.77
+        ],
+        "kind": "wood",
+        "scale": 1.74,
+        "seed": 5059
+      },
+      {
+        "position": [
+          -0.7,
+          0,
+          22.32
+        ],
+        "kind": "wood",
+        "scale": 1.31,
+        "seed": 329
+      },
+      {
+        "position": [
+          0.58,
+          0,
+          25.44
+        ],
+        "kind": "wood",
+        "scale": 1.8,
+        "seed": 330
+      },
+      {
+        "position": [
+          0.18,
+          0,
+          27.97
+        ],
+        "kind": "wood",
+        "scale": 1.67,
+        "seed": 5060
+      },
+      {
+        "position": [
+          -0.13,
+          0,
+          30.3
+        ],
+        "kind": "wood",
+        "scale": 1.53,
+        "seed": 5061
+      },
+      {
+        "position": [
+          -0.17,
+          0,
+          33.12
+        ],
+        "kind": "wood",
+        "scale": 1.94,
+        "seed": 5062
+      },
+      {
+        "position": [
+          -0.33,
+          0,
+          34.95
+        ],
+        "kind": "wood",
+        "scale": 1.57,
+        "seed": 5063
+      },
+      {
+        "position": [
+          2.1,
+          0,
+          22.36
+        ],
+        "kind": "wood",
+        "scale": 1.28,
+        "seed": 335
+      },
+      {
+        "position": [
+          1.53,
+          0,
+          24.97
+        ],
+        "kind": "fir",
+        "scale": 1.57,
+        "seed": 336
+      },
+      {
+        "position": [
+          1.21,
+          0,
+          28.54
+        ],
+        "kind": "wood",
+        "scale": 1.49,
+        "seed": 5064
+      },
+      {
+        "position": [
+          2.35,
+          0,
+          30.03
+        ],
+        "kind": "fir",
+        "scale": 1.63,
+        "seed": 5065
+      },
+      {
+        "position": [
+          2.72,
+          0,
+          32.76
+        ],
+        "kind": "fir",
+        "scale": 1.44,
+        "seed": 5066
+      },
+      {
+        "position": [
+          3.54,
+          0,
+          22.88
+        ],
+        "kind": "wood",
+        "scale": 1.52,
+        "seed": 340
+      },
+      {
+        "position": [
+          3.83,
+          0,
+          25.95
+        ],
+        "kind": "wood",
+        "scale": 1.46,
+        "seed": 341
+      },
+      {
+        "position": [
+          4.68,
+          0,
+          27.56
+        ],
+        "kind": "wood",
+        "scale": 1.69,
+        "seed": 5067
+      },
+      {
+        "position": [
+          4.69,
+          0,
+          30.7
+        ],
+        "kind": "wood",
+        "scale": 1.84,
+        "seed": 5068
+      },
+      {
+        "position": [
+          4.74,
+          0,
+          32.73
+        ],
+        "kind": "fir",
+        "scale": 1.68,
+        "seed": 5069
+      },
+      {
+        "position": [
+          4.96,
+          0,
+          34.54
+        ],
+        "kind": "fir",
+        "scale": 1.73,
+        "seed": 5070
+      },
+      {
+        "position": [
+          6.12,
+          0,
+          23.91
+        ],
+        "kind": "fir",
+        "scale": 1.42,
+        "seed": 346
+      },
+      {
+        "position": [
+          7.14,
+          0,
+          26.36
+        ],
+        "kind": "wood",
+        "scale": 1.66,
+        "seed": 347
+      },
+      {
+        "position": [
+          7.03,
+          0,
+          27.47
+        ],
+        "kind": "wood",
+        "scale": 1.4,
+        "seed": 5071
+      },
+      {
+        "position": [
+          6.07,
+          0,
+          30.59
+        ],
+        "kind": "wood",
+        "scale": 1.86,
+        "seed": 5072
+      },
+      {
+        "position": [
+          6.16,
+          0,
+          33.27
+        ],
+        "kind": "wood",
+        "scale": 1.91,
+        "seed": 5073
+      },
+      {
+        "position": [
+          8.85,
+          0,
+          23.76
+        ],
+        "kind": "fir",
+        "scale": 1.5,
+        "seed": 351
+      },
+      {
+        "position": [
+          8.5,
+          0,
+          25.61
+        ],
+        "kind": "wood",
+        "scale": 1.54,
+        "seed": 352
+      },
+      {
+        "position": [
+          8.32,
+          0,
+          28.48
+        ],
+        "kind": "fir",
+        "scale": 1.7,
+        "seed": 5074
+      },
+      {
+        "position": [
+          9.78,
+          0,
+          30.01
+        ],
+        "kind": "wood",
+        "scale": 1.44,
+        "seed": 5075
+      },
+      {
+        "position": [
+          8.42,
+          0,
+          33.29
+        ],
+        "kind": "wood",
+        "scale": 1.95,
+        "seed": 5076
+      },
+      {
+        "position": [
+          11.45,
+          0,
+          24.09
+        ],
+        "kind": "fir",
+        "scale": 1.21,
+        "seed": 356
+      },
+      {
+        "position": [
+          11.44,
+          0,
+          25.15
+        ],
+        "kind": "fir",
+        "scale": 1.41,
+        "seed": 357
+      },
+      {
+        "position": [
+          11.59,
+          0,
+          28.48
+        ],
+        "kind": "fir",
+        "scale": 1.75,
+        "seed": 5077
+      },
+      {
+        "position": [
+          11.98,
+          0,
+          30.54
+        ],
+        "kind": "wood",
+        "scale": 1.45,
+        "seed": 5078
+      },
+      {
+        "position": [
+          12.11,
+          0,
+          32.61
+        ],
+        "kind": "fir",
+        "scale": 1.67,
+        "seed": 5079
+      },
+      {
+        "position": [
+          10.66,
+          0,
+          34.5
+        ],
+        "kind": "wood",
+        "scale": 1.97,
+        "seed": 5080
+      },
+      {
+        "position": [
+          13.92,
+          0,
+          22.45
+        ],
+        "kind": "wood",
+        "scale": 1.36,
+        "seed": 362
+      },
+      {
+        "position": [
+          14.49,
+          0,
+          24.99
+        ],
+        "kind": "wood",
+        "scale": 1.45,
+        "seed": 363
+      },
+      {
+        "position": [
+          13.92,
+          0,
+          27.06
+        ],
+        "kind": "wood",
+        "scale": 1.41,
+        "seed": 5081
+      },
+      {
+        "position": [
+          14.09,
+          0,
+          29.9
+        ],
+        "kind": "wood",
+        "scale": 1.6,
+        "seed": 5082
+      },
+      {
+        "position": [
+          13.93,
+          0,
+          31.62
+        ],
+        "kind": "fir",
+        "scale": 1.52,
+        "seed": 5083
+      },
+      {
+        "position": [
+          12.93,
+          0,
+          34.79
+        ],
+        "kind": "fir",
+        "scale": 2.13,
+        "seed": 5084
+      },
+      {
+        "position": [
+          16.16,
+          0,
+          23.25
+        ],
+        "kind": "fir",
+        "scale": 1.6,
+        "seed": 368
+      },
+      {
+        "position": [
+          16.16,
+          0,
+          24.64
+        ],
+        "kind": "fir",
+        "scale": 1.62,
+        "seed": 369
+      },
+      {
+        "position": [
+          15.26,
+          0,
+          27.65
+        ],
+        "kind": "fir",
+        "scale": 1.96,
+        "seed": 5085
+      },
+      {
+        "position": [
+          15.92,
+          0,
+          30.51
+        ],
+        "kind": "wood",
+        "scale": 1.51,
+        "seed": 5086
+      },
+      {
+        "position": [
+          16.62,
+          0,
+          31.85
+        ],
+        "kind": "fir",
+        "scale": 1.83,
+        "seed": 5087
+      },
+      {
+        "position": [
+          19.03,
+          0,
+          23.34
+        ],
+        "kind": "fir",
+        "scale": 1.7,
+        "seed": 373
+      },
+      {
+        "position": [
+          18.32,
+          0,
+          25.66
+        ],
+        "kind": "wood",
+        "scale": 1.32,
+        "seed": 374
+      },
+      {
+        "position": [
+          19.05,
+          0,
+          27.2
+        ],
+        "kind": "wood",
+        "scale": 1.49,
+        "seed": 5088
+      },
+      {
+        "position": [
+          17.74,
+          0,
+          29.64
+        ],
+        "kind": "wood",
+        "scale": 1.92,
+        "seed": 5089
+      },
+      {
+        "position": [
+          18.2,
+          0,
+          32.56
+        ],
+        "kind": "wood",
+        "scale": 1.9,
+        "seed": 5090
+      },
+      {
+        "position": [
+          17.36,
+          0,
+          34.35
+        ],
+        "kind": "wood",
+        "scale": 1.73,
+        "seed": 5091
+      },
+      {
+        "position": [
+          20.84,
+          0,
+          23.39
+        ],
+        "kind": "wood",
+        "scale": 1.78,
+        "seed": 379
+      },
+      {
+        "position": [
+          20.84,
+          0,
+          25.07
+        ],
+        "kind": "fir",
+        "scale": 1.63,
+        "seed": 380
+      },
+      {
+        "position": [
+          20.44,
+          0,
+          27.73
+        ],
+        "kind": "fir",
+        "scale": 1.49,
+        "seed": 5092
+      },
+      {
+        "position": [
+          20.05,
+          0,
+          29.33
+        ],
+        "kind": "wood",
+        "scale": 2.01,
+        "seed": 5093
+      },
+      {
+        "position": [
+          20.37,
+          0,
+          32.29
+        ],
+        "kind": "wood",
+        "scale": 1.79,
+        "seed": 5094
+      },
+      {
+        "position": [
+          21.31,
+          0,
+          34.14
+        ],
+        "kind": "wood",
+        "scale": 2.09,
+        "seed": 5095
+      },
+      {
+        "position": [
+          22.41,
+          0,
+          23.76
+        ],
+        "kind": "wood",
+        "scale": 1.4,
+        "seed": 385
+      },
+      {
+        "position": [
+          23.18,
+          0,
+          26.14
+        ],
+        "kind": "wood",
+        "scale": 1.51,
+        "seed": 386
+      },
+      {
+        "position": [
+          23.53,
+          0,
+          26.99
+        ],
+        "kind": "wood",
+        "scale": 1.41,
+        "seed": 5096
+      },
+      {
+        "position": [
+          22.26,
+          0,
+          30.54
+        ],
+        "kind": "wood",
+        "scale": 1.64,
+        "seed": 5097
+      },
+      {
+        "position": [
+          23.48,
+          0,
+          32.18
+        ],
+        "kind": "fir",
+        "scale": 1.98,
+        "seed": 5098
+      },
+      {
+        "position": [
+          25.87,
+          0,
+          23.54
+        ],
+        "kind": "wood",
+        "scale": 1.58,
+        "seed": 390
+      },
+      {
+        "position": [
+          24.39,
+          0,
+          24.91
+        ],
+        "kind": "wood",
+        "scale": 1.27,
+        "seed": 391
+      },
+      {
+        "position": [
+          25.84,
+          0,
+          28.6
+        ],
+        "kind": "fir",
+        "scale": 1.53,
+        "seed": 5099
+      },
+      {
+        "position": [
+          25.09,
+          0,
+          30.7
+        ],
+        "kind": "wood",
+        "scale": 1.51,
+        "seed": 5100
+      },
+      {
+        "position": [
+          24.22,
+          0,
+          32.15
+        ],
+        "kind": "wood",
+        "scale": 1.65,
+        "seed": 5101
+      },
+      {
+        "position": [
+          25.7,
+          0,
+          34.97
+        ],
+        "kind": "wood",
+        "scale": 1.66,
+        "seed": 5102
+      },
+      {
+        "position": [
+          27.62,
+          0,
+          22.68
+        ],
+        "kind": "wood",
+        "scale": 1.49,
+        "seed": 396
+      },
+      {
+        "position": [
+          27.48,
+          0,
+          25.48
+        ],
+        "kind": "wood",
+        "scale": 1.58,
+        "seed": 397
+      },
+      {
+        "position": [
+          28.24,
+          0,
+          27.22
+        ],
+        "kind": "fir",
+        "scale": 1.87,
+        "seed": 5103
+      },
+      {
+        "position": [
+          27.02,
+          0,
+          30.51
+        ],
+        "kind": "wood",
+        "scale": 1.5,
+        "seed": 5104
+      },
+      {
+        "position": [
+          27.84,
+          0,
+          32.42
+        ],
+        "kind": "wood",
+        "scale": 2.08,
+        "seed": 5105
+      },
+      {
+        "position": [
+          27.26,
+          0,
+          34.83
+        ],
+        "kind": "wood",
+        "scale": 2.2,
+        "seed": 5106
+      },
+      {
+        "position": [
+          30.21,
+          0,
+          24.07
+        ],
+        "kind": "fir",
+        "scale": 1.56,
+        "seed": 402
+      },
+      {
+        "position": [
+          29.56,
+          0,
+          24.87
+        ],
+        "kind": "fir",
+        "scale": 1.52,
+        "seed": 403
+      },
+      {
+        "position": [
+          30.29,
+          0,
+          28.08
+        ],
+        "kind": "wood",
+        "scale": 1.92,
+        "seed": 5107
+      },
+      {
+        "position": [
+          29.61,
+          0,
+          30.02
+        ],
+        "kind": "fir",
+        "scale": 1.56,
+        "seed": 5108
+      },
+      {
+        "position": [
+          29.38,
+          0,
+          32.4
+        ],
+        "kind": "wood",
+        "scale": 1.96,
+        "seed": 5109
+      },
+      {
+        "position": [
+          30.49,
+          0,
+          34
+        ],
+        "kind": "wood",
+        "scale": 1.63,
+        "seed": 5110
+      },
+      {
+        "position": [
+          31.66,
+          0,
+          23.65
+        ],
+        "kind": "fir",
+        "scale": 1.42,
+        "seed": 408
+      },
+      {
+        "position": [
+          31.55,
+          0,
+          26.2
+        ],
+        "kind": "wood",
+        "scale": 1.93,
+        "seed": 409
+      },
+      {
+        "position": [
+          31.78,
+          0,
+          27.19
+        ],
+        "kind": "fir",
+        "scale": 1.4,
+        "seed": 5111
+      },
+      {
+        "position": [
+          31.81,
+          0,
+          29.38
+        ],
+        "kind": "fir",
+        "scale": 1.85,
+        "seed": 5112
+      },
+      {
+        "position": [
+          32.22,
+          0,
+          31.51
+        ],
+        "kind": "fir",
+        "scale": 1.64,
+        "seed": 5113
+      },
+      {
+        "position": [
+          34.76,
+          0,
+          23.73
+        ],
+        "kind": "wood",
+        "scale": 1.8,
+        "seed": 413
+      },
+      {
+        "position": [
+          34.51,
+          0,
+          24.9
+        ],
+        "kind": "fir",
+        "scale": 1.68,
+        "seed": 414
+      },
+      {
+        "position": [
+          35.15,
+          0,
+          27.93
+        ],
+        "kind": "fir",
+        "scale": 1.67,
+        "seed": 5114
+      },
+      {
+        "position": [
+          33.45,
+          0,
+          29.4
+        ],
+        "kind": "wood",
+        "scale": 1.39,
+        "seed": 5115
+      },
+      {
+        "position": [
+          34.95,
+          0,
+          33.25
+        ],
+        "kind": "fir",
+        "scale": 1.47,
+        "seed": 5116
+      },
+      {
+        "position": [
+          37.16,
+          0,
+          22.95
+        ],
+        "kind": "wood",
+        "scale": 1.82,
+        "seed": 418
+      },
+      {
+        "position": [
+          36.8,
+          0,
+          25.03
+        ],
+        "kind": "wood",
+        "scale": 1.59,
+        "seed": 419
+      },
+      {
+        "position": [
+          36.26,
+          0,
+          27.81
+        ],
+        "kind": "wood",
+        "scale": 1.71,
+        "seed": 5117
+      },
+      {
+        "position": [
+          35.81,
+          0,
+          30.83
+        ],
+        "kind": "wood",
+        "scale": 1.56,
+        "seed": 5118
+      },
+      {
+        "position": [
+          36.73,
+          0,
+          32.04
+        ],
+        "kind": "wood",
+        "scale": 1.53,
+        "seed": 5119
+      },
+      {
+        "position": [
+          36.66,
+          0,
+          34.67
+        ],
+        "kind": "fir",
+        "scale": 1.84,
+        "seed": 5120
+      },
+      {
+        "position": [
+          39.05,
+          0,
+          23.04
+        ],
+        "kind": "fir",
+        "scale": 1.75,
+        "seed": 424
+      },
+      {
+        "position": [
+          38.3,
+          0,
+          26.22
+        ],
+        "kind": "wood",
+        "scale": 1.3,
+        "seed": 425
+      },
+      {
+        "position": [
+          39.78,
+          0,
+          27.31
+        ],
+        "kind": "wood",
+        "scale": 1.72,
+        "seed": 5121
+      },
+      {
+        "position": [
+          39.62,
+          0,
+          29.29
+        ],
+        "kind": "wood",
+        "scale": 1.34,
+        "seed": 5122
+      },
+      {
+        "position": [
+          38.71,
+          0,
+          32.55
+        ],
+        "kind": "fir",
+        "scale": 1.71,
+        "seed": 5123
+      },
+      {
+        "position": [
+          38.1,
+          0,
+          34.05
+        ],
+        "kind": "wood",
+        "scale": 1.87,
+        "seed": 5124
+      },
+      {
+        "position": [
+          41.54,
+          0,
+          22.68
+        ],
+        "kind": "wood",
+        "scale": 1.49,
+        "seed": 430
+      },
+      {
+        "position": [
+          41.96,
+          0,
+          26.14
+        ],
+        "kind": "fir",
+        "scale": 1.74,
+        "seed": 431
+      },
+      {
+        "position": [
+          41.15,
+          0,
+          27.02
+        ],
+        "kind": "wood",
+        "scale": 1.7,
+        "seed": 5125
+      },
+      {
+        "position": [
+          41.16,
+          0,
+          29.76
+        ],
+        "kind": "fir",
+        "scale": 1.98,
+        "seed": 5126
+      },
+      {
+        "position": [
+          41.21,
+          0,
+          32.33
+        ],
+        "kind": "fir",
+        "scale": 1.98,
+        "seed": 5127
+      },
+      {
+        "position": [
+          43.13,
+          0,
+          22.42
+        ],
+        "kind": "fir",
+        "scale": 1.8,
+        "seed": 435
+      },
+      {
+        "position": [
+          43,
+          0,
+          26.34
+        ],
+        "kind": "wood",
+        "scale": 1.59,
+        "seed": 436
+      },
+      {
+        "position": [
+          43.43,
+          0,
+          28.57
+        ],
+        "kind": "wood",
+        "scale": 1.42,
+        "seed": 5128
+      },
+      {
+        "position": [
+          44.33,
+          0,
+          30.49
+        ],
+        "kind": "wood",
+        "scale": 1.82,
+        "seed": 5129
+      },
+      {
+        "position": [
+          43.18,
+          0,
+          32.82
+        ],
+        "kind": "fir",
+        "scale": 1.59,
+        "seed": 5130
+      },
+      {
+        "position": [
+          44.36,
+          0,
+          34.33
+        ],
+        "kind": "wood",
+        "scale": 2.17,
+        "seed": 5131
+      },
+      {
+        "position": [
+          46.04,
+          0,
+          22.68
+        ],
+        "kind": "fir",
+        "scale": 1.32,
+        "seed": 5132
+      },
+      {
+        "position": [
+          45.19,
+          0,
+          24.7
+        ],
+        "kind": "wood",
+        "scale": 1.65,
+        "seed": 442
+      },
+      {
+        "position": [
+          45.79,
+          0,
+          28.44
+        ],
+        "kind": "wood",
+        "scale": 1.66,
+        "seed": 5133
+      },
+      {
+        "position": [
+          45.37,
+          0,
+          29.44
+        ],
+        "kind": "fir",
+        "scale": 1.38,
+        "seed": 5134
+      },
+      {
+        "position": [
+          45.31,
+          0,
+          32.45
+        ],
+        "kind": "fir",
+        "scale": 1.65,
+        "seed": 5135
+      },
+      {
+        "position": [
+          46.28,
+          0,
+          34.59
+        ],
+        "kind": "wood",
+        "scale": 1.88,
+        "seed": 5136
+      },
+      {
+        "position": [
+          42.8,
+          0,
+          0.78
+        ],
+        "kind": "wood",
+        "scale": 1.78,
+        "seed": 547
+      },
+      {
+        "position": [
+          44.53,
+          0,
+          0.13
+        ],
+        "kind": "wood",
+        "scale": 1.7,
+        "seed": 548
+      },
+      {
+        "position": [
+          41.9,
+          0,
+          2.93
+        ],
+        "kind": "fir",
+        "scale": 1.55,
+        "seed": 549
+      },
+      {
+        "position": [
+          44.62,
+          0,
+          3
+        ],
+        "kind": "wood",
+        "scale": 1.36,
+        "seed": 550
+      },
+      {
+        "position": [
+          42.23,
+          0,
+          6.15
+        ],
+        "kind": "fir",
+        "scale": 1.18,
+        "seed": 551
+      },
+      {
+        "position": [
+          45.21,
+          0,
+          6.26
+        ],
+        "kind": "wood",
+        "scale": 1.34,
+        "seed": 5137
+      },
+      {
+        "position": [
+          42.15,
+          0,
+          8.77
+        ],
+        "kind": "wood",
+        "scale": 1.31,
+        "seed": 553
+      },
+      {
+        "position": [
+          44.53,
+          0,
+          7.72
+        ],
+        "kind": "fir",
+        "scale": 1.79,
+        "seed": 554
+      },
+      {
+        "position": [
+          46.32,
+          0,
+          7.11
+        ],
+        "kind": "wood",
+        "scale": 1.76,
+        "seed": 5138
+      },
+      {
+        "position": [
+          42.86,
+          0,
+          10.53
+        ],
+        "kind": "wood",
+        "scale": 1.34,
+        "seed": 556
+      },
+      {
+        "position": [
+          44.6,
+          0,
+          9.96
+        ],
+        "kind": "wood",
+        "scale": 1.39,
+        "seed": 557
+      },
+      {
+        "position": [
+          46.54,
+          0,
+          10.12
+        ],
+        "kind": "wood",
+        "scale": 1.79,
+        "seed": 5139
+      },
+      {
+        "position": [
+          42.72,
+          0,
+          17.12
+        ],
+        "kind": "fir",
+        "scale": 1.45,
+        "seed": 559
+      },
+      {
+        "position": [
+          44.21,
+          0,
+          17.89
+        ],
+        "kind": "fir",
+        "scale": 1.49,
+        "seed": 560
+      },
+      {
+        "position": [
+          47.48,
+          0,
+          17.97
+        ],
+        "kind": "fir",
+        "scale": 1.47,
+        "seed": 5140
+      },
+      {
+        "position": [
+          41.74,
+          0,
+          20.23
+        ],
+        "kind": "wood",
+        "scale": 1.55,
+        "seed": 562
+      },
+      {
+        "position": [
+          44.9,
+          0,
+          19.19
+        ],
+        "kind": "wood",
+        "scale": 1.63,
+        "seed": 563
+      },
+      {
+        "position": [
+          46.99,
+          0,
+          20.04
+        ],
+        "kind": "wood",
+        "scale": 1.41,
+        "seed": 5141
+      },
+      {
+        "position": [
+          42.76,
+          0,
+          22.24
+        ],
+        "kind": "wood",
+        "scale": 1.18,
+        "seed": 565
+      },
+      {
+        "position": [
+          44.77,
+          0,
+          21.68
+        ],
+        "kind": "fir",
+        "scale": 1.61,
+        "seed": 566
+      },
+      {
+        "position": [
+          47.42,
+          0,
+          21.3
+        ],
+        "kind": "wood",
+        "scale": 1.73,
+        "seed": 5142
+      }
+    ],
+    "noticeBoards": [
+      {
+        "position": [
+          30.2,
+          0,
+          15.1
+        ],
+        "rotationY": 0,
+        "seed": 4
+      }
+    ],
+    "signposts": [
+      {
+        "position": [
+          39.8,
+          0,
+          14.4
+        ],
+        "rotationY": 0.3,
+        "seed": 5
+      },
+      {
+        "position": [
+          -23.2,
+          0,
+          -2
+        ],
+        "rotationY": 0.2,
+        "seed": 6
+      }
+    ],
+    "bicycles": [
+      {
+        "position": [
+          13.2,
+          0,
+          14.6
+        ],
+        "rotationY": 0.4,
+        "seed": 7
+      }
+    ],
+    "dormers": [],
+    "balconies": [],
+    "ivy": [],
+    "bridges": [],
+    "boats": [],
+    "reeds": [],
+    "rocks": [
+      {
+        "position": [
+          -24.6,
+          0,
+          -24.5
+        ],
+        "scale": 1.6,
+        "seed": 20
+      },
+      {
+        "position": [
+          -33.4,
+          0,
+          -26
+        ],
+        "scale": 1.4,
+        "seed": 21
+      },
+      {
+        "position": [
+          -35.6,
+          0,
+          -9
+        ],
+        "scale": 1.3,
+        "seed": 22
+      },
+      {
+        "position": [
+          -20,
+          0,
+          -4.8
+        ],
+        "scale": 1,
+        "seed": 23
+      },
+      {
+        "position": [
+          -22,
+          0,
+          -2.6
+        ],
+        "scale": 1.2,
+        "seed": 24
+      },
+      {
+        "position": [
+          -19.2,
+          0,
+          -12.2
+        ],
+        "scale": 0.9,
+        "seed": 25
+      },
+      {
+        "position": [
+          -20.4,
+          0,
+          -16.2
+        ],
+        "scale": 1.1,
+        "seed": 26
+      },
+      {
+        "position": [
+          -24,
+          0,
+          -18
+        ],
+        "scale": 1.1,
+        "seed": 27
+      },
+      {
+        "position": [
+          -32.4,
+          0,
+          -24.3
+        ],
+        "scale": 1,
+        "seed": 28
+      },
+      {
+        "position": [
+          37.6,
+          0,
+          -12.4
+        ],
+        "scale": 1.1,
+        "seed": 29
+      },
+      {
+        "position": [
+          38.4,
+          0,
+          -16.4
+        ],
+        "scale": 1.2,
+        "seed": 30
+      },
+      {
+        "position": [
+          36.8,
+          0,
+          -20.8
+        ],
+        "scale": 1.3,
+        "seed": 31
+      },
+      {
+        "position": [
+          34.6,
+          0,
+          -22.6
+        ],
+        "scale": 1,
+        "seed": 32
+      },
+      {
+        "position": [
+          36.2,
+          0,
+          -9.6
+        ],
+        "scale": 0.9,
+        "seed": 33
+      }
+    ],
+    "lilies": [],
+    "posts": [
+      {
+        "position": [
+          15.5,
+          0,
+          -8.6
+        ],
+        "height": 0.6,
+        "seed": 60
+      },
+      {
+        "position": [
+          18.1,
+          0,
+          -8.6
+        ],
+        "height": 0.6,
+        "seed": 61
+      },
+      {
+        "position": [
+          20.7,
+          0,
+          -8.6
+        ],
+        "height": 0.6,
+        "seed": 62
+      },
+      {
+        "position": [
+          23.3,
+          0,
+          -8.6
+        ],
+        "height": 0.6,
+        "seed": 63
+      },
+      {
+        "position": [
+          25.9,
+          0,
+          -8.6
+        ],
+        "height": 0.6,
+        "seed": 64
+      },
+      {
+        "position": [
+          28.5,
+          0,
+          -8.7
+        ],
+        "height": 0.6,
+        "seed": 65
+      },
+      {
+        "position": [
+          31.1,
+          0,
+          -9.01
+        ],
+        "height": 0.6,
+        "seed": 66
+      },
+      {
+        "position": [
+          33.7,
+          0,
+          -9.32
+        ],
+        "height": 0.6,
+        "seed": 67
+      }
+    ]
+  },
+  "coast": {
+    "docks": [
+      {
+        "position": [
+          22,
+          -15.5
+        ],
+        "axis": "z",
+        "length": 12.2,
+        "width": 2.2,
+        "height": 0.16,
+        "rails": true,
+        "seed": 1
+      },
+      {
+        "position": [
+          29,
+          -14.6
+        ],
+        "axis": "z",
+        "length": 8.8,
+        "width": 1.7,
+        "height": 0.16,
+        "rails": true,
+        "seed": 2
+      },
+      {
+        "position": [
+          22,
+          -21.5
+        ],
+        "axis": "x",
+        "length": 7.4,
+        "width": 1.8,
+        "height": 0.16,
+        "rails": true,
+        "seed": 3
+      },
+      {
+        "position": [
+          -35.7,
+          4.1
+        ],
+        "axis": "z",
+        "length": 5.2,
+        "width": 2.6,
+        "height": 0.16,
+        "rails": true,
+        "seed": 4
+      },
+      {
+        "position": [
+          -6.6,
+          13.1
+        ],
+        "axis": "x",
+        "length": 6,
+        "width": 1.4,
+        "height": 0.16,
+        "rails": true,
+        "seed": 5
+      }
+    ],
+    "lighthouses": [
+      {
+        "position": [
+          -29,
+          -19.5
+        ],
+        "scale": 1,
+        "seed": 7
+      }
+    ],
+    "palms": [
+      {
+        "position": [
+          10.45,
+          0,
+          4.89
+        ],
+        "scale": 1.26,
+        "lean": 0.5,
+        "seed": 1
+      },
+      {
+        "position": [
+          -0.36,
+          0,
+          4.99
+        ],
+        "scale": 1.08,
+        "lean": 0.4,
+        "seed": 2
+      },
+      {
+        "position": [
+          -10.2,
+          0,
+          5.73
+        ],
+        "scale": 1.26,
+        "lean": 0.58,
+        "seed": 3
+      },
+      {
+        "position": [
+          -15.74,
+          0,
+          5.58
+        ],
+        "scale": 1.11,
+        "lean": 0.21,
+        "seed": 4
+      },
+      {
+        "position": [
+          18.3,
+          0,
+          4.73
+        ],
+        "scale": 0.99,
+        "lean": 0.2,
+        "seed": 5
+      },
+      {
+        "position": [
+          4.47,
+          0,
+          4.2
+        ],
+        "scale": 1.11,
+        "lean": 0.28,
+        "seed": 6
+      },
+      {
+        "position": [
+          -5.33,
+          0,
+          5.84
+        ],
+        "scale": 0.95,
+        "lean": 0.34,
+        "seed": 7
+      },
+      {
+        "position": [
+          -0.33,
+          0,
+          16.01
+        ],
+        "scale": 0.94,
+        "lean": 0.51,
+        "seed": 8
+      },
+      {
+        "position": [
+          -10.77,
+          0,
+          17.95
+        ],
+        "scale": 0.86,
+        "lean": 0.54,
+        "seed": 9
+      },
+      {
+        "position": [
+          -0.15,
+          0,
+          9.39
+        ],
+        "scale": 1.23,
+        "lean": 0.34,
+        "seed": 10
+      },
+      {
+        "position": [
+          -14.83,
+          0,
+          10.98
+        ],
+        "scale": 1.34,
+        "lean": 0.32,
+        "seed": 11
+      },
+      {
+        "position": [
+          -4.62,
+          0,
+          18.52
+        ],
+        "scale": 1.09,
+        "lean": 0.16,
+        "seed": 12
+      },
+      {
+        "position": [
+          2.98,
+          0,
+          13.16
+        ],
+        "scale": 1.2,
+        "lean": 0.21,
+        "seed": 13
+      },
+      {
+        "position": [
+          24.09,
+          0,
+          -6.54
+        ],
+        "scale": 1.31,
+        "lean": 0.41,
+        "seed": 14
+      },
+      {
+        "position": [
+          33.18,
+          0,
+          -3.32
+        ],
+        "scale": 1.34,
+        "lean": 0.27,
+        "seed": 15
+      },
+      {
+        "position": [
+          18.94,
+          0,
+          -3.22
+        ],
+        "scale": 1.3,
+        "lean": 0.41,
+        "seed": 16
+      },
+      {
+        "position": [
+          13.62,
+          0,
+          -5.51
+        ],
+        "scale": 1.11,
+        "lean": 0.55,
+        "seed": 17
+      },
+      {
+        "position": [
+          40.13,
+          0,
+          3.03
+        ],
+        "scale": 1.34,
+        "lean": 0.2,
+        "seed": 18
+      },
+      {
+        "position": [
+          36.31,
+          0,
+          3.45
+        ],
+        "scale": 1.23,
+        "lean": 0.27,
+        "seed": 19
+      },
+      {
+        "position": [
+          40.77,
+          0,
+          6.8
+        ],
+        "scale": 1.23,
+        "lean": 0.57,
+        "seed": 20
+      },
+      {
+        "position": [
+          36.47,
+          0,
+          8.17
+        ],
+        "scale": 1.04,
+        "lean": 0.21,
+        "seed": 21
+      },
+      {
+        "position": [
+          -22.72,
+          0,
+          10.8
+        ],
+        "scale": 1.14,
+        "lean": 0.3,
+        "seed": 22
+      },
+      {
+        "position": [
+          -23.88,
+          0,
+          6.43
+        ],
+        "scale": 1.27,
+        "lean": 0.18,
+        "seed": 23
+      },
+      {
+        "position": [
+          -26.03,
+          0,
+          13.8
+        ],
+        "scale": 0.89,
+        "lean": 0.49,
+        "seed": 24
+      },
+      {
+        "position": [
+          -20.08,
+          0,
+          8.19
+        ],
+        "scale": 1.19,
+        "lean": 0.49,
+        "seed": 25
+      }
+    ],
+    "decor": [
+      {
+        "kind": "lounger",
+        "position": [
+          -12.4,
+          0,
+          1.4
+        ],
+        "rotationY": 0.29,
+        "scale": 1,
+        "seed": 4075
+      },
+      {
+        "kind": "lounger",
+        "position": [
+          -10.55,
+          0,
+          1.3
+        ],
+        "rotationY": -0.09,
+        "scale": 1,
+        "seed": 295
+      },
+      {
+        "kind": "towel",
+        "position": [
+          -9.9,
+          0,
+          0.1
+        ],
+        "rotationY": -0.18,
+        "scale": 1,
+        "seed": 8591
+      },
+      {
+        "kind": "sandcastle",
+        "position": [
+          -9.4,
+          0,
+          0.8
+        ],
+        "rotationY": 0,
+        "scale": 0.9292464055586607,
+        "seed": 8843
+      },
+      {
+        "kind": "bucket",
+        "position": [
+          -8.8,
+          0,
+          1.3
+        ],
+        "rotationY": 2.7,
+        "scale": 1,
+        "seed": 8285
+      },
+      {
+        "kind": "lounger",
+        "position": [
+          -6.4,
+          0,
+          0.1
+        ],
+        "rotationY": 0.05,
+        "scale": 1,
+        "seed": 1509
+      },
+      {
+        "kind": "towel",
+        "position": [
+          -6.8,
+          0,
+          -1.2
+        ],
+        "rotationY": 0.01,
+        "scale": 1,
+        "seed": 2818
+      },
+      {
+        "kind": "lounger",
+        "position": [
+          -1.4,
+          0,
+          1.8
+        ],
+        "rotationY": 0.32,
+        "scale": 1,
+        "seed": 7064
+      },
+      {
+        "kind": "lounger",
+        "position": [
+          0.45,
+          0,
+          1.7
+        ],
+        "rotationY": -0.07,
+        "scale": 1,
+        "seed": 5729
+      },
+      {
+        "kind": "towel",
+        "position": [
+          1.1,
+          0,
+          0.5
+        ],
+        "rotationY": -0.08,
+        "scale": 1,
+        "seed": 608
+      },
+      {
+        "kind": "lounger",
+        "position": [
+          4.3,
+          0,
+          0.4
+        ],
+        "rotationY": 0.14,
+        "scale": 1,
+        "seed": 8967
+      },
+      {
+        "kind": "towel",
+        "position": [
+          3.9,
+          0,
+          -0.9
+        ],
+        "rotationY": -0.07,
+        "scale": 1,
+        "seed": 6207
+      },
+      {
+        "kind": "sandcastle",
+        "position": [
+          7.3,
+          0,
+          -0.2
+        ],
+        "rotationY": 0,
+        "scale": 1.0756178190466017,
+        "seed": 6630
+      },
+      {
+        "kind": "bucket",
+        "position": [
+          7.9,
+          0,
+          0.3
+        ],
+        "rotationY": 1.18,
+        "scale": 1,
+        "seed": 2030
+      },
+      {
+        "kind": "lounger",
+        "position": [
+          9.7,
+          0,
+          2.2
+        ],
+        "rotationY": 0.35,
+        "scale": 1,
+        "seed": 5272
+      },
+      {
+        "kind": "lounger",
+        "position": [
+          11.55,
+          0,
+          2.1
+        ],
+        "rotationY": -0.05,
+        "scale": 1,
+        "seed": 776
+      },
+      {
+        "kind": "towel",
+        "position": [
+          12.2,
+          0,
+          0.9
+        ],
+        "rotationY": -0.03,
+        "scale": 1,
+        "seed": 814
+      },
+      {
+        "kind": "lounger",
+        "position": [
+          13.4,
+          0,
+          0.6
+        ],
+        "rotationY": 0.26,
+        "scale": 1,
+        "seed": 2968
+      },
+      {
+        "kind": "towel",
+        "position": [
+          13,
+          0,
+          -0.7
+        ],
+        "rotationY": 0.16,
+        "scale": 1,
+        "seed": 4899
+      },
+      {
+        "kind": "shell",
+        "position": [
+          16.94,
+          0,
+          -0.82
+        ],
+        "rotationY": 0.76,
+        "scale": 1.0384988099336625,
+        "seed": 2481
+      },
+      {
+        "kind": "shell",
+        "position": [
+          -0.66,
+          0,
+          2.69
+        ],
+        "rotationY": 4.94,
+        "scale": 0.9610959155485035,
+        "seed": 4137
+      },
+      {
+        "kind": "shell",
+        "position": [
+          5.09,
+          0,
+          -1.48
+        ],
+        "rotationY": 1.73,
+        "scale": 1.5849854942411186,
+        "seed": 1898
+      },
+      {
+        "kind": "shell",
+        "position": [
+          1.85,
+          0,
+          -0.08
+        ],
+        "rotationY": 2.63,
+        "scale": 1.3714223520830275,
+        "seed": 6519
+      },
+      {
+        "kind": "shell",
+        "position": [
+          6.56,
+          0,
+          2.43
+        ],
+        "rotationY": 3.48,
+        "scale": 1.5081805482506754,
+        "seed": 4680
+      },
+      {
+        "kind": "shell",
+        "position": [
+          -4.61,
+          0,
+          2.88
+        ],
+        "rotationY": 4.55,
+        "scale": 1.3364153107628227,
+        "seed": 946
+      },
+      {
+        "kind": "shell",
+        "position": [
+          -8.75,
+          0,
+          2.37
+        ],
+        "rotationY": 4.32,
+        "scale": 1.5406612340360881,
+        "seed": 5957
+      },
+      {
+        "kind": "shell",
+        "position": [
+          -5.47,
+          0,
+          -3.14
+        ],
+        "rotationY": 4.39,
+        "scale": 0.9302857453003526,
+        "seed": 777
+      },
+      {
+        "kind": "shell",
+        "position": [
+          -0.63,
+          0,
+          -0.36
+        ],
+        "rotationY": 0.14,
+        "scale": 0.895423199981451,
+        "seed": 1022
+      },
+      {
+        "kind": "shell",
+        "position": [
+          12.3,
+          0,
+          -3.41
+        ],
+        "rotationY": 1.22,
+        "scale": 0.8654436307027936,
+        "seed": 8418
+      },
+      {
+        "kind": "shell",
+        "position": [
+          -11.48,
+          0,
+          0.87
+        ],
+        "rotationY": 0.15,
+        "scale": 0.9239490106701851,
+        "seed": 4679
+      },
+      {
+        "kind": "shell",
+        "position": [
+          -13.32,
+          0,
+          -0.71
+        ],
+        "rotationY": 5.4,
+        "scale": 1.3087802389636636,
+        "seed": 182
+      },
+      {
+        "kind": "shell",
+        "position": [
+          9.59,
+          0,
+          -0.63
+        ],
+        "rotationY": 0.45,
+        "scale": 1.486167336255312,
+        "seed": 5336
+      },
+      {
+        "kind": "shell",
+        "position": [
+          12.8,
+          0,
+          2.75
+        ],
+        "rotationY": 3.95,
+        "scale": 1.1058817746117713,
+        "seed": 560
+      },
+      {
+        "kind": "shell",
+        "position": [
+          7.04,
+          0,
+          -2.29
+        ],
+        "rotationY": 3.56,
+        "scale": 0.8430901680141688,
+        "seed": 572
+      },
+      {
+        "kind": "shell",
+        "position": [
+          -5.76,
+          0,
+          3.14
+        ],
+        "rotationY": 0.75,
+        "scale": 1.3928404236212373,
+        "seed": 3319
+      },
+      {
+        "kind": "shell",
+        "position": [
+          -1.49,
+          0,
+          -3.22
+        ],
+        "rotationY": 0.5,
+        "scale": 1.1102433912456036,
+        "seed": 784
+      },
+      {
+        "kind": "shell",
+        "position": [
+          -9.44,
+          0,
+          -0.96
+        ],
+        "rotationY": 5.69,
+        "scale": 1.1135883377864957,
+        "seed": 6940
+      },
+      {
+        "kind": "shell",
+        "position": [
+          2.8,
+          0,
+          -1.84
+        ],
+        "rotationY": 4.94,
+        "scale": 1.1167082831263544,
+        "seed": 2744
+      },
+      {
+        "kind": "shell",
+        "position": [
+          10.69,
+          0,
+          3.13
+        ],
+        "rotationY": 5.28,
+        "scale": 1.4914636483415962,
+        "seed": 3579
+      },
+      {
+        "kind": "shell",
+        "position": [
+          -11.67,
+          0,
+          -0.78
+        ],
+        "rotationY": 3.22,
+        "scale": 1.3357730839401483,
+        "seed": 7666
+      },
+      {
+        "kind": "shell",
+        "position": [
+          11.42,
+          0,
+          -1.58
+        ],
+        "rotationY": 4.66,
+        "scale": 0.9886011699214579,
+        "seed": 3952
+      },
+      {
+        "kind": "shell",
+        "position": [
+          14.95,
+          0,
+          3.04
+        ],
+        "rotationY": 1.65,
+        "scale": 0.8464523918926716,
+        "seed": 6261
+      },
+      {
+        "kind": "shell",
+        "position": [
+          -15.77,
+          0,
+          -1.02
+        ],
+        "rotationY": 1.33,
+        "scale": 0.9597577435895801,
+        "seed": 1654
+      },
+      {
+        "kind": "shell",
+        "position": [
+          2.74,
+          0,
+          2.21
+        ],
+        "rotationY": 1.42,
+        "scale": 1.4160530801862479,
+        "seed": 8350
+      },
+      {
+        "kind": "shell",
+        "position": [
+          -11.25,
+          0,
+          -3.22
+        ],
+        "rotationY": 4.2,
+        "scale": 0.8238426106050611,
+        "seed": 4616
+      },
+      {
+        "kind": "shell",
+        "position": [
+          8.61,
+          0,
+          0.85
+        ],
+        "rotationY": 0.55,
+        "scale": 1.2547977939248085,
+        "seed": 977
+      },
+      {
+        "kind": "shell",
+        "position": [
+          -6.94,
+          0,
+          3.41
+        ],
+        "rotationY": 1.9,
+        "scale": 1.5244070490822197,
+        "seed": 2613
+      },
+      {
+        "kind": "shell",
+        "position": [
+          9.93,
+          0,
+          0.55
+        ],
+        "rotationY": 5.52,
+        "scale": 1.3145667258650064,
+        "seed": 6393
+      },
+      {
+        "kind": "shell",
+        "position": [
+          -9.53,
+          0,
+          -2.89
+        ],
+        "rotationY": 2.46,
+        "scale": 1.1247881473973393,
+        "seed": 6524
+      },
+      {
+        "kind": "shell",
+        "position": [
+          8.16,
+          0,
+          -1.48
+        ],
+        "rotationY": 0.53,
+        "scale": 0.884319019317627,
+        "seed": 1176
+      },
+      {
+        "kind": "shell",
+        "position": [
+          14.08,
+          0,
+          2.16
+        ],
+        "rotationY": 0.75,
+        "scale": 1.1217925155535342,
+        "seed": 7603
+      },
+      {
+        "kind": "shell",
+        "position": [
+          -0.92,
+          0,
+          3.86
+        ],
+        "rotationY": 5.43,
+        "scale": 0.9734300307929517,
+        "seed": 4623
+      },
+      {
+        "kind": "shell",
+        "position": [
+          6.67,
+          0,
+          -1.16
+        ],
+        "rotationY": 1.55,
+        "scale": 0.9994002072140575,
+        "seed": 4712
+      },
+      {
+        "kind": "starfish",
+        "position": [
+          -3.79,
+          0,
+          -1.73
+        ],
+        "rotationY": 5.2,
+        "scale": 1.1260220020078122,
+        "seed": 1718
+      },
+      {
+        "kind": "starfish",
+        "position": [
+          -10.61,
+          0,
+          -2.32
+        ],
+        "rotationY": 1.84,
+        "scale": 1.3008921987842768,
+        "seed": 4933
+      },
+      {
+        "kind": "starfish",
+        "position": [
+          -14.58,
+          0,
+          -2.53
+        ],
+        "rotationY": 5.6,
+        "scale": 1.150586819089949,
+        "seed": 1001
+      },
+      {
+        "kind": "starfish",
+        "position": [
+          9.29,
+          0,
+          -2.34
+        ],
+        "rotationY": 0.78,
+        "scale": 1.2050152134615928,
+        "seed": 7348
+      },
+      {
+        "kind": "starfish",
+        "position": [
+          16.77,
+          0,
+          -3.32
+        ],
+        "rotationY": 3.18,
+        "scale": 0.9204644276760519,
+        "seed": 5897
+      },
+      {
+        "kind": "starfish",
+        "position": [
+          12.92,
+          0,
+          -2.04
+        ],
+        "rotationY": 4.35,
+        "scale": 1.1386632068548352,
+        "seed": 4741
+      },
+      {
+        "kind": "starfish",
+        "position": [
+          1.35,
+          0,
+          -2.39
+        ],
+        "rotationY": 2.9,
+        "scale": 1.162943336647004,
+        "seed": 5987
+      },
+      {
+        "kind": "starfish",
+        "position": [
+          -7.93,
+          0,
+          -2.1
+        ],
+        "rotationY": 2.37,
+        "scale": 1.0456315697636456,
+        "seed": 3455
+      },
+      {
+        "kind": "starfish",
+        "position": [
+          5.18,
+          0,
+          -2.4
+        ],
+        "rotationY": 6.12,
+        "scale": 1.2120142368599773,
+        "seed": 5089
+      },
+      {
+        "kind": "pebbles",
+        "position": [
+          -16.61,
+          0,
+          -1.87
+        ],
+        "rotationY": 4.06,
+        "scale": 1.394840863533318,
+        "seed": 5369
+      },
+      {
+        "kind": "pebbles",
+        "position": [
+          14.94,
+          0,
+          -1.45
+        ],
+        "rotationY": 4.43,
+        "scale": 1.0989225476980211,
+        "seed": 2729
+      },
+      {
+        "kind": "pebbles",
+        "position": [
+          11.49,
+          0,
+          0.18
+        ],
+        "rotationY": 3.46,
+        "scale": 1.1491803700104357,
+        "seed": 4998
+      },
+      {
+        "kind": "pebbles",
+        "position": [
+          -1.72,
+          0,
+          0.22
+        ],
+        "rotationY": 5.99,
+        "scale": 1.5535022042691708,
+        "seed": 2761
+      },
+      {
+        "kind": "pebbles",
+        "position": [
+          4.42,
+          0,
+          2.74
+        ],
+        "rotationY": 1.91,
+        "scale": 1.0006531035527588,
+        "seed": 3331
+      },
+      {
+        "kind": "pebbles",
+        "position": [
+          -5.3,
+          0,
+          -1.89
+        ],
+        "rotationY": 1.23,
+        "scale": 0.8930452566593886,
+        "seed": 3878
+      },
+      {
+        "kind": "pebbles",
+        "position": [
+          -10.22,
+          0,
+          2.32
+        ],
+        "rotationY": 1.11,
+        "scale": 0.9629798727110028,
+        "seed": 2942
+      },
+      {
+        "kind": "pebbles",
+        "position": [
+          -15.51,
+          0,
+          1.68
+        ],
+        "rotationY": 4.88,
+        "scale": 0.938297775760293,
+        "seed": 3309
+      },
+      {
+        "kind": "seaweed",
+        "position": [
+          13.94,
+          0,
+          -2.71
+        ],
+        "rotationY": 4.07,
+        "scale": 1.3071566123049707,
+        "seed": 4527
+      },
+      {
+        "kind": "seaweed",
+        "position": [
+          -3.9,
+          0,
+          -3.02
+        ],
+        "rotationY": 4.11,
+        "scale": 1.1925702919252217,
+        "seed": 1603
+      },
+      {
+        "kind": "seaweed",
+        "position": [
+          10.44,
+          0,
+          -2.44
+        ],
+        "rotationY": 4.09,
+        "scale": 1.1491952185984702,
+        "seed": 6194
+      },
+      {
+        "kind": "seaweed",
+        "position": [
+          -15.91,
+          0,
+          -2.55
+        ],
+        "rotationY": 5.06,
+        "scale": 1.0300028546713293,
+        "seed": 2150
+      },
+      {
+        "kind": "seaweed",
+        "position": [
+          4.34,
+          0,
+          -3.18
+        ],
+        "rotationY": 0.51,
+        "scale": 1.3484774318989365,
+        "seed": 585
+      },
+      {
+        "kind": "seaweed",
+        "position": [
+          -7.91,
+          0,
+          -3.2
+        ],
+        "rotationY": 1.92,
+        "scale": 1.3218883789144455,
+        "seed": 4434
+      },
+      {
+        "kind": "seaweed",
+        "position": [
+          -12.11,
+          0,
+          -2.77
+        ],
+        "rotationY": 3.08,
+        "scale": 1.4864085477311164,
+        "seed": 6444
+      },
+      {
+        "kind": "seaweed",
+        "position": [
+          0.47,
+          0,
+          -3.09
+        ],
+        "rotationY": 2.79,
+        "scale": 1.4914489693008364,
+        "seed": 8059
+      },
+      {
+        "kind": "driftwood",
+        "position": [
+          5.47,
+          0,
+          -0.19
+        ],
+        "rotationY": 1.21,
+        "scale": 1.2311707774410023,
+        "seed": 3904
+      },
+      {
+        "kind": "driftwood",
+        "position": [
+          -4.02,
+          0,
+          1.22
+        ],
+        "rotationY": 0.66,
+        "scale": 0.8992287425789982,
+        "seed": 7560
+      },
+      {
+        "kind": "driftwood",
+        "position": [
+          13.26,
+          0,
+          1.5
+        ],
+        "rotationY": 3.25,
+        "scale": 0.8944064632290973,
+        "seed": 8788
+      },
+      {
+        "kind": "driftwood",
+        "position": [
+          -13.87,
+          0,
+          1.31
+        ],
+        "rotationY": 2.43,
+        "scale": 1.1925260059535503,
+        "seed": 2769
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          -9.36,
+          0,
+          3.24
+        ],
+        "rotationY": 3.07,
+        "scale": 1.1418343303492293,
+        "seed": 3266
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          11.96,
+          0,
+          3.7
+        ],
+        "rotationY": 1.96,
+        "scale": 1.2911287246737628,
+        "seed": 3931
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          9.61,
+          0,
+          4.68
+        ],
+        "rotationY": 1.26,
+        "scale": 1.0281400758074597,
+        "seed": 5464
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          3.69,
+          0,
+          4.84
+        ],
+        "rotationY": 3.22,
+        "scale": 1.541316247312352,
+        "seed": 5038
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          -2.03,
+          0,
+          5.35
+        ],
+        "rotationY": 1.98,
+        "scale": 1.5008305951254441,
+        "seed": 150
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          7.57,
+          0,
+          4.23
+        ],
+        "rotationY": 6.22,
+        "scale": 1.1885019364301115,
+        "seed": 8370
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          -9.13,
+          0,
+          5.32
+        ],
+        "rotationY": 5.36,
+        "scale": 1.0232392532518133,
+        "seed": 8785
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          -5.62,
+          0,
+          5.59
+        ],
+        "rotationY": 5.7,
+        "scale": 1.4662045726552604,
+        "seed": 406
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          -7.68,
+          0,
+          4.45
+        ],
+        "rotationY": 3.83,
+        "scale": 1.5879677531076595,
+        "seed": 7580
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          -12.49,
+          0,
+          3.11
+        ],
+        "rotationY": 3.58,
+        "scale": 1.4066378089599312,
+        "seed": 5969
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          -10.74,
+          0,
+          4.1
+        ],
+        "rotationY": 2.76,
+        "scale": 1.1117988175014033,
+        "seed": 1183
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          -4.94,
+          0,
+          3.98
+        ],
+        "rotationY": 3.81,
+        "scale": 1.5406227658037097,
+        "seed": 4815
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          1.59,
+          0,
+          3.55
+        ],
+        "rotationY": 5.34,
+        "scale": 1.1335188932018354,
+        "seed": 1298
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          -1.76,
+          0,
+          3.16
+        ],
+        "rotationY": 1.84,
+        "scale": 1.3328030929900705,
+        "seed": 5575
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          5.58,
+          0,
+          5.05
+        ],
+        "rotationY": 0.54,
+        "scale": 1.4742925559869036,
+        "seed": 3626
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          -14.31,
+          0,
+          3.15
+        ],
+        "rotationY": 2.14,
+        "scale": 1.2223964226897805,
+        "seed": 3481
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          13.85,
+          0,
+          3.1
+        ],
+        "rotationY": 2.04,
+        "scale": 1.051351941912435,
+        "seed": 8439
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          -3.74,
+          0,
+          5.15
+        ],
+        "rotationY": 5.22,
+        "scale": 1.59303734540008,
+        "seed": 7105
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          5.08,
+          0,
+          3.47
+        ],
+        "rotationY": 3.94,
+        "scale": 1.2048916990635916,
+        "seed": 266
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          -0.42,
+          0,
+          5.05
+        ],
+        "rotationY": 3.39,
+        "scale": 1.504787451447919,
+        "seed": 8973
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          -3.44,
+          0,
+          3.41
+        ],
+        "rotationY": 3.09,
+        "scale": 1.583067293348722,
+        "seed": 665
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          8.81,
+          0,
+          3.2
+        ],
+        "rotationY": 6.08,
+        "scale": 1.0044152345508337,
+        "seed": 4289
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          3.38,
+          0,
+          3.19
+        ],
+        "rotationY": 4.95,
+        "scale": 0.9969143830938265,
+        "seed": 2299
+      },
+      {
+        "kind": "beachgrass",
+        "position": [
+          -0.11,
+          0,
+          3.43
+        ],
+        "rotationY": 1.9,
+        "scale": 0.9276050682645292,
+        "seed": 1177
+      },
+      {
+        "kind": "footprints",
+        "position": [
+          -8.6,
+          0,
+          2.4
+        ],
+        "rotationY": 0.15,
+        "scale": 1,
+        "seed": 7655
+      },
+      {
+        "kind": "footprints",
+        "position": [
+          3.2,
+          0,
+          2.9
+        ],
+        "rotationY": -0.1,
+        "scale": 1,
+        "seed": 7784
+      },
+      {
+        "kind": "footprints",
+        "position": [
+          -1.2,
+          0,
+          1.6
+        ],
+        "rotationY": 0.05,
+        "scale": 1,
+        "seed": 8698
+      },
+      {
+        "kind": "rowboat",
+        "position": [
+          -9.2,
+          0,
+          1.9
+        ],
+        "rotationY": 0.4,
+        "scale": 1,
+        "seed": 6200
+      },
+      {
+        "kind": "crabpot",
+        "position": [
+          -12.6,
+          0,
+          5
+        ],
+        "rotationY": 0.5,
+        "scale": 1,
+        "seed": 357
+      },
+      {
+        "kind": "net",
+        "position": [
+          -3,
+          0,
+          5.2
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 6185
+      },
+      {
+        "kind": "basket",
+        "position": [
+          -4.4,
+          0,
+          5
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 6968
+      },
+      {
+        "kind": "ringbuoy",
+        "position": [
+          -7.6,
+          0,
+          5.3
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 7015
+      },
+      {
+        "kind": "tidepool",
+        "position": [
+          -21.3,
+          0,
+          -10.5
+        ],
+        "rotationY": 0,
+        "scale": 1.2,
+        "seed": 1484
+      },
+      {
+        "kind": "tidepool",
+        "position": [
+          -21.5,
+          0,
+          -14
+        ],
+        "rotationY": 0,
+        "scale": 0.9,
+        "seed": 2971
+      },
+      {
+        "kind": "tidepool",
+        "position": [
+          -21.4,
+          0,
+          -6.2
+        ],
+        "rotationY": 0,
+        "scale": 0.8,
+        "seed": 4156
+      },
+      {
+        "kind": "seaweed",
+        "position": [
+          -21.6,
+          0,
+          -8
+        ],
+        "rotationY": 0,
+        "scale": 1.1,
+        "seed": 6162
+      },
+      {
+        "kind": "pebbles",
+        "position": [
+          -21,
+          0,
+          -7.6
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 5119
+      },
+      {
+        "kind": "seaweed",
+        "position": [
+          -20.4,
+          0,
+          -11.6
+        ],
+        "rotationY": 1,
+        "scale": 1.1,
+        "seed": 4712
+      },
+      {
+        "kind": "pebbles",
+        "position": [
+          -19.8,
+          0,
+          -11.2
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 3823
+      },
+      {
+        "kind": "seaweed",
+        "position": [
+          -21,
+          0,
+          -15.2
+        ],
+        "rotationY": 2,
+        "scale": 1.1,
+        "seed": 3237
+      },
+      {
+        "kind": "pebbles",
+        "position": [
+          -20.4,
+          0,
+          -14.8
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 137
+      },
+      {
+        "kind": "seaweed",
+        "position": [
+          -20.2,
+          0,
+          -6.9
+        ],
+        "rotationY": 3,
+        "scale": 1.1,
+        "seed": 2565
+      },
+      {
+        "kind": "pebbles",
+        "position": [
+          -19.6,
+          0,
+          -6.5
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 2972
+      },
+      {
+        "kind": "treasure",
+        "position": [
+          -23,
+          0,
+          -8.9
+        ],
+        "rotationY": 0.6,
+        "scale": 1,
+        "seed": 2406
+      },
+      {
+        "kind": "bottle",
+        "position": [
+          -19.9,
+          0,
+          -9.9
+        ],
+        "rotationY": 2.3,
+        "scale": 1,
+        "seed": 5745
+      },
+      {
+        "kind": "shell",
+        "position": [
+          -20.9,
+          0,
+          -12.8
+        ],
+        "rotationY": 0,
+        "scale": 1.6,
+        "seed": 4277
+      },
+      {
+        "kind": "crabpot",
+        "position": [
+          17.3,
+          0,
+          -7.6
+        ],
+        "rotationY": 0.2,
+        "scale": 1,
+        "seed": 1716
+      },
+      {
+        "kind": "basket",
+        "position": [
+          20.2,
+          0,
+          -8
+        ],
+        "rotationY": -0.1,
+        "scale": 1,
+        "seed": 2837
+      },
+      {
+        "kind": "crabpot",
+        "position": [
+          25.9,
+          0,
+          -8.3
+        ],
+        "rotationY": 0.3,
+        "scale": 1,
+        "seed": 6524
+      },
+      {
+        "kind": "basket",
+        "position": [
+          31,
+          0,
+          -8.2
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 6156
+      },
+      {
+        "kind": "crabpot",
+        "position": [
+          34.2,
+          0,
+          -7
+        ],
+        "rotationY": 0.4,
+        "scale": 1,
+        "seed": 1954
+      },
+      {
+        "kind": "net",
+        "position": [
+          23.4,
+          0,
+          -6.6
+        ],
+        "rotationY": 0.1,
+        "scale": 1,
+        "seed": 3711
+      },
+      {
+        "kind": "net",
+        "position": [
+          28.4,
+          0,
+          -6.8
+        ],
+        "rotationY": -0.1,
+        "scale": 1,
+        "seed": 286
+      },
+      {
+        "kind": "fishrack",
+        "position": [
+          36,
+          0,
+          -5.6
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 5261
+      },
+      {
+        "kind": "fishrack",
+        "position": [
+          15,
+          0,
+          -6
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 2509
+      },
+      {
+        "kind": "anchor",
+        "position": [
+          26.4,
+          0,
+          -7
+        ],
+        "rotationY": 0.6,
+        "scale": 1,
+        "seed": 3668
+      },
+      {
+        "kind": "rowboat",
+        "position": [
+          21,
+          0,
+          -6.1
+        ],
+        "rotationY": -0.15,
+        "scale": 1,
+        "seed": 5348
+      },
+      {
+        "kind": "rowboat",
+        "position": [
+          31.5,
+          0,
+          -5
+        ],
+        "rotationY": 0.2,
+        "scale": 1,
+        "seed": 1347
+      },
+      {
+        "kind": "ringbuoy",
+        "position": [
+          21,
+          0.16,
+          -22.2
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 415
+      },
+      {
+        "kind": "basket",
+        "position": [
+          21.7,
+          0.16,
+          -17.6
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 3865
+      },
+      {
+        "kind": "basket",
+        "position": [
+          22.3,
+          0.16,
+          -14.6
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 2026
+      },
+      {
+        "kind": "buoy",
+        "position": [
+          15,
+          0,
+          -14
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 3306
+      },
+      {
+        "kind": "buoy",
+        "position": [
+          17.6,
+          0,
+          -23.5
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 1332
+      },
+      {
+        "kind": "buoy",
+        "position": [
+          27,
+          0,
+          -22.6
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 8007
+      },
+      {
+        "kind": "buoy",
+        "position": [
+          9,
+          0,
+          -10
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 1443
+      },
+      {
+        "kind": "buoy",
+        "position": [
+          -6,
+          0,
+          -11
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 3145
+      }
+    ],
+    "boats": [
+      {
+        "kind": "fishing",
+        "position": [
+          24.9,
+          0,
+          -14.4
+        ],
+        "rotationY": 1.6207963267948966,
+        "scale": 1,
+        "seed": 1
+      },
+      {
+        "kind": "fishing",
+        "position": [
+          19.1,
+          0,
+          -17.6
+        ],
+        "rotationY": -1.4507963267948965,
+        "scale": 1.05,
+        "seed": 2
+      },
+      {
+        "kind": "row",
+        "position": [
+          27.3,
+          0,
+          -18.4
+        ],
+        "rotationY": 1.2707963267948965,
+        "scale": 1,
+        "seed": 3
+      },
+      {
+        "kind": "sail",
+        "position": [
+          11,
+          0,
+          -19.5
+        ],
+        "rotationY": 0.5,
+        "scale": 1.1,
+        "seed": 4
+      },
+      {
+        "kind": "sail",
+        "position": [
+          -6,
+          0,
+          -17
+        ],
+        "rotationY": -0.4,
+        "scale": 1,
+        "seed": 5
+      },
+      {
+        "kind": "sail",
+        "position": [
+          3,
+          0,
+          -32
+        ],
+        "rotationY": 0.2,
+        "scale": 1.25,
+        "seed": 6
+      },
+      {
+        "kind": "fishing",
+        "position": [
+          -12,
+          0,
+          -26
+        ],
+        "rotationY": 2.4,
+        "scale": 1,
+        "seed": 7
+      }
+    ],
+    "creatures": [
+      {
+        "kind": "gull",
+        "position": [
+          -2,
+          0,
+          -1.4
+        ],
+        "radius": 3.2,
+        "count": 4,
+        "seed": 1
+      },
+      {
+        "kind": "gull",
+        "position": [
+          14,
+          0,
+          0.8
+        ],
+        "radius": 2.2,
+        "count": 3,
+        "seed": 2
+      },
+      {
+        "kind": "gull",
+        "position": [
+          26.5,
+          0.5,
+          -7.4
+        ],
+        "radius": 2,
+        "count": 3,
+        "seed": 3
+      },
+      {
+        "kind": "gull",
+        "position": [
+          0,
+          0,
+          -12
+        ],
+        "radius": 11,
+        "count": 6,
+        "seed": 4
+      },
+      {
+        "kind": "gull",
+        "position": [
+          24,
+          0,
+          -16
+        ],
+        "radius": 9,
+        "count": 3,
+        "seed": 5
+      },
+      {
+        "kind": "gull",
+        "position": [
+          -28,
+          0,
+          -22
+        ],
+        "radius": 8,
+        "count": 3,
+        "seed": 6
+      },
+      {
+        "kind": "crab",
+        "position": [
+          -6,
+          0,
+          -3.2
+        ],
+        "radius": 3.6,
+        "count": 3,
+        "seed": 1
+      },
+      {
+        "kind": "crab",
+        "position": [
+          8,
+          0,
+          -3.4
+        ],
+        "radius": 3.2,
+        "count": 2,
+        "seed": 2
+      },
+      {
+        "kind": "crab",
+        "position": [
+          -21.2,
+          0,
+          -11
+        ],
+        "radius": 1.4,
+        "count": 3,
+        "seed": 3
+      },
+      {
+        "kind": "butterfly",
+        "position": [
+          -6.5,
+          0,
+          13
+        ],
+        "radius": 4.2,
+        "count": 5,
+        "seed": 1
+      },
+      {
+        "kind": "butterfly",
+        "position": [
+          -9.5,
+          0,
+          8.6
+        ],
+        "radius": 3,
+        "count": 3,
+        "seed": 2
+      },
+      {
+        "kind": "butterfly",
+        "position": [
+          13,
+          0,
+          8
+        ],
+        "radius": 3.4,
+        "count": 3,
+        "seed": 3
+      }
+    ],
+    "npcs": [
+      {
+        "id": "fisherman",
+        "name": "Old Haddock",
+        "position": [
+          21.4,
+          0.16,
+          -12.8
+        ],
+        "coat": "storm",
+        "direction": 2,
+        "pose": "sit",
+        "scale": 1.05
+      },
+      {
+        "id": "shopkeeper",
+        "name": "Marlin",
+        "position": [
+          11.2,
+          0,
+          12.8
+        ],
+        "coat": "patches",
+        "direction": 0,
+        "pose": "sit",
+        "scale": 1
+      },
+      {
+        "id": "keeper",
+        "name": "Mr. Beacon",
+        "position": [
+          -31.4,
+          0,
+          -17.8
+        ],
+        "coat": "tuxedo",
+        "direction": 2,
+        "pose": "sit",
+        "scale": 1
+      },
+      {
+        "id": "shell-kitten",
+        "name": "Pip",
+        "position": [
+          -9.8,
+          0,
+          -1.8
+        ],
+        "coat": "biscuit",
+        "direction": 4,
+        "pose": "sit",
+        "scale": 0.82
+      },
+      {
+        "id": "skipper",
+        "name": "Skipper Salem",
+        "position": [
+          33,
+          0,
+          -7.6
+        ],
+        "coat": "midnight",
+        "direction": 6,
+        "pose": "sit",
+        "scale": 1
+      }
+    ]
+  },
+  "bunting": [
+    {
+      "from": [
+        16.2,
+        2.2,
+        12.9
+      ],
+      "to": [
+        26.4,
+        2.4,
+        12.9
+      ],
+      "sag": 0.5,
+      "flags": 22,
+      "size": 0.12
+    },
+    {
+      "from": [
+        26.6,
+        2.3,
+        12.9
+      ],
+      "to": [
+        36.4,
+        2.1,
+        12.9
+      ],
+      "sag": 0.5,
+      "flags": 20,
+      "size": 0.12
+    },
+    {
+      "from": [
+        -9,
+        2.1,
+        6.2
+      ],
+      "to": [
+        3,
+        2.1,
+        6
+      ],
+      "sag": 0.6,
+      "flags": 22,
+      "size": 0.12
+    }
+  ],
+  "posters": [],
+  "signs": [
+    {
+      "position": [
+        8.8,
+        1.6,
+        11.6
+      ],
+      "kind": "paw"
+    }
+  ],
+  "colliders": [],
+  "interactables": [
+    {
+      "id": "bench-promenade-west",
+      "x": -15.5,
+      "z": 5.4,
+      "radius": 1,
+      "label": "Sit and watch the waves",
+      "verb": "sit",
+      "approach": {
+        "x": -15.5,
+        "z": 4.7
+      },
+      "facing": 4
+    },
+    {
+      "id": "bench-promenade-middle",
+      "x": -1.5,
+      "z": 5.2,
+      "radius": 1,
+      "label": "Sit and watch the waves",
+      "verb": "sit",
+      "approach": {
+        "x": -1.5,
+        "z": 4.5
+      },
+      "facing": 4
+    },
+    {
+      "id": "bench-promenade-east",
+      "x": 10.5,
+      "z": 4.7,
+      "radius": 1,
+      "label": "Sit and watch the boats",
+      "verb": "sit",
+      "approach": {
+        "x": 10.5,
+        "z": 4
+      },
+      "facing": 4
+    },
+    {
+      "id": "bench-garden",
+      "x": -2.2,
+      "z": 8.4,
+      "radius": 1,
+      "label": "Sit by the pond",
+      "verb": "sit",
+      "approach": {
+        "x": -2.2,
+        "z": 9.1
+      },
+      "facing": 0
+    },
+    {
+      "id": "pier-end",
+      "x": 21.2,
+      "z": -21.3,
+      "radius": 1.4,
+      "label": "Sit at the end of the pier",
+      "verb": "sit",
+      "approach": {
+        "x": 21.2,
+        "z": -21.3
+      },
+      "facing": 4
+    },
+    {
+      "id": "lookout-bench",
+      "x": -36,
+      "z": 2.2,
+      "radius": 1,
+      "label": "Sit and look out to sea",
+      "verb": "sit",
+      "approach": {
+        "x": -35.3,
+        "z": 2.2
+      },
+      "facing": 6
+    },
+    {
+      "id": "sun-lounger",
+      "x": -1.4,
+      "z": 1.8,
+      "radius": 0.9,
+      "label": "Nap in the shade of the umbrella",
+      "verb": "sleep",
+      "approach": {
+        "x": -1.2999999999999998,
+        "z": 3.1
+      },
+      "facing": 0
+    },
+    {
+      "id": "talk-fisherman",
+      "x": 21.4,
+      "z": -12.8,
+      "radius": 1.8,
+      "label": "Talk to Old Haddock",
+      "verb": "look",
+      "text": "Old Haddock: \"The fish bite best when the boats are quiet. Come back when you have a rod, little one.\" (Fishing is coming soon.)",
+      "approach": {
+        "x": 22.5,
+        "z": -12.8
+      }
+    },
+    {
+      "id": "talk-shopkeeper",
+      "x": 11.2,
+      "z": 12.8,
+      "radius": 1.6,
+      "label": "Talk to Marlin",
+      "verb": "look",
+      "text": "Marlin: \"Rods, nets, buckets and bait! Nothing for sale just yet, but I am practising my sales voice.\"",
+      "approach": {
+        "x": 11.2,
+        "z": 13.6
+      }
+    },
+    {
+      "id": "talk-keeper",
+      "x": -31.4,
+      "z": -17.8,
+      "radius": 1.8,
+      "label": "Talk to Mr. Beacon",
+      "verb": "look",
+      "text": "Mr. Beacon: \"I light the great lamp every evening, so every ship, and every cat, finds the way home.\"",
+      "approach": {
+        "x": -30.2,
+        "z": -16.4
+      }
+    },
+    {
+      "id": "talk-pip",
+      "x": -9.8,
+      "z": -1.8,
+      "radius": 1.5,
+      "label": "Talk to Pip",
+      "verb": "look",
+      "text": "Pip: \"One shell for every day of summer! This one sounds just like the sea.\"",
+      "approach": {
+        "x": -9.8,
+        "z": -0.7
+      }
+    },
+    {
+      "id": "talk-skipper",
+      "x": 33,
+      "z": -7.6,
+      "radius": 1.6,
+      "label": "Talk to Skipper Salem",
+      "verb": "look",
+      "text": "Skipper Salem: \"That blue sail is mine. Maybe one day I will take a curious cat out for a sail.\"",
+      "approach": {
+        "x": 33,
+        "z": -6.6
+      }
+    },
+    {
+      "id": "waves",
+      "x": 0,
+      "z": -2,
+      "radius": 2.4,
+      "label": "Watch the waves",
+      "verb": "look",
+      "text": "The waves come in, hush, hush, and go out again. A shell glints in the foam. (Made up for this prototype beach.)"
+    },
+    {
+      "id": "lighthouse",
+      "x": -26.6,
+      "z": -16.2,
+      "radius": 2.4,
+      "label": "Look up at the lighthouse",
+      "verb": "look",
+      "text": "The lighthouse stands taller than anything for miles. At dusk its light sweeps the whole bay. (Made up for this prototype beach.)"
+    },
+    {
+      "id": "lookout",
+      "x": -35.5,
+      "z": 5.4,
+      "radius": 1.6,
+      "label": "Look out to sea",
+      "verb": "look",
+      "text": "From up here the sea goes on forever. Somewhere beyond the haze is the rest of Pawsfield."
+    },
+    {
+      "id": "tide-pool",
+      "x": -21.3,
+      "z": -10.5,
+      "radius": 1.4,
+      "label": "Peek into the tide pool",
+      "verb": "look",
+      "text": "Tiny crabs, a pink anemone and a very small fish. Best watched, never touched.",
+      "approach": {
+        "x": -22.6,
+        "z": -10.2
+      }
+    },
+    {
+      "id": "treasure",
+      "x": -23,
+      "z": -8.9,
+      "radius": 1.2,
+      "label": "Look at the half-buried chest",
+      "verb": "look",
+      "text": "A little chest in the sand. Inside: a gold button and a note, \"for later\". (Collecting is not in the game yet.)",
+      "approach": {
+        "x": -23.1,
+        "z": -7.7
+      }
+    },
+    {
+      "id": "bottle",
+      "x": -19.9,
+      "z": -9.9,
+      "radius": 1,
+      "label": "Read the message in the bottle",
+      "verb": "look",
+      "text": "A note in a bottle: \"The lighthouse light always shows the way home.\"",
+      "approach": {
+        "x": -19.9,
+        "z": -9.1
+      }
+    },
+    {
+      "id": "fishing-spot",
+      "x": 22,
+      "z": -11.4,
+      "radius": 1.5,
+      "label": "Look at the water",
+      "verb": "look",
+      "text": "The water is clear and full of small silver fish. (Fishing is coming to the harbour soon.)"
+    },
+    {
+      "id": "fishing-boats",
+      "x": 22,
+      "z": -17,
+      "radius": 1.5,
+      "label": "Look at the boats",
+      "verb": "look",
+      "text": "The little fishing boats bob and creak against the pier, and their owners are at the market."
+    },
+    {
+      "id": "notice-board",
+      "x": 30.2,
+      "z": 15.1,
+      "radius": 1.2,
+      "label": "Read the notice",
+      "verb": "look",
+      "text": "A notice: \"Fish market on Sundays. Lost: one blue button. Ask at Little Errand.\"",
+      "approach": {
+        "x": 30.2,
+        "z": 15.9
+      }
+    },
+    {
+      "id": "signpost",
+      "x": 39.8,
+      "z": 15.2,
+      "radius": 1.3,
+      "label": "Read the signpost",
+      "verb": "look",
+      "text": "East: Little Errand. West: the beach and the lighthouse. North: the harbour.",
+      "approach": {
+        "x": 39.8,
+        "z": 15.8
+      }
+    },
+    {
+      "id": "to-little-errand",
+      "x": 40.2,
+      "z": 13.4,
+      "radius": 1.7,
+      "label": "Follow the path to Little Errand",
+      "verb": "travel",
+      "travel": {
+        "map": "market-street",
+        "x": 1,
+        "z": 18.8,
+        "direction": 4
+      },
+      "approach": {
+        "x": 40.2,
+        "z": 13.4
+      }
+    }
+  ]
+}

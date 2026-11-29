@@ -1,0 +1,639 @@
+Pawsfield – Exact Free Asset Collection for Three.js
+Strictly free asset pipeline
+ Three.js compatible
+
+
+Your setup changes my recommendations quite significantly.
+
+You're building:
+- Engine: Custom engine using Three.js.
+- Art style: 2D hand-painted / illustrated.
+- Camera: Third-person 3D.
+- Budget: ₹0 – strictly free assets.
+There is one important technical distinction: you're not building a traditional 2D isometric game. You're building a 3D explorable world that looks like a hand-painted illustration.
+
+That's a good direction for Pawsfield. It means the player can walk around houses, explore shops, move through forests and cross bridges, while the game retains the visual identity of your reference.
+1. Recommended technical art direction
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+16
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I recommend a hybrid approach:
+Element	Implementation
+Buildings	3D models with hand-painted textures
+Roofs	3D geometry with painted tile textures
+Trees	3D trunks and foliage cards
+Flowers	3D models or crossed transparent planes
+Grass	Terrain plus instanced grass meshes
+Roads	3D terrain with painted cobblestone textures
+Water	Animated Three.js water shader
+Clouds	Sky shader or billboard sprites
+NPCs	3D models with stylized textures
+Main cat	Custom 3D model
+UI	2D illustrated overlays
+
+My recommendation: Don't use flat 2D sprites for entire buildings. Your third-person camera will expose their limitations when the player moves around them. Use actual 3D buildings, but make their materials look painted.
+
+2. Exact asset downloads – recommended collection
+These are the packs I would actually download first. I've prioritized formats that work with Three.js, especially .glb and .gltf.
+A. Village buildings and architecture
+
+
+
+
+
+
+
+
+
+
+1. Medieval Village MegaKit
+Download first
+- 300+ modular models.
+- Houses, walls, roofs, floors, stairs, windows and doors.
+- Free portion available.
+- FBX, OBJ, glTF.
+CC0 – commercial use permitted
+
+Download Medieval Village MegaKit · 
+Medieval Village MegaKit
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+2. Medieval Village Pack
+- 44 buildings and props.
+- Good for creating variations of your existing village.
+- FBX, OBJ and Blend.
+CC0 – commercial use permitted
+
+Download Medieval Village Pack · 
+Medieval Village Pack
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+3. Stylized Medieval Village – WizP
+- Buildings and medieval props.
+- Three shared materials.
+- FBX and glTF formats.
+CC0 – commercial use permitted
+
+Download free village pack · 
+Free 3D model by WizP
+
+
+
+
+How I would use them: Use the first pack as your primary architectural foundation. Use the second and third selectively for additional building silhouettes. Don't mix every building indiscriminately; repaint them to match your red terracotta and blue slate roof palette.
+B. Trees, plants, rocks and forest
+
+
+
+
+
+
+
+
+
+
+4. Ultimate Stylized Nature Pack
+Essential
+- 60+ nature assets.
+- Trees, plants, rocks and textures.
+- Normal maps included.
+- FBX, OBJ, Blend and glTF.
+CC0
+
+Download Nature Pack · 
+Ultimate Stylized Nature Pack
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+5. Stylized Nature MegaKit
+- 116 unique models.
+- 40 trees.
+- 35 plants and flowers.
+- 27 rocks and additional vegetation.
+- FBX, OBJ and glTF.
+CC0 – commercial use permitted
+
+Download Stylized Nature MegaKit · 
+itch.io
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+6. Kenney Nature Kit
+- Trees, foliage and rocks.
+- Useful for filling distant environments.
+- glTF, FBX and Blend.
+CC0
+
+Download Nature Kit · 
+GitHub
+
+
+
+
+My preference: use Quaternius Nature MegaKit for the main forest. Use Kenney Nature Kit for distant scenery and less important objects. The two have different visual complexity, so don't place them side by side without adjustments.
+C. Cats and animals
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Pack	Contents	Format and license
+Vinish free cat models	12 cat breeds, including orange tabby, idle, walk, run, sit and meow	GLB, CC BY 4.0
+Cube Pets Cat	Simple, lightweight stylized cat	GLB, CC0
+Quaternius Animated Animals	12 animated animals	glTF, FBX, CC0
+Cats, Dogs and Pets at Home	103 static pet and household models	GLB, CC0
+
+
+Vinish.Dev+3
+My choice for the protagonist: Start with the Vinish orange tabby as an animation and skeleton reference, not necessarily as your final character. It includes useful cat-specific animations and has a clearly stated attribution license.
+
+Your final cat should have:
+- Slightly oversized ears.
+- Large expressive eyes.
+- Rounded head and small muzzle.
+- Fluffy tail.
+- Short, slightly chunky legs.
+- Custom hand-painted fur texture.
+Don't settle for a generic low-poly cat if the rest of the game is built around your distinctive cat character.
+D. Materials and textures
+
+
+
+
+
+
+
+
+
+
+7. ambientCG
+- Cobblestone.
+- Brick and roof tiles.
+- Wood and stone.
+- Grass, dirt and sand.
+- Albedo, normal, roughness and other available maps.
+CC0
+Download textures · License · 
+ambientCG Docs
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+8. Poly Haven
+- Environmental models.
+- Stone and wood materials.
+- HDRI lighting environments.
+- High-quality textures.
+CC0
+Download assets · License · 
+Poly Haven
+
+
+
+
+A useful starting cobblestone material is PavingStones036. Experiment with lower contrast and warmer colours to match Little Errand.
+E. UI and interface
+
+
+
+
+
+
+
+
+
+
+9. Kenney RPG Expansion
+- Fantasy interface elements.
+- Panels and buttons.
+- Icons and decorative frames.
+CC0
+Download UI pack
+
+
+
+
+
+
+
+
+
+
+10. Kenney UI Pack
+- 430 interface elements.
+- Buttons, panels and sliders.
+- Useful for inventory and settings.
+CC0
+Download UI pack
+
+Neither pack will exactly reproduce your parchment quest panel. I would use these as functional UI building blocks, then create custom parchment backgrounds, cat paw icons and typography.
+F. Audio
+Asset source	What to get	License
+Freesound	Footsteps, birds, cats, rain, water	Check each recording
+OpenGameArt	Fantasy music and ambient sounds	Check each asset
+Kenney	UI clicks and sound effects	Check individual pack
+
+For a strictly free commercial game, filter for CC0 or another license you have verified permits your intended use. Avoid CC BY-NC recordings.
+
+3. What to download first
+You don't need every pack immediately. Here is the exact first-download sequence I recommend.
+Order	Pack	Why
+1	Medieval Village MegaKit	Build Little Errand
+2	Stylized Nature MegaKit	Trees, flowers, forest
+3	Ultimate Stylized Nature	Additional vegetation
+4	Vinish Cat Models	Cat rig and animation reference
+5	ambientCG	Roads, roofs and ground
+6	Kenney RPG UI	Interface foundation
+7	Quaternius Animated Animals	Village wildlife
+
+This gives you a free foundation for almost the entire first playable region.
+4. How to make these assets look hand-painted
+This is probably the most important part of the entire pipeline.
+
+The assets above are largely stylized 3D or low-poly models. They are not automatically going to look like your Little Errand reference.
+
+You need a consistent material and lighting treatment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+18
+
+
+
+
+
+
+
+
+
+
+
+I recommend these treatments:
+Object	Treatment
+Houses	Warm painted textures, exaggerated roof details
+Roofs	Terracotta tiles with individual colour variation
+Walls	Cream plaster with subtle painted imperfections
+Roads	Irregular stones, warm beige and pink tones
+Trees	Painted foliage with visible colour variation
+Flowers	Individually varied colours
+Water	Soft blue-green with subtle animated reflections
+Lighting	Warm sunlight and soft shadows
+
+Suggested colour palette
+
+Terracotta#C96D49
+
+Cream#E9D1A8
+
+Leaf green#759B67
+
+Water#A9C9D7
+
+Slate blue#596C8A
+
+Warm wood#DFAE78
+
+Flowers#E9A5B0
+
+Magic#8171A9
+
+
+5. Three.js implementation recommendations
+For your custom engine, I would standardize on .glb as the main model format.
+
+Why?
+- It packages geometry, materials and textures together.
+- It supports skeletal animations.
+- It works directly with Three.js.
+- It reduces the complexity of managing hundreds of separate model files.
+Three.js provides GLTFLoader for loading glTF and GLB assets. 
+Three.js Docs
+
+Basic model-loading implementation
+
+import * as THREE from "three";
+import { GLTFLoader } from
+  "three/addons/loaders/GLTFLoader.js";
+
+const loader = new GLTFLoader();
+
+async function loadAsset(path, scene, position) {
+  const gltf = await loader.loadAsync(path);
+
+  const model = gltf.scene;
+
+  model.position.set(
+    position.x,
+    position.y,
+    position.z
+  );
+
+  model.traverse((child) => {
+    if (child.isMesh) {
+      child.castShadow = true;
+      child.receiveShadow = true;
+    }
+  });
+
+  scene.add(model);
+
+  return {
+    model,
+    animations: gltf.animations
+  };
+}
+
+// Example
+const house = await loadAsset(
+  "/assets/buildings/village_house.glb",
+  scene,
+  { x: 0, y: 0, z: 0 }
+);
+
+
+
+Renderer configuration
+
+const renderer = new THREE.WebGLRenderer({
+  antialias: true
+});
+
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+renderer.setPixelRatio(
+  Math.min(window.devicePixelRatio, 2)
+);
+
+
+
+For colour textures loaded separately, make sure their colour space is configured correctly. The glTF loader handles the normal glTF texture conventions automatically. 
+Three.js Docs+1
+
+Animation for your cat
+
+const mixer = new THREE.AnimationMixer(catModel);
+
+const clips = catGltf.animations;
+
+const idle = mixer.clipAction(clips[0]);
+const walk = mixer.clipAction(clips[1]);
+const run = mixer.clipAction(clips[2]);
+
+idle.play();
+
+// When player starts moving:
+idle.fadeOut(0.2);
+walk.reset().fadeIn(0.2).play();
+
+// Update every frame:
+function update(deltaTime) {
+  mixer.update(deltaTime);
+}
+
+
+
+This is a structural example. Match animation names and clip indices to the actual downloaded model; don't assume every cat pack uses the same clip ordering.
+6. Asset conversion workflow
+Your asset pipeline
+Download free assets
+Quaternius · Kenney · ambientCG
+
+Blender
+Inspect, resize, repaint, simplify and export
+
+GLB / glTF
+Optimized game-ready assets
+
+Custom Three.js engine
+Load models, collisions, animations and lighting
+
+Useful free tools:
+- Blender – edit models and create textures.
+- Krita – paint hand-painted textures.
+- GIMP – texture editing.
+- glTF Report – inspect GLB files.
+- glTF Transform – optimize glTF models and textures.
+For performance, use instancing for repeated trees, flowers and stones, and use simplified collision meshes rather than the visible geometry.
+
+7. What I would build first for Pawsfield
+Recommended first milestone
+
+
+
+
+
+
+
+
+gameassetdeals.com
+
+
+Don't start building all eight regions simultaneously.
+
+First recreate Little Errand with these assets:
+Component	Required assets
+Central square	Cobblestone, fountain, benches
+Marketplace	3–4 shops and stalls
+Village houses	8–12 building variations
+Environment	15–20 tree variations and flowers
+Lighting	Street lamps and warm sunlight
+River	Water shader and stone banks
+Player	Custom cat model and animations
+Details	Signs, crates, pots and fences
+
+Once this looks right, expand the same asset pipeline into Whisperwood, Pawsfield Farm and the remaining regions.
+
+One licensing warning: CC0 is the easiest option, but Quaternius also uses its own Quaternius Asset License on some releases. That license permits use in commercial games but prohibits redistributing the assets as standalone files. Check the actual license file included with each download before publishing. 
+Free Game Assets+1
+
+
+8. My final recommendation
+I would use this combination:
+Pawsfield core asset stack
+₹0
+
+
+
+
+
+
+
+
+
+
+
+Quaternius Medieval Village MegaKit
+Primary architecture
+
+
+
+
+
+
+
+
+
+
+
+Stylized Nature MegaKit
+Vegetation and environment
+
+
+
+
+
+
+
+
+
+
+
+Vinish Cat Models
+Character animation reference
+
+
+
+
+
+
+
+
+
+
+
+ambientCG
+Ground and building materials
+
+
+
+
+
+
+
+
+
+
+
+Kenney RPG UI
+Interface foundation
