@@ -250,3 +250,42 @@ export function makeRockTexture(seed = 43): DataTexture {
     }
   });
 }
+
+/** Wooden floorboards: long planks of honey and brown wood laid in rows, dark gaps between them, a grain line or two and a nail at each end. */
+export function makePlanksTexture(seed = 47): DataTexture {
+  return dataTexture(SIZE, seed, true, (set, rand) => {
+    const palette: RGB[] = [[176, 124, 76], [164, 114, 68], [186, 134, 84], [154, 106, 62], [170, 120, 72]];
+    const gap: RGB = [70, 46, 30];
+    const rowH = 16;
+    const rows = SIZE / rowH;
+    for (let r = 0; r < rows; r++) {
+      // Each row is cut into boards of 40 to 90 texels, staggered from the row above.
+      let x = -Math.floor(rand() * 40);
+      while (x < SIZE) {
+        const len = 40 + Math.floor(rand() * 50);
+        const tone = palette[Math.floor(rand() * palette.length)];
+        const k = 0.92 + rand() * 0.16;
+        for (let dx = 0; dx < len; dx++) {
+          for (let dy = 0; dy < rowH; dy++) {
+            const px = x + dx;
+            if (px < 0 || px >= SIZE) continue;
+            const py = r * rowH + dy;
+            let c: RGB;
+            if (dy === 0 || dx === 0) c = gap;
+            else if (dy === 1) c = shade(tone, k * 1.12);
+            else if (dy === rowH - 1) c = shade(tone, k * 0.82);
+            else c = shade(tone, k * (0.97 + rand() * 0.06));
+            put(set, px, py, c);
+          }
+        }
+        // A grain line along the board, and a nail near each end.
+        const gy = r * rowH + 5 + Math.floor(rand() * 6);
+        for (let dx = 4; dx < len - 4; dx++) if (rand() < 0.8) put(set, (x + dx + SIZE) % SIZE, gy, shade(tone, k * 0.86));
+        for (const nx of [x + 3, x + len - 4]) {
+          put(set, (nx + SIZE) % SIZE, r * rowH + 8, [86, 70, 58]);
+        }
+        x += len;
+      }
+    }
+  });
+}

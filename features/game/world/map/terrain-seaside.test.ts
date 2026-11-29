@@ -10,6 +10,7 @@ describe("sand and rock", () => {
     expect(SURFACES.slice(0, 7)).toEqual(["cobbles", "road", "paving", "grass", "dirt", "bed", "water"]);
     expect(surfaceIndex("sand")).toBe(7);
     expect(surfaceIndex("rock")).toBe(8);
+    expect(surfaceIndex("planks")).toBe(9);
   });
 
   it("paint like any other surface, and a seaside map can start from the sea", () => {

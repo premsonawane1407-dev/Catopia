@@ -165,6 +165,12 @@ describe("interaction prompts", () => {
     const bench = list.find((i) => i.id === "bench")!;
     expect(pickInteractable({ x: bench.x, z: bench.z }, list, null)?.id).toBe("bench");
   });
+  it("are withdrawn when the thing is taken away, even from a cat still standing at it", () => {
+    const bench = list.find((i) => i.id === "bench")!;
+    const at = { x: bench.x, z: bench.z };
+    expect(pickInteractable(at, list, bench)?.id).toBe("bench");
+    expect(pickInteractable(at, list.filter((i) => i.id !== "bench"), bench)).toBeNull();
+  });
   it("stay until the cat is a bit beyond the range, so they do not flicker", () => {
     const bench = list.find((i) => i.id === "bench")!;
     const edge = { x: bench.x + bench.radius * 1.05, z: bench.z };

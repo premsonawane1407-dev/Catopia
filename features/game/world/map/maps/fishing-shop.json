@@ -1,0 +1,583 @@
+{
+  "format": 1,
+  "id": "fishing-shop",
+  "name": "Marlin's Rods & Bait",
+  "sample": true,
+  "camera": {
+    "fov": 28,
+    "pitch": 34,
+    "distance": 14,
+    "catScreen": 0.115,
+    "target": [
+      0,
+      0.9,
+      -0.9
+    ],
+    "follow": {
+      "minX": -3.5,
+      "maxX": 3.5,
+      "minZ": -2.5,
+      "maxZ": 2.5
+    }
+  },
+  "terrain": {
+    "size": [
+      18,
+      13
+    ],
+    "center": [
+      0,
+      -0.5
+    ],
+    "surface": "planks",
+    "repeat": 4,
+    "cell": 0.1,
+    "sea": false,
+    "wall": "wood",
+    "paint": [
+      {
+        "surface": "planks",
+        "height": 3.4,
+        "rect": {
+          "minX": -9,
+          "maxX": 9,
+          "minZ": -7,
+          "maxZ": -4.6
+        }
+      },
+      {
+        "surface": "planks",
+        "height": 3.4,
+        "rect": {
+          "minX": -9,
+          "maxX": -6.4,
+          "minZ": -7,
+          "maxZ": 5.5
+        }
+      },
+      {
+        "surface": "planks",
+        "height": 3.4,
+        "rect": {
+          "minX": 6.4,
+          "maxX": 9,
+          "minZ": -7,
+          "maxZ": 5.5
+        }
+      },
+      {
+        "surface": "planks",
+        "height": 0,
+        "rect": {
+          "minX": -6.4,
+          "maxX": 6.4,
+          "minZ": -4.6,
+          "maxZ": 5.5
+        }
+      },
+      {
+        "surface": "dirt",
+        "rect": {
+          "minX": -1.2,
+          "maxX": 1.2,
+          "minZ": 4,
+          "maxZ": 5.5
+        }
+      }
+    ]
+  },
+  "walkBounds": {
+    "minX": -5.9,
+    "maxX": 5.9,
+    "minZ": -4,
+    "maxZ": 4.6
+  },
+  "spawn": {
+    "x": 0,
+    "z": 3.7,
+    "direction": 4
+  },
+  "houses": [],
+  "pieces": [],
+  "lamps": [
+    {
+      "head": [
+        -5.2,
+        1.95,
+        2.2
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.6
+    },
+    {
+      "head": [
+        5.2,
+        1.95,
+        2.2
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.6
+    },
+    {
+      "head": [
+        0,
+        1.95,
+        -3.4
+      ],
+      "postScale": 1.35,
+      "glowSize": 2
+    },
+    {
+      "head": [
+        -3.4,
+        1.95,
+        -3.4
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.6
+    },
+    {
+      "head": [
+        3.4,
+        1.95,
+        -3.4
+      ],
+      "postScale": 1.35,
+      "glowSize": 1.6
+    }
+  ],
+  "glows": [],
+  "props": {
+    "crates": [
+      {
+        "position": [
+          -5.3,
+          0,
+          4.4
+        ],
+        "rotationY": 0.3,
+        "size": 0.3
+      },
+      {
+        "position": [
+          -4.8,
+          0.3,
+          4.4
+        ],
+        "rotationY": -0.2,
+        "size": 0.22
+      },
+      {
+        "position": [
+          4.9,
+          0,
+          4.4
+        ],
+        "rotationY": 0.4,
+        "size": 0.28
+      }
+    ],
+    "barrels": [
+      {
+        "position": [
+          -3.6,
+          0,
+          3.6
+        ],
+        "scale": 1.1
+      },
+      {
+        "position": [
+          4.4,
+          0,
+          3.6
+        ],
+        "scale": 1
+      },
+      {
+        "position": [
+          5.2,
+          0,
+          1.7
+        ],
+        "scale": 1
+      }
+    ],
+    "produce": [],
+    "pots": [
+      {
+        "position": [
+          -1.6,
+          0,
+          -3.6
+        ],
+        "seed": 1,
+        "scale": 1
+      },
+      {
+        "position": [
+          1.2,
+          0,
+          -3.6
+        ],
+        "seed": 2,
+        "scale": 1
+      }
+    ],
+    "awnings": [],
+    "planters": [],
+    "tables": [],
+    "chairs": [],
+    "umbrellas": [],
+    "chalkboards": [
+      {
+        "position": [
+          2.2,
+          0,
+          3.2
+        ],
+        "rotationY": -0.2,
+        "seed": 11
+      }
+    ],
+    "statues": [],
+    "flowers": [],
+    "trees": [],
+    "noticeBoards": [
+      {
+        "position": [
+          -2,
+          0,
+          -4.2
+        ],
+        "rotationY": 0,
+        "seed": 12
+      }
+    ],
+    "signposts": [],
+    "bicycles": [],
+    "dormers": [],
+    "balconies": [],
+    "ivy": [],
+    "bridges": [],
+    "boats": [],
+    "reeds": [],
+    "rocks": [],
+    "lilies": [],
+    "posts": []
+  },
+  "mood": "indoor",
+  "ambience": {
+    "sea": 1,
+    "wind": 0,
+    "gulls": 0.3,
+    "room": "shop"
+  },
+  "coast": {
+    "docks": [],
+    "lighthouses": [],
+    "palms": [],
+    "decor": [
+      {
+        "kind": "counter",
+        "position": [
+          -0.5,
+          0,
+          -2.2
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 1
+      },
+      {
+        "kind": "shelf",
+        "position": [
+          -4.6,
+          0,
+          -4.2
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 2
+      },
+      {
+        "kind": "shelf",
+        "position": [
+          4.6,
+          0,
+          -4.2
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 3
+      },
+      {
+        "kind": "rodrack",
+        "position": [
+          2.6,
+          0,
+          -4.2
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 4
+      },
+      {
+        "kind": "rodrack",
+        "position": [
+          -2.6,
+          0,
+          -4.2
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 5
+      },
+      {
+        "kind": "rug",
+        "position": [
+          -0.4,
+          0,
+          0.6
+        ],
+        "rotationY": 0,
+        "scale": 1.1,
+        "seed": 6
+      },
+      {
+        "kind": "rug",
+        "position": [
+          3.6,
+          0,
+          2.2
+        ],
+        "rotationY": 0.2,
+        "scale": 0.7,
+        "seed": 7
+      },
+      {
+        "kind": "net",
+        "position": [
+          -5.7,
+          0,
+          0.4
+        ],
+        "rotationY": 1.5707963267948966,
+        "scale": 1,
+        "seed": 8
+      },
+      {
+        "kind": "basket",
+        "position": [
+          5,
+          0,
+          0.4
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 9
+      },
+      {
+        "kind": "basket",
+        "position": [
+          -5,
+          0,
+          3.2
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 10
+      },
+      {
+        "kind": "crabpot",
+        "position": [
+          5.2,
+          0,
+          3.4
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 11
+      },
+      {
+        "kind": "buoy",
+        "position": [
+          -5.4,
+          0,
+          -1.2
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 12
+      },
+      {
+        "kind": "buoy",
+        "position": [
+          5.4,
+          0,
+          -1
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 13
+      },
+      {
+        "kind": "fishrack",
+        "position": [
+          -5.2,
+          0,
+          2.4
+        ],
+        "rotationY": 1.5707963267948966,
+        "scale": 1,
+        "seed": 14
+      },
+      {
+        "kind": "anchor",
+        "position": [
+          3.5,
+          0,
+          -3.2
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 15
+      },
+      {
+        "kind": "ringbuoy",
+        "position": [
+          0.2,
+          0,
+          -4.35
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 16
+      }
+    ],
+    "boats": [],
+    "creatures": [],
+    "npcs": [
+      {
+        "id": "marlin",
+        "name": "Marlin",
+        "position": [
+          -0.5,
+          0,
+          -3.2
+        ],
+        "coat": "patches",
+        "direction": 0,
+        "pose": "sit",
+        "scale": 1
+      }
+    ],
+    "collectibles": []
+  },
+  "bunting": [],
+  "posters": [],
+  "signs": [],
+  "colliders": [],
+  "interactables": [
+    {
+      "id": "browse-shop",
+      "x": -1.7,
+      "z": -1.2,
+      "radius": 1.7,
+      "label": "Browse Marlin's rods and bait",
+      "verb": "act",
+      "action": {
+        "kind": "shop",
+        "shop": "fishing-shop"
+      },
+      "approach": {
+        "x": -1.7,
+        "z": -1
+      }
+    },
+    {
+      "id": "talk-marlin",
+      "x": 0.9,
+      "z": -1.2,
+      "radius": 1.5,
+      "label": "Talk to Marlin",
+      "verb": "act",
+      "action": {
+        "kind": "talk",
+        "dialogue": [
+          {
+            "when": {
+              "has": [
+                {
+                  "item": "boat-key"
+                }
+              ]
+            },
+            "text": "Marlin: \"You have Skipper's key! Then you are a proper sailor. Here is a tip: crumbs bring the gulls, and bait brings the fish.\""
+          },
+          {
+            "when": {
+              "has": [
+                {
+                  "item": "rod"
+                }
+              ]
+            },
+            "text": "Marlin: \"A fine rod! Fish bite when it is quiet. Sell me what you catch, and any shells you find.\""
+          },
+          {
+            "text": "Marlin: \"Welcome, welcome! A rod is eighteen coins. Sell me shells and fish and you will have it in no time. Old Haddock on the pier will give you a start with bait.\""
+          }
+        ]
+      },
+      "approach": {
+        "x": 0.9,
+        "z": -1
+      }
+    },
+    {
+      "id": "read-rack",
+      "x": 2.6,
+      "z": -3.4,
+      "radius": 1.3,
+      "label": "Look at the rods",
+      "verb": "look",
+      "text": "Rods of every length, with red and white floats. The longest one is taller than the shop door.",
+      "approach": {
+        "x": 2.6,
+        "z": -3
+      }
+    },
+    {
+      "id": "shop-fish",
+      "x": -5.1,
+      "z": 1.6,
+      "radius": 1.3,
+      "label": "Look at the drying fish",
+      "verb": "look",
+      "text": "Silver fish hung up to dry, and a very old net with a very old hole in it.",
+      "approach": {
+        "x": -4.2,
+        "z": 1.6
+      }
+    },
+    {
+      "id": "leave-shop",
+      "x": 0,
+      "z": 4.1,
+      "radius": 1.5,
+      "label": "Go back outside",
+      "verb": "travel",
+      "travel": {
+        "map": "meowshore-beach",
+        "x": 9.5,
+        "z": 13.3,
+        "direction": 0
+      },
+      "approach": {
+        "x": 0,
+        "z": 4.1
+      }
+    }
+  ]
+}

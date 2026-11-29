@@ -107,7 +107,9 @@ describe("Meowshore Beach: the places and the things in them", () => {
 
   it("scatters the beach: every kind of decoration, none in the water except what floats", () => {
     const kinds = new Set<string>(M.coast.decor.map((d) => d.kind));
-    for (const k of ["lounger", "towel", "sandcastle", "bucket", "shell", "starfish", "driftwood", "buoy", "net", "basket", "crabpot", "footprints", "rowboat", "ringbuoy", "anchor", "seaweed", "pebbles", "tidepool", "treasure", "bottle", "fishrack", "beachgrass"]) expect(kinds.has(k), k).toBe(true);
+    for (const k of ["lounger", "towel", "sandcastle", "bucket", "shell", "starfish", "driftwood", "buoy", "net", "basket", "crabpot", "footprints", "rowboat", "ringbuoy", "anchor", "seaweed", "pebbles", "tidepool", "fishrack", "beachgrass"]) expect(kinds.has(k), k).toBe(true);
+    // The cave mouth is in the cliff, and the furnishings are inside: the beach has the first only.
+    expect(kinds.has("cavemouth")).toBe(true);
     for (const d of M.coast.decor) if (!["buoy", "ringbuoy", "basket", "tidepool"].includes(d.kind)) expect(surfaceAt(G, d.position[0], d.position[2]), `${d.kind} at ${d.position}`).not.toBe("water");
     // Not in rows: the umbrellas stand at different depths on the sand.
     const umbrellas = M.worldProps.umbrellas.map((u) => u.position[2]);
@@ -125,8 +127,8 @@ describe("Meowshore Beach: the places and the things in them", () => {
     for (const c of M.coast.creatures.filter((c) => c.kind === "crab")) expect(surfaceAt(G, c.position[0], c.position[2])).not.toBe("water");
   });
 
-  it("has five character cats, each in a coat of the cat maker, each with a place to talk to them", () => {
-    expect(M.coast.npcs).toHaveLength(5);
+  it("has four character cats outside (Marlin is in her shop), each in a coat of the cat maker, each with a place to talk to them", () => {
+    expect(M.coast.npcs).toHaveLength(4);
     const coats = new Set(COAT_PRESETS.map((c) => c.id));
     for (const n of M.coast.npcs) {
       expect(coats.has(n.coat), n.name).toBe(true);
@@ -134,21 +136,25 @@ describe("Meowshore Beach: the places and the things in them", () => {
       const onPier = M.coast.docks.some((d) => Math.abs(n.position[0] - d.position[0]) <= (d.axis === "x" ? d.length : d.width) / 2 && Math.abs(n.position[2] - d.position[2]) <= (d.axis === "x" ? d.width : d.length) / 2);
       expect(onPier || surfaceAt(G, n.position[0], n.position[2]) !== "water", n.name).toBe(true);
       const first = n.name.split(" ")[0];
-      const talk = M.interactables.find((i) => i.verb === "look" && i.label.includes(first));
+      const talk = M.interactables.find((i) => i.action?.kind === "talk" && i.label.includes(first));
       expect(talk, `a way to talk to ${n.name}`).toBeDefined();
-      expect(talk!.text, n.name).toContain(first);
+      const lines = talk!.action?.kind === "talk" ? talk!.action.dialogue : [];
+      expect(lines.length, n.name).toBeGreaterThan(0);
+      for (const line of lines) expect(line.text, n.name).toContain(first);
+      // The last line has no condition, so there is always something to say.
+      expect(lines.some((l) => !l.when), n.name).toBe(true);
       expect(M.colliders.some((c) => c.id.startsWith("npc-") && Math.hypot(c.x - n.position[0], c.z - n.position[2]) < 0.01), `${n.name} is solid`).toBe(true);
     }
   });
 
   it("has things to do: benches to sit on, a lounger to nap on, a chest, a bottle, a lookout, the harbour", () => {
     const ids = M.interactables.map((i) => i.id);
-    for (const id of ["bench-promenade-middle", "pier-end", "sun-lounger", "treasure", "bottle", "lookout", "tide-pool", "fishing-spot", "lighthouse"]) expect(ids, id).toContain(id);
+    for (const id of ["bench-promenade-middle", "pier-end", "sun-lounger", "collect-chest-1", "collect-bottle-1", "lookout", "tide-pool", "fish-pier", "fish-rocks", "row-out", "feed-gulls-beach", "enter-shop", "enter-lighthouse", "enter-cave", "lighthouse"]) expect(ids, id).toContain(id);
     expect(M.interactables.filter((i) => i.verb === "sit").length).toBeGreaterThanOrEqual(5);
   });
 
   it("leads to Little Errand by the path in the east, and starts the cat there", () => {
-    const way = M.interactables.find((i) => i.verb === "travel");
+    const way = M.interactables.find((i) => i.id === "to-little-errand");
     expect(way?.travel?.map).toBe("market-street");
     expect(M.spawn.x).toBeGreaterThan(30);
     expect(surfaceAt(G, M.spawn.x, M.spawn.z)).toBe("paving");

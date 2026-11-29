@@ -26,7 +26,7 @@ describe("the terrain grid", () => {
   });
 
   it("lists every surface the shader knows, in a stable order (the numbers are what the shader reads)", () => {
-    expect(SURFACES).toEqual(["cobbles", "road", "paving", "grass", "dirt", "bed", "water", "sand", "rock"]);
+    expect(SURFACES).toEqual(["cobbles", "road", "paving", "grass", "dirt", "bed", "water", "sand", "rock", "planks"]);
   });
 
   it("treats points off the grid as the nearest edge square", () => {

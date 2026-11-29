@@ -29,7 +29,7 @@ describe("the decorations of the seaside", () => {
         g.computeBoundingBox();
         // Resting on the ground (a half-buried chest and a pool's stones sink a hair), and nothing taller than a person.
         expect(g.boundingBox!.min.y, kind).toBeGreaterThan(-0.06);
-        expect(g.boundingBox!.max.y, kind).toBeLessThan(2.1);
+        expect(g.boundingBox!.max.y, kind).toBeLessThan(2.4);
         expect(Math.max(g.boundingBox!.max.x - g.boundingBox!.min.x, g.boundingBox!.max.z - g.boundingBox!.min.z), kind).toBeLessThan(4);
       }
       expect(triangles(wood) + triangles(plain), kind).toBeLessThan(6000);

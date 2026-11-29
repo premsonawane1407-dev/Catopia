@@ -5,17 +5,23 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import { HOUR_OF, presetAtHour, stepClock, type DayClock, type TimeSetting } from "./day-clock";
-import type { TimePreset } from "./time-presets";
+import { applyMood, type Mood, type TimePreset } from "./time-presets";
 
 export interface DayCycleProps {
   clock: DayClock;
   /** The live look: the same object for the life of the game, rewritten here. */
   look: TimePreset;
   setting: TimeSetting;
+  /** How the place is lit (a room or a cave ignores the hour). */
+  mood?: Mood;
 }
 
-export function DayCycle({ clock, look, setting }: DayCycleProps) {
+export function DayCycle({ clock, look, setting, mood = "outdoor" }: DayCycleProps) {
   const latest = useRef(setting);
+  const moodRef = useRef(mood);
+  useEffect(() => {
+    moodRef.current = mood;
+  }, [mood]);
   const frameloop = useThree((s) => s.frameloop);
   const invalidate = useThree((s) => s.invalidate);
 
@@ -26,14 +32,16 @@ export function DayCycle({ clock, look, setting }: DayCycleProps) {
     if (frameloop === "demand" && setting !== "auto") {
       clock.hour = HOUR_OF[setting];
       Object.assign(look, presetAtHour(clock.hour));
+      applyMood(look, mood);
       invalidate();
     }
-  }, [setting, frameloop, clock, look, invalidate]);
+  }, [setting, frameloop, clock, look, invalidate, mood]);
 
   useFrame((_, delta) => {
     // A long frame (a returning tab) must not skip a chunk of the day.
     stepClock(clock, Math.min(delta, 0.1), latest.current);
     Object.assign(look, presetAtHour(clock.hour));
+    applyMood(look, mood);
   }, -20);
 
   return null;

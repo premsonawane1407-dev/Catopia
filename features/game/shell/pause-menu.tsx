@@ -13,6 +13,8 @@ export interface PauseMenuProps {
   /** The highlight moved to this row (0 is the top). */
   onMove: (step: number) => void;
   onResume: () => void;
+  /** Open the pack (what the cat carries). */
+  onOpenPack: () => void;
   onLeave: () => void;
 }
 
@@ -27,7 +29,7 @@ const roleFor = (item: MenuItem) => (item.kind === "toggle" ? "menuitemcheckbox"
 
 const hintFor = (item: MenuItem) => (item.kind === "choice" ? `${item.label}: ${item.value}. Left and right arrows change it.` : undefined);
 
-export function PauseMenu({ settings, onChange, onMove, onResume, onLeave }: PauseMenuProps) {
+export function PauseMenu({ settings, onChange, onMove, onResume, onOpenPack, onLeave }: PauseMenuProps) {
   const titleId = useId();
   const items = useMemo(() => buildMenuItems(settings), [settings]);
   // Which row is highlighted. The state draws it; the ref is the truth the key handlers read, so a burst of
@@ -76,10 +78,11 @@ export function PauseMenu({ settings, onChange, onMove, onResume, onLeave }: Pau
   const activate = useCallback(
     (item: MenuItem) => {
       if (item.id === "resume") onResume();
+      else if (item.id === "pack") onOpenPack();
       else if (item.id === "leave") onLeave();
       else change(item, 1);
     },
-    [change, onResume, onLeave],
+    [change, onResume, onOpenPack, onLeave],
   );
 
   const onKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {

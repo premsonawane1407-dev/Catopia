@@ -1,0 +1,735 @@
+{
+  "format": 1,
+  "id": "sea-cave",
+  "name": "The Sea Cave",
+  "sample": true,
+  "camera": {
+    "fov": 28,
+    "pitch": 34,
+    "distance": 14,
+    "catScreen": 0.115,
+    "target": [
+      0,
+      0.9,
+      -0.9
+    ],
+    "follow": {
+      "minX": -6,
+      "maxX": 6,
+      "minZ": -6,
+      "maxZ": 9
+    }
+  },
+  "terrain": {
+    "size": [
+      30,
+      26
+    ],
+    "center": [
+      0,
+      -1.5
+    ],
+    "surface": "rock",
+    "repeat": 7,
+    "cell": 0.06,
+    "sea": false,
+    "wall": "rock",
+    "paint": [
+      {
+        "surface": "rock",
+        "height": 4,
+        "rect": {
+          "minX": -18,
+          "maxX": 18,
+          "minZ": -15,
+          "maxZ": 12
+        }
+      },
+      {
+        "surface": "rock",
+        "height": 0,
+        "blob": {
+          "points": [
+            [
+              -3.5,
+              10.5
+            ],
+            [
+              3.5,
+              10.5
+            ],
+            [
+              4.2,
+              6.6
+            ],
+            [
+              2.2,
+              3.4
+            ],
+            [
+              -2.4,
+              3.4
+            ],
+            [
+              -4.2,
+              6.6
+            ]
+          ],
+          "wobble": 0.15
+        }
+      },
+      {
+        "surface": "rock",
+        "height": 0,
+        "path": {
+          "points": [
+            [
+              0,
+              4.6,
+              3.2
+            ],
+            [
+              -0.4,
+              1.4,
+              3
+            ],
+            [
+              0.6,
+              -1.6,
+              3.4
+            ]
+          ],
+          "wobble": 0.1
+        }
+      },
+      {
+        "surface": "rock",
+        "height": 0,
+        "blob": {
+          "points": [
+            [
+              -8.2,
+              -3.6
+            ],
+            [
+              -3.6,
+              -6.8
+            ],
+            [
+              2.4,
+              -7.8
+            ],
+            [
+              8.2,
+              -5.6
+            ],
+            [
+              9.4,
+              -1.2
+            ],
+            [
+              5.6,
+              1.8
+            ],
+            [
+              -0.2,
+              2
+            ],
+            [
+              -6.2,
+              0.8
+            ]
+          ],
+          "wobble": 0.2
+        }
+      },
+      {
+        "surface": "rock",
+        "height": 0,
+        "blob": {
+          "points": [
+            [
+              -10.4,
+              -2.6
+            ],
+            [
+              -8.4,
+              -5.2
+            ],
+            [
+              -6.2,
+              -4.6
+            ],
+            [
+              -6.4,
+              -1.4
+            ],
+            [
+              -8.4,
+              -0.2
+            ]
+          ],
+          "wobble": 0.12
+        }
+      },
+      {
+        "surface": "water",
+        "blob": {
+          "points": [
+            [
+              3.2,
+              -5.2
+            ],
+            [
+              5.8,
+              -5.4
+            ],
+            [
+              7.4,
+              -3.6
+            ],
+            [
+              6,
+              -1.8
+            ],
+            [
+              3.4,
+              -2.4
+            ]
+          ],
+          "wobble": 0.12
+        }
+      },
+      {
+        "surface": "water",
+        "blob": {
+          "points": [
+            [
+              -1.6,
+              5.8
+            ],
+            [
+              0.6,
+              5.4
+            ],
+            [
+              1.4,
+              6.8
+            ],
+            [
+              -0.4,
+              7.6
+            ],
+            [
+              -1.8,
+              7
+            ]
+          ],
+          "wobble": 0.1
+        }
+      }
+    ]
+  },
+  "walkBounds": {
+    "minX": -9.4,
+    "maxX": 8.4,
+    "minZ": -7.2,
+    "maxZ": 10.2
+  },
+  "spawn": {
+    "x": 0,
+    "z": 9.2,
+    "direction": 4
+  },
+  "houses": [],
+  "pieces": [],
+  "lamps": [
+    {
+      "head": [
+        -3,
+        1.1,
+        6
+      ],
+      "postScale": 0.05,
+      "glowSize": 2.2
+    },
+    {
+      "head": [
+        3.2,
+        1.1,
+        7.4
+      ],
+      "postScale": 0.05,
+      "glowSize": 2.2
+    },
+    {
+      "head": [
+        -4.5,
+        1.1,
+        -2.4
+      ],
+      "postScale": 0.05,
+      "glowSize": 2.2
+    },
+    {
+      "head": [
+        8.2,
+        1.1,
+        -4.4
+      ],
+      "postScale": 0.05,
+      "glowSize": 2.2
+    },
+    {
+      "head": [
+        -9.5,
+        1.1,
+        -4.4
+      ],
+      "postScale": 0.05,
+      "glowSize": 2.2
+    },
+    {
+      "head": [
+        0,
+        1.1,
+        -5.8
+      ],
+      "postScale": 0.05,
+      "glowSize": 2.2
+    }
+  ],
+  "glows": [
+    {
+      "position": [
+        8.2,
+        0.5,
+        -4.4
+      ],
+      "size": 1.6,
+      "kind": "far"
+    },
+    {
+      "position": [
+        -0.4,
+        0.5,
+        6.5
+      ],
+      "size": 1.4,
+      "kind": "far"
+    },
+    {
+      "position": [
+        -8.4,
+        0.6,
+        -3
+      ],
+      "size": 1.5,
+      "kind": "far"
+    }
+  ],
+  "props": {
+    "crates": [],
+    "barrels": [],
+    "produce": [],
+    "pots": [],
+    "awnings": [],
+    "planters": [],
+    "tables": [],
+    "chairs": [],
+    "umbrellas": [],
+    "chalkboards": [],
+    "statues": [],
+    "flowers": [],
+    "trees": [],
+    "noticeBoards": [],
+    "signposts": [],
+    "bicycles": [],
+    "dormers": [],
+    "balconies": [],
+    "ivy": [],
+    "bridges": [],
+    "boats": [],
+    "reeds": [],
+    "rocks": [
+      {
+        "position": [
+          -3.6,
+          0,
+          9.8
+        ],
+        "scale": 0.9,
+        "seed": 31
+      },
+      {
+        "position": [
+          4,
+          0,
+          9.4
+        ],
+        "scale": 1,
+        "seed": 32
+      },
+      {
+        "position": [
+          -6.6,
+          0,
+          -1
+        ],
+        "scale": 0.8,
+        "seed": 33
+      },
+      {
+        "position": [
+          8.2,
+          0,
+          -5.4
+        ],
+        "scale": 1.1,
+        "seed": 34
+      }
+    ],
+    "lilies": [],
+    "posts": []
+  },
+  "mood": "cave",
+  "ambience": {
+    "sea": 1,
+    "wind": 0.3,
+    "gulls": 0,
+    "room": "cave"
+  },
+  "coast": {
+    "docks": [],
+    "lighthouses": [],
+    "palms": [],
+    "decor": [
+      {
+        "kind": "crystal",
+        "position": [
+          -3,
+          0,
+          6
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 22
+      },
+      {
+        "kind": "crystal",
+        "position": [
+          3.2,
+          0,
+          7.4
+        ],
+        "rotationY": 0,
+        "scale": 1.2,
+        "seed": 23
+      },
+      {
+        "kind": "crystal",
+        "position": [
+          -4.5,
+          0,
+          -2.4
+        ],
+        "rotationY": 0,
+        "scale": 1.3,
+        "seed": 24
+      },
+      {
+        "kind": "crystal",
+        "position": [
+          8.2,
+          0,
+          -4.4
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 25
+      },
+      {
+        "kind": "crystal",
+        "position": [
+          -9.5,
+          0,
+          -4.4
+        ],
+        "rotationY": 0,
+        "scale": 1.2,
+        "seed": 26
+      },
+      {
+        "kind": "crystal",
+        "position": [
+          0,
+          0,
+          -5.8
+        ],
+        "rotationY": 0,
+        "scale": 1.5,
+        "seed": 27
+      },
+      {
+        "kind": "crystal",
+        "position": [
+          7.6,
+          0,
+          -0.4
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 28
+      },
+      {
+        "kind": "crystal",
+        "position": [
+          -6.4,
+          0,
+          0.2
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 29
+      },
+      {
+        "kind": "glowshroom",
+        "position": [
+          -2.4,
+          0,
+          4.4
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 30
+      },
+      {
+        "kind": "glowshroom",
+        "position": [
+          2.6,
+          0,
+          4.8
+        ],
+        "rotationY": 0,
+        "scale": 1.3,
+        "seed": 31
+      },
+      {
+        "kind": "glowshroom",
+        "position": [
+          -7,
+          0,
+          -5
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 32
+      },
+      {
+        "kind": "glowshroom",
+        "position": [
+          8.2,
+          0,
+          -2.2
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 33
+      },
+      {
+        "kind": "glowshroom",
+        "position": [
+          1.8,
+          0,
+          -6.8
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 34
+      },
+      {
+        "kind": "glowshroom",
+        "position": [
+          -1.8,
+          0,
+          1.2
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 35
+      },
+      {
+        "kind": "pebbles",
+        "position": [
+          -1,
+          0,
+          9
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 36
+      },
+      {
+        "kind": "pebbles",
+        "position": [
+          3,
+          0,
+          0
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 37
+      },
+      {
+        "kind": "seaweed",
+        "position": [
+          2.6,
+          0,
+          8.6
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 38
+      },
+      {
+        "kind": "tidepool",
+        "position": [
+          -0.4,
+          0,
+          6.6
+        ],
+        "rotationY": 0,
+        "scale": 0.7,
+        "seed": 39
+      },
+      {
+        "kind": "shell",
+        "position": [
+          1.2,
+          0,
+          9.4
+        ],
+        "rotationY": 0,
+        "scale": 1.2,
+        "seed": 40
+      },
+      {
+        "kind": "starfish",
+        "position": [
+          -2.4,
+          0,
+          8.6
+        ],
+        "rotationY": 0,
+        "scale": 1,
+        "seed": 41
+      }
+    ],
+    "boats": [],
+    "creatures": [],
+    "npcs": [],
+    "collectibles": [
+      {
+        "id": "pearl-1",
+        "name": "pearl in a clam",
+        "item": "pearl",
+        "kind": "pearl",
+        "position": [
+          7.9,
+          0,
+          -2.7
+        ],
+        "rotationY": 0,
+        "seed": 21
+      },
+      {
+        "id": "chest-2",
+        "name": "little chest",
+        "item": "gold-button",
+        "kind": "chest",
+        "position": [
+          -8.2,
+          0,
+          -3.2
+        ],
+        "rotationY": 0.4,
+        "coins": 8,
+        "seed": 22
+      }
+    ]
+  },
+  "bunting": [],
+  "posters": [],
+  "signs": [],
+  "colliders": [],
+  "interactables": [
+    {
+      "id": "cave-drip",
+      "x": -0.4,
+      "z": 3.6,
+      "radius": 1.6,
+      "label": "Listen to the cave",
+      "verb": "look",
+      "text": "Drip... drip... Somewhere far inside, the sea breathes in and out, and the crystals hum softly to themselves.",
+      "approach": {
+        "x": -0.4,
+        "z": 3.9
+      }
+    },
+    {
+      "id": "cave-pool",
+      "x": 4.6,
+      "z": -1.2,
+      "radius": 1.8,
+      "label": "Look into the glowing pool",
+      "verb": "look",
+      "text": "The water is clear as glass and the crystals glow in it, so the pool seems to be lit from underneath.",
+      "approach": {
+        "x": 4,
+        "z": -0.4
+      }
+    },
+    {
+      "id": "collect-pearl-1",
+      "x": 7.9,
+      "z": -2.7,
+      "radius": 1,
+      "label": "Pick up: pearl in a clam",
+      "verb": "act",
+      "action": {
+        "kind": "collect",
+        "id": "pearl-1"
+      }
+    },
+    {
+      "id": "collect-chest-2",
+      "x": -8.2,
+      "z": -3.2,
+      "radius": 1,
+      "label": "Pick up: little chest",
+      "verb": "act",
+      "action": {
+        "kind": "collect",
+        "id": "chest-2"
+      }
+    },
+    {
+      "id": "leave-cave",
+      "x": 0,
+      "z": 9.7,
+      "radius": 1.5,
+      "label": "Go back out to the daylight",
+      "verb": "travel",
+      "travel": {
+        "map": "meowshore-beach",
+        "x": -34.2,
+        "z": 15.2,
+        "direction": 0
+      },
+      "approach": {
+        "x": 0,
+        "z": 9.6
+      }
+    }
+  ]
+}

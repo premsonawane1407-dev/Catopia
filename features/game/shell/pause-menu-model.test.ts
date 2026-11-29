@@ -7,7 +7,7 @@ const item = (kind: MenuItem["kind"]): MenuItem => ({ id: "quality", kind, label
 
 describe("buildMenuItems", () => {
   it("lists the rows in order: resume first, leave last", () => {
-    expect(buildMenuItems(settings()).map((i) => i.id)).toEqual(["resume", "cat", "sound", "quality", "motion", "time", "stats", "leave"]);
+    expect(buildMenuItems(settings()).map((i) => i.id)).toEqual(["resume", "pack", "cat", "sound", "quality", "motion", "time", "stats", "leave"]);
   });
 
   it("reads the current settings out as words", () => {
@@ -80,6 +80,7 @@ describe("settingsPatch", () => {
   it("changes nothing for actions", () => {
     expect(settingsPatch("resume", 1, settings())).toBeNull();
     expect(settingsPatch("leave", 1, settings())).toBeNull();
+    expect(settingsPatch("pack", 1, settings())).toBeNull();
   });
 
   it("describes the new value for a screen reader", () => {

@@ -6,7 +6,8 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import type { InputHub } from "../player/input-hub";
-import type { Interactable, Travel } from "../player/interactions";
+import type { ActionRequest, Interactable, Travel } from "../player/interactions";
+import type { WorldFx } from "../world/world-fx";
 import type { CatVisual } from "../world/cat-sprite";
 import type { PlayerDebug } from "../world/player-rig";
 import { setBenchTarget } from "../debug/bench";
@@ -57,6 +58,11 @@ export interface GameCanvasProps {
   onCaption: (text: string | null) => void;
   /** The cat has taken a way out to another map. */
   onTravel?: (travel: Travel) => void;
+  /** The cat has asked for an action. */
+  onAction?: (request: ActionRequest) => void;
+  /** What the world draws that changes too fast for React state (the fishing line, crumbs, a boat ride), and what has been picked up. */
+  fx?: WorldFx;
+  collected?: readonly string[];
   /** Receives the player's check hooks while the game runs. */
   debugRef?: RefObject<PlayerDebug | null>;
   /** Draw the collision boxes (/play?greybox=1). */
@@ -119,7 +125,7 @@ function FrameReporter({ tierName, onFrame, onFirstFrames }: { tierName: TierNam
   return null;
 }
 
-export function GameCanvas({ map, assets, tier, time, clock, motion, paused, viewport, onFrame, onFirstFrames, onContextLost, hub, onPrompt, onCaption, onTravel, debugRef, greybox = false, footLock = 0 }: GameCanvasProps) {
+export function GameCanvas({ map, assets, tier, time, clock, motion, paused, viewport, onFrame, onFirstFrames, onContextLost, hub, onPrompt, onCaption, onTravel, onAction, fx, collected, debugRef, greybox = false, footLock = 0 }: GameCanvasProps) {
   const spec = TIERS[tier];
   // One live look for the life of the canvas; the day cycle rewrites the look every frame.
   const preset = useMemo(() => presetAtHour(clock.hour), [clock]);
@@ -175,8 +181,8 @@ export function GameCanvas({ map, assets, tier, time, clock, motion, paused, vie
         });
       }}
     >
-      <DayCycle clock={clock} look={preset} setting={time} />
-      <StageScene map={map} assets={assets} preset={preset} tier={spec} motion={motion} unitsPerPx={grid.unitsPerGamePx} deviceUnit={deviceUnit} hub={hub} visual={visual} focus={focus} onPrompt={onPrompt} onCaption={onCaption} onTravel={onTravel} debugRef={debugRef} greybox={greybox} footLock={footLock} fireflySize={5} />
+      <DayCycle clock={clock} look={preset} setting={time} mood={map.mood} />
+      <StageScene map={map} assets={assets} preset={preset} tier={spec} motion={motion} unitsPerPx={grid.unitsPerGamePx} deviceUnit={deviceUnit} hub={hub} visual={visual} focus={focus} onPrompt={onPrompt} onCaption={onCaption} onTravel={onTravel} onAction={onAction} fx={fx} collected={collected} debugRef={debugRef} greybox={greybox} footLock={footLock} fireflySize={5} />
       {spec.post ? <PostStack tier={spec} preset={preset} focus={focus} /> : <PlainRender />}
       <FrameReporter tierName={tier} onFrame={onFrame} onFirstFrames={onFirstFrames} />
     </Canvas>

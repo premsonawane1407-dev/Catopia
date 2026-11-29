@@ -72,3 +72,7 @@ Establish a runnable application and configuration baseline first, then design/n
 - Map tile/style provider and attribution requirements.
 - Photo consent records, retention policy, deletion workflow, and approved photos.
 - Hosting/deployment target and production domain.
+
+## Game progress is local for now (2026-11-29)
+
+The Catopia game keeps the player's own progress (coins, items, things picked up, fish caught, story flags) in the browser (`localStorage`, key `catopia.progress.v1`), behind one store (`features/game/progress/store.ts`) that validates what it reads, so a damaged or hand-edited save starts fresh and never crashes the game. It is the player's game state, not production data, and it is not shared. Supabase stays the planned source of truth for anything persisted for real: when players have accounts, progress moves there behind the same store, with server-side rules (row-level security) deciding what a player may write. The browser copy must never be trusted for anything that matters to other players (no leaderboards or trades built from it).

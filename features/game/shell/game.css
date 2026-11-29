@@ -850,3 +850,214 @@ html.cg-locked body {
 .cg-fade[data-on="true"] {
   opacity: 1;
 }
+
+/* ----- The coin counter, and the cream shop and pack panels ----- */
+
+.cg-coins {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 5px 12px 5px 9px;
+  border-radius: 999px;
+  background: rgba(30, 36, 58, 0.72);
+  color: #ffe9a8;
+  font: 700 0.9rem/1.2 var(--font-body), system-ui, sans-serif;
+  pointer-events: none;
+}
+
+.cg-panel-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(14, 18, 34, 0.62);
+  backdrop-filter: blur(3px);
+}
+
+.cg-panel {
+  width: min(760px, 100%);
+  max-height: min(560px, 100%);
+  overflow: auto;
+  padding: 16px 20px 18px;
+  border-radius: 18px;
+  background: #f6ecd6;
+  color: #3a2c22;
+  box-shadow:
+    0 0 0 3px #c9a878,
+    0 18px 40px rgba(0, 0, 0, 0.45);
+  font: 500 0.95rem/1.4 var(--font-body), system-ui, sans-serif;
+}
+
+.cg-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 2px dashed #c9a878;
+}
+
+.cg-panel-head h2 {
+  flex: 1;
+  margin: 0;
+  font: 700 1.25rem/1.2 var(--font-display, var(--font-body)), Georgia, serif;
+  color: #7a3b22;
+}
+
+.cg-panel-close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: #e4d2ac;
+  color: #5a3a22;
+  cursor: pointer;
+}
+
+.cg-panel-close:hover,
+.cg-panel-close:focus-visible {
+  background: #d9a878;
+  outline: 2px solid #7a3b22;
+}
+
+.cg-panel-note {
+  margin: 10px 0 4px;
+  font-style: italic;
+}
+
+.cg-panel-purse {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 8px;
+  color: #7a3b22;
+}
+
+.cg-panel-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.cg-panel h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 6px;
+  font: 700 0.95rem/1.2 var(--font-body), system-ui, sans-serif;
+  color: #5a7a4a;
+}
+
+.cg-panel-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cg-panel-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #fbf4e2;
+}
+
+.cg-panel-name {
+  display: grid;
+  gap: 1px;
+  font-weight: 600;
+}
+
+.cg-panel-name small {
+  font-weight: 400;
+  color: #7a6a58;
+  font-size: 0.78rem;
+}
+
+.cg-panel-count {
+  font-weight: 700;
+  color: #7a3b22;
+}
+
+.cg-panel-compact li {
+  padding: 3px 10px;
+}
+
+.cg-panel-btn {
+  flex: none;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #c8683e;
+  color: #fff8ea;
+  font: 700 0.85rem/1.2 var(--font-body), system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.cg-panel-btn:hover:not(:disabled),
+.cg-panel-btn:focus-visible {
+  background: #a9502b;
+  outline: 2px solid #3a2c22;
+  outline-offset: 1px;
+}
+
+.cg-panel-btn:disabled {
+  background: #d8c9a8;
+  color: #8a7a62;
+  cursor: default;
+}
+
+.cg-panel-empty {
+  margin: 4px 0;
+  color: #7a6a58;
+}
+
+.cg-panel-message {
+  min-height: 1.4em;
+  margin: 10px 0 0;
+  color: #7a3b22;
+  font-weight: 600;
+}
+
+.cg-panel-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.cg-panel-grid li {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #e4d2ac;
+  color: #8a7a62;
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.cg-panel-grid li[data-found="true"] {
+  background: #f9e9b0;
+  color: #5a3a22;
+  font-weight: 700;
+}
+
+.cg-fade {
+  /* (the dim between regions is above; panels sit under it) */
+  z-index: 40;
+}

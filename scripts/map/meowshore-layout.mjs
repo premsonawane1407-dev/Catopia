@@ -31,6 +31,8 @@ const j = {
   camera: { fov: 28, pitch: 34, distance: 14, catScreen: 0.115, target: [0, 0.9, -0.9], follow: R(-33, 37, -24, 17) },
   walkBounds: R(-37, 41, -25.5, 20.5),
   spawn: { x: 34.2, z: 13.4, direction: 6 },
+  // the sea is loud on the beach, the wind stronger up on the headland, the gulls call now and then
+  ambience: { sea: 1, wind: 0.5, gulls: 0.9, room: "none" },
 };
 
 // ---------------------------------------------------------------- the ground
@@ -209,8 +211,6 @@ j.pieces = [
   { piece: "stall", position: [18.0, 0, 12.1], rotationY: HP },
   { piece: "stall", position: [18.8, 0, 12.1], rotationY: HP },
   { piece: "stall", position: [19.6, 0, 12.1], rotationY: HP },
-  { piece: "stall", position: [9.2, 0, 12.1], rotationY: HP },
-  { piece: "stall", position: [10.0, 0, 12.1], rotationY: HP },
 ];
 
 // ---------------------------------------------------------------- lamps
@@ -292,6 +292,7 @@ sprinkle("beachgrass", 24, 3.1, 6.2, 1.6, () => ({ scale: 0.9 + rng() * 0.7 }));
 // A rowboat pulled up on the sand, nets and baskets by the huts.
 if (sandy(-9.2, 1.9)) dec("rowboat", -9.2, 1.9, { rot: 0.4 });
 dec("crabpot", -12.6, 5.0, { rot: 0.5 });
+dec("cavemouth", -34.2, 13.75, { rot: 0 });
 dec("net", -3.0, 5.2, { rot: 0 });
 dec("basket", -4.4, 5.0, {});
 dec("ringbuoy", -7.6, 5.3, { rot: 0 });
@@ -301,8 +302,6 @@ dec("tidepool", -21.3, -10.5, { scale: 1.2 });
 dec("tidepool", -21.5, -14.0, { scale: 0.9 });
 dec("tidepool", -21.4, -6.2, { scale: 0.8 });
 [[-21.6, -8.0], [-20.4, -11.6], [-21.0, -15.2], [-20.2, -6.9]].forEach(([x, z], i) => { dec("seaweed", x, z, { rot: i, scale: 1.1 }); dec("pebbles", x + 0.6, z + 0.4, {}); });
-dec("treasure", -23.0, -8.9, { rot: 0.6 });
-dec("bottle", -19.9, -9.9, { rot: 2.3 });
 dec("shell", -20.9, -12.8, { scale: 1.6 });
 
 // The harbour: crates, baskets, nets, drying racks, crab pots, buoys, an anchor, rowboats on the quay and fish.
@@ -359,10 +358,10 @@ const coast = {
     { kind: "sail", position: [-6, 0, -17], rotationY: -0.4, scale: 1.0, seed: 5 },
     { kind: "sail", position: [3, 0, -32], rotationY: 0.2, scale: 1.25, seed: 6 },
     { kind: "fishing", position: [-12, 0, -26], rotationY: 2.4, scale: 1, seed: 7 },
+    { id: "skipper-boat", kind: "row", position: [30.9, 0, -16.5], rotationY: HP, scale: 1.05, seed: 9 },
   ],
   npcs: [
     { id: "fisherman", name: "Old Haddock", position: [21.4, 0.16, -12.8], coat: "storm", direction: 2, pose: "sit", scale: 1.05 },
-    { id: "shopkeeper", name: "Marlin", position: [11.2, 0, 12.8], coat: "patches", direction: 0, pose: "sit", scale: 1 },
     { id: "keeper", name: "Mr. Beacon", position: [-31.4, 0, -17.8], coat: "tuxedo", direction: 2, pose: "sit", scale: 1 },
     { id: "shell-kitten", name: "Pip", position: [-9.8, 0, -1.8], coat: "biscuit", direction: 4, pose: "sit", scale: 0.82 },
     { id: "skipper", name: "Skipper Salem", position: [33, 0, -7.6], coat: "midnight", direction: 6, pose: "sit", scale: 1 },
@@ -507,6 +506,34 @@ const posts = [];
 for (let x = 15.5; x <= 36; x += 2.6) { const z = -8.6 + (x > 28 ? 0.2 : 0) - Math.max(0, (x - 26)) * 0.12; if (!isWater(x, z)) posts.push({ position: at3(x, z), height: 0.6, seed: 60 + posts.length }); }
 j.props.posts = posts;
 
+// ---------------------------------------------------------------- things to find and the places to fish
+// Where the cat can fish from the rocks: dry rock or sand with open water a step or two to the east.
+let rockFishing = null;
+for (let z = -15; z <= -5 && !rockFishing; z += 0.25) {
+  for (let x = -24; x <= -17 && !rockFishing; x += 0.1) {
+    if (onSurface(x, z, "rock") && dry(x, z, 0.3) && isWater(x + 1.4, z) && isWater(x + 2.4, z) && shoreAt(x, z) < 0.9 && !decor.some((d) => Math.hypot(d.position[0] - x, d.position[2] - z) < 1.1)) rockFishing = { x: +x.toFixed(2), z: +z.toFixed(2), castX: +(x + 2.0).toFixed(2) };
+  }
+}
+if (!rockFishing) throw new Error("no place to fish from the rocks");
+// Skipper's rowboat goes out round the bay and comes back the same way.
+const outward = [[30.9, -16.5], [31.6, -23], [26, -27.5], [14, -28], [2, -27], [-10, -27.5], [-17, -24]];
+const rideRoute = [...outward, ...outward.slice(0, -1).reverse()];
+for (const [x, z] of rideRoute) if (!isWater(x, z)) throw new Error("the boat ride leaves the water at " + x + ", " + z);
+// Shells, treasures and a bottle, each a different thing, hidden along the tide line, the rocks and the headland.
+const collectibles = [
+  { id: "shell-1", item: "shell-scallop", kind: "shell", position: [-2.6, 0, 0.9], name: "scallop shell" },
+  { id: "shell-2", item: "shell-spiral", kind: "shell", position: [12.8, 0, 2.2], name: "spiral shell" },
+  { id: "shell-3", item: "shell-pearly", kind: "shell", position: [-17.4, 0, 1.4], name: "pearly shell" },
+  { id: "shell-4", item: "shell-cone", kind: "shell", position: [-21.4, 0, -5.2], name: "cone shell" },
+  { id: "star-1", item: "starfish", kind: "starfish", position: [26.2, 0, -6.6], name: "orange starfish" },
+  { id: "dollar-1", item: "sand-dollar", kind: "sanddollar", position: [7.4, 0, -2.4], name: "sand dollar" },
+  { id: "glass-1", item: "sea-glass", kind: "seaglass", position: [-33.4, 0, 8.2], name: "sea glass" },
+  { id: "chest-1", item: "gold-button", kind: "chest", position: [-23, 0, -8.9], name: "little chest", coins: 6 },
+  { id: "bottle-1", item: "bottle-note", kind: "bottle", position: [-19.9, 0, -9.9], name: "bottle with a note" },
+].map((c, i) => ({ ...c, rotationY: +(i * 1.3).toFixed(2), seed: i + 1 }));
+for (const c of collectibles) if (isWater(c.position[0], c.position[2])) throw new Error("a collectible is in the water: " + c.id);
+j.coast.collectibles = collectibles;
+
 // ---------------------------------------------------------------- things to do
 const loungerAt = decor.find((d) => d.kind === "lounger" && !inHouse(d.position[0], d.position[2] + 1.3, 1.6) && sandy(d.position[0], d.position[2] + 1.3));
 j.interactables = [
@@ -517,19 +544,47 @@ j.interactables = [
   { id: "pier-end", x: 21.2, z: -21.3, radius: 1.4, label: "Sit at the end of the pier", verb: "sit", approach: { x: 21.2, z: -21.3 }, facing: 4 },
   { id: "lookout-bench", x: -36, z: 2.2, radius: 1.0, label: "Sit and look out to sea", verb: "sit", approach: { x: -35.3, z: 2.2 }, facing: 6 },
   ...(loungerAt ? [{ id: "sun-lounger", x: loungerAt.position[0], z: loungerAt.position[2], radius: 0.9, label: "Nap in the shade of the umbrella", verb: "sleep", approach: { x: loungerAt.position[0] + 0.1, z: loungerAt.position[2] + 1.3 }, facing: 0 }] : []),
-  // the characters: each one has a place and a purpose
-  { id: "talk-fisherman", x: 21.4, z: -12.8, radius: 1.8, label: "Talk to Old Haddock", verb: "look", text: "Old Haddock: \"The fish bite best when the boats are quiet. Come back when you have a rod, little one.\" (Fishing is coming soon.)", approach: { x: 22.5, z: -12.8 } },
-  { id: "talk-shopkeeper", x: 11.2, z: 12.8, radius: 1.6, label: "Talk to Marlin", verb: "look", text: "Marlin: \"Rods, nets, buckets and bait! Nothing for sale just yet, but I am practising my sales voice.\"", approach: { x: 11.2, z: 13.6 } },
-  { id: "talk-keeper", x: -31.4, z: -17.8, radius: 1.8, label: "Talk to Mr. Beacon", verb: "look", text: "Mr. Beacon: \"I light the great lamp every evening, so every ship, and every cat, finds the way home.\"", approach: { x: -30.2, z: -16.4 } },
-  { id: "talk-pip", x: -9.8, z: -1.8, radius: 1.5, label: "Talk to Pip", verb: "look", text: "Pip: \"One shell for every day of summer! This one sounds just like the sea.\"", approach: { x: -9.8, z: -0.7 } },
-  { id: "talk-skipper", x: 33, z: -7.6, radius: 1.6, label: "Talk to Skipper Salem", verb: "look", text: "Skipper Salem: \"That blue sail is mine. Maybe one day I will take a curious cat out for a sail.\"", approach: { x: 33, z: -6.6 } },
+  // the characters, who now say different things as the player's story goes on
+  { id: "talk-fisherman", x: 21.4, z: -12.8, radius: 1.8, label: "Talk to Old Haddock", verb: "act", approach: { x: 22.5, z: -12.8 }, action: { kind: "talk", dialogue: [
+    { when: { notFlags: ["haddock-gift"] }, text: "Old Haddock: \"Ah, a young one with an eye on the water. Take this bait, from one fisher to another. A rod is sold at Marlin's, in the village.\"", effect: { give: [{ item: "bait", count: 3 }], setFlags: ["haddock-gift"] } },
+    { when: { has: [{ item: "moonfish" }] }, text: "Old Haddock: \"A moonfish! Forty years on this pier, and I have only seen two. Marlin pays well for those.\"" },
+    { text: "Old Haddock: \"Press when the float goes under, not before, and not late. The fish bite best when it is quiet. Try the end of the pier.\"" },
+  ] } },
+  { id: "talk-keeper", x: -31.4, z: -17.8, radius: 1.8, label: "Talk to Mr. Beacon", verb: "act", approach: { x: -30.2, z: -16.4 }, action: { kind: "talk", dialogue: [
+    { when: { has: [{ item: "bottle-note" }] }, text: "Mr. Beacon: \"That note was mine! I dropped it in the sea the year I came here. The light does show the way home. Come up the stairs, if you like.\"" },
+    { text: "Mr. Beacon: \"I light the great lamp every evening, so every ship, and every cat, finds the way home. The stairs inside are open: mind your paws, there are a good many.\"" },
+  ] } },
+  { id: "talk-pip", x: -9.8, z: -1.8, radius: 1.5, label: "Talk to Pip", verb: "act", approach: { x: -9.8, z: -0.7 }, action: { kind: "talk", dialogue: [
+    { when: { flags: ["pip-charm"] }, text: "Pip: \"Thank you again! The charm looks lovely on you. There are always more shells at the tide line.\"" },
+    { when: { hasKind: { kind: "shell", count: 4 } }, text: "Pip: \"Four shells! Oh, they are beautiful. Here, I made you a charm, and some coins for your trouble.\"", effect: { takeKind: { kind: "shell", count: 4 }, give: [{ item: "shell-charm" }], coins: 12, setFlags: ["pip-charm"] } },
+    { when: { notFlags: ["pip-met"] }, text: "Pip: \"I am collecting shells, one for every day of summer! Bring me four, any four, and I will make you a charm. Look along the tide line and the rocks.\"", effect: { setFlags: ["pip-met"] } },
+    { text: "Pip: \"Four shells, any four, and I will make you a charm. They hide in the sand and on the rocks!\"" },
+  ] } },
+  { id: "talk-skipper", x: 33, z: -7.6, radius: 1.6, label: "Talk to Skipper Salem", verb: "act", approach: { x: 33, z: -6.6 }, action: { kind: "talk", dialogue: [
+    { when: { flags: ["skipper-done"] }, text: "Skipper Salem: \"The little rowboat is yours whenever you like. Mind the lighthouse rocks, and be back for supper!\"" },
+    { when: { hasKind: { kind: "fish", count: 3 } }, text: "Skipper Salem: \"Three fish! That is my supper and then some. Here, the key to my rowboat, on its cork float. Look after her.\"", effect: { takeKind: { kind: "fish", count: 3 }, give: [{ item: "boat-key" }], setFlags: ["skipper-done"] } },
+    { when: { notFlags: ["skipper-met"] }, text: "Skipper Salem: \"I would take you out in my rowboat, but my supper is not caught. Bring me three fish, and the key is yours. Marlin sells rods.\"", effect: { setFlags: ["skipper-met"] } },
+    { text: "Skipper Salem: \"Three fish for my supper, and the boat key is yours. Any fish will do.\"" },
+  ] } },
+  // fishing: at the ends of the piers and on the rocks
+  { id: "fish-pier", x: 22.6, z: -21.3, radius: 1.3, label: "Fish from the pier", verb: "act", settle: true, approach: { x: 22.6, z: -21.3 }, facing: 4, action: { kind: "fish", spot: "pier", cast: { x: 22.6, z: -25.2 } } },
+  { id: "fish-pier-b", x: 29, z: -18.6, radius: 1.3, label: "Fish from the pier", verb: "act", settle: true, approach: { x: 29, z: -18.4 }, facing: 4, action: { kind: "fish", spot: "pier", cast: { x: 29, z: -22.4 } } },
+  ...(rockFishing ? [{ id: "fish-rocks", x: rockFishing.x, z: rockFishing.z, radius: 1.3, label: "Fish from the rocks", verb: "act", settle: true, approach: { x: rockFishing.x, z: rockFishing.z }, facing: 2, action: { kind: "fish", spot: "rocks", cast: { x: rockFishing.castX, z: rockFishing.z } } }] : []),
+  // Skipper's rowboat, once the key is won
+  { id: "row-out", x: 29.45, z: -16.5, radius: 1.5, label: "Row out in Skipper's boat", verb: "act", approach: { x: 29.1, z: -16.5 }, action: { kind: "ride", boat: "skipper-boat", seconds: 70, route: rideRoute } },
+  // the gulls (a pretend treat: crumbs from Marlin's shop)
+  { id: "feed-gulls-beach", x: -1.6, z: -0.2, radius: 2.2, label: "Scatter a few crumbs for the gulls", verb: "act", action: { kind: "feed" } },
+  { id: "feed-gulls-east", x: 13.4, z: 1.6, radius: 2.0, label: "Scatter a few crumbs for the gulls", verb: "act", action: { kind: "feed" } },
+  // things lying about to pick up
+  ...collectibles.map((c) => ({ id: "collect-" + c.id, x: c.position[0], z: c.position[2], radius: 1.0, label: "Pick up: " + c.name, verb: "act", action: { kind: "collect", id: c.id } })),
+  // the doors and the cave mouth: three ways into closed places (see interiors-layout.mjs)
+  { id: "enter-shop", x: 9.5, z: 12.6, radius: 1.3, label: "Go inside Marlin's shop", verb: "travel", approach: { x: 9.5, z: 12.9 }, travel: { map: "fishing-shop", x: 0, z: 3.7, direction: 4 } },
+  { id: "enter-lighthouse", x: -29, z: -17.5, radius: 1.5, label: "Climb the lighthouse", verb: "travel", approach: { x: -29, z: -17.4 }, travel: { map: "lighthouse-tower", x: 0, z: 3.2, direction: 4 } },
+  { id: "enter-cave", x: -34.2, z: 14.9, radius: 1.5, label: "Peek into the sea cave", verb: "travel", approach: { x: -34.2, z: 15.0 }, travel: { map: "sea-cave", x: 0, z: 9.2, direction: 4 } },
   { id: "waves", x: 0, z: -2.0, radius: 2.4, label: "Watch the waves", verb: "look", text: "The waves come in, hush, hush, and go out again. A shell glints in the foam. (Made up for this prototype beach.)" },
   { id: "lighthouse", x: -26.6, z: -16.2, radius: 2.4, label: "Look up at the lighthouse", verb: "look", text: "The lighthouse stands taller than anything for miles. At dusk its light sweeps the whole bay. (Made up for this prototype beach.)" },
   { id: "lookout", x: -35.5, z: 5.4, radius: 1.6, label: "Look out to sea", verb: "look", text: "From up here the sea goes on forever. Somewhere beyond the haze is the rest of Pawsfield." },
   { id: "tide-pool", x: -21.3, z: -10.5, radius: 1.4, label: "Peek into the tide pool", verb: "look", text: "Tiny crabs, a pink anemone and a very small fish. Best watched, never touched.", approach: { x: -22.6, z: -10.2 } },
-  { id: "treasure", x: -23, z: -8.9, radius: 1.2, label: "Look at the half-buried chest", verb: "look", text: "A little chest in the sand. Inside: a gold button and a note, \"for later\". (Collecting is not in the game yet.)", approach: { x: -23.1, z: -7.7 } },
-  { id: "bottle", x: -19.9, z: -9.9, radius: 1.0, label: "Read the message in the bottle", verb: "look", text: "A note in a bottle: \"The lighthouse light always shows the way home.\"", approach: { x: -19.9, z: -9.1 } },
-  { id: "fishing-spot", x: 22, z: -11.4, radius: 1.5, label: "Look at the water", verb: "look", text: "The water is clear and full of small silver fish. (Fishing is coming to the harbour soon.)" },
   { id: "fishing-boats", x: 22, z: -17, radius: 1.5, label: "Look at the boats", verb: "look", text: "The little fishing boats bob and creak against the pier, and their owners are at the market." },
   { id: "notice-board", x: 30.2, z: 15.1, radius: 1.2, label: "Read the notice", verb: "look", text: "A notice: \"Fish market on Sundays. Lost: one blue button. Ask at Little Errand.\"", approach: { x: 30.2, z: 15.9 } },
   { id: "signpost", x: 39.8, z: 15.2, radius: 1.3, label: "Read the signpost", verb: "look", text: "East: Little Errand. West: the beach and the lighthouse. North: the harbour.", approach: { x: 39.8, z: 15.8 } },

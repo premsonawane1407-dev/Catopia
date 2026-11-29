@@ -19,6 +19,7 @@ import { drawNpcStrip, stripFrame } from "../cat/npc-strip";
 import { makeRadialTexture } from "../render/soft-textures";
 import { lcg } from "./part-list";
 import type { Vec3 } from "./stage-constants";
+import { CRUMB_SECONDS, type WorldFx } from "./world-fx";
 
 const SWAY_VERTEX_HEAD = /* glsl */ `
 attribute float sway;
@@ -78,7 +79,7 @@ ${SEE_THROUGH}`);
 }
 
 /** One boat rocking on the water: it bobs, rolls and swings a little on its own rhythm. */
-function Boat({ spec, textures }: { spec: FishingBoatSpec; textures: SurfaceTextures }) {
+function Boat({ spec, textures, fx }: { spec: FishingBoatSpec; textures: SurfaceTextures; fx?: WorldFx }) {
   const group = useRef<Group>(null);
   const geometries = useMemo(() => buildBoatGeometries(spec), [spec]);
   const woodMaterial = useMemo(() => createSurfaceMaterial({ profile: "wood", textures, vertexColors: true }), [textures]);
@@ -90,10 +91,14 @@ function Boat({ spec, textures }: { spec: FishingBoatSpec; textures: SurfaceText
     const g = group.current;
     if (!g) return;
     const t = waterUniforms.uWaterTime.value;
+    // A boat the cat is rowing follows the ride; any other rocks where it is moored.
+    const ride = fx?.ride && spec.id && fx.ride.boat === spec.id ? fx.ride : null;
+    if (ride) g.position.set(ride.x, spec.position[1], ride.z);
+    else g.position.set(spec.position[0], g.position.y, spec.position[2]);
     g.position.y = spec.position[1] + Math.sin(t * 0.9 + phase) * 0.035;
     g.rotation.z = Math.sin(t * 0.75 + phase) * 0.025;
     g.rotation.x = Math.sin(t * 0.55 + phase * 1.7) * 0.018;
-    g.rotation.y = spec.rotationY + Math.sin(t * 0.25 + phase) * 0.03;
+    g.rotation.y = (ride ? ride.heading : spec.rotationY) + Math.sin(t * 0.25 + phase) * 0.03;
   });
   return (
     <group ref={group} position={spec.position} rotation-y={spec.rotationY} scale={spec.scale}>
@@ -103,18 +108,18 @@ function Boat({ spec, textures }: { spec: FishingBoatSpec; textures: SurfaceText
   );
 }
 
-export function Boats({ boats, textures }: { boats: readonly FishingBoatSpec[]; textures: SurfaceTextures }) {
+export function Boats({ boats, textures, fx }: { boats: readonly FishingBoatSpec[]; textures: SurfaceTextures; fx?: WorldFx }) {
   return (
     <group>
       {boats.map((b, i) => (
-        <Boat key={i} spec={b} textures={textures} />
+        <Boat key={i} spec={b} textures={textures} fx={fx} />
       ))}
     </group>
   );
 }
 
 /** Gulls, crabs and butterflies: each moves on its own little rhythm inside its patch of ground. They are scenery: the cat cannot feed, chase or touch them. */
-export function Creatures({ creatures }: { creatures: readonly CreatureSpec[] }) {
+export function Creatures({ creatures, fx }: { creatures: readonly CreatureSpec[]; fx?: WorldFx }) {
   const geometries = useMemo(() => buildCreatureGeometries(), []);
   const materials = useMemo(() => ({ plain: new MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: DoubleSide }), wings: ["#f09ab0", "#f4d03f", "#7ab0e8", "#f4f0e0"].map((c) => new MeshBasicMaterial({ color: new Color(c), side: DoubleSide })) }), []);
   useEffect(() => () => Object.values(geometries).flat().forEach((g) => g.dispose()), [geometries]);
@@ -148,9 +153,18 @@ export function Creatures({ creatures }: { creatures: readonly CreatureSpec[] })
           g.children[2]?.rotation.set(-flap, 0, 0);
         } else {
           // A gull on the ground: it stands about, turns now and then and pecks.
-          g.position.set(hx + a.spread[0] * a.radius * 0.5 + Math.sin(t * 0.07 + p) * 0.2, hy, hz + a.spread[1] * a.radius * 0.5 + Math.cos(t * 0.06 + p) * 0.2);
-          g.rotation.y = a.heading + Math.sin(t * 0.2 + p) * 1.2;
-          const peck = Math.max(0, Math.sin(t * 1.3 + p * 2)) ** 6;
+          const baseX = hx + a.spread[0] * a.radius * 0.5 + Math.sin(t * 0.07 + p) * 0.2;
+          const baseZ = hz + a.spread[1] * a.radius * 0.5 + Math.cos(t * 0.06 + p) * 0.2;
+          // Crumbs on the sand draw the gulls nearby: they hurry over, crowd round and peck, then drift back.
+          const crumbs = fx?.crumbs ?? null;
+          const age = crumbs ? (performance.now() - crumbs.at) / 1000 : 99;
+          const near = crumbs ? Math.hypot(crumbs.x - baseX, crumbs.z - baseZ) < 12 : false;
+          const pull = near && age < CRUMB_SECONDS ? Math.min(1, age / 1.4) * Math.min(1, (CRUMB_SECONDS - age) / 2) : 0;
+          const tx = crumbs ? crumbs.x + a.spread[0] * 0.5 : baseX;
+          const tz = crumbs ? crumbs.z + a.spread[1] * 0.5 + 0.2 : baseZ;
+          g.position.set(baseX + (tx - baseX) * pull, hy + (pull > 0.5 ? Math.abs(Math.sin(t * 9 + p)) * 0.02 : 0), baseZ + (tz - baseZ) * pull);
+          g.rotation.y = pull > 0.2 && crumbs ? Math.atan2(crumbs.x - g.position.x, crumbs.z - g.position.z) - Math.PI / 2 : a.heading + Math.sin(t * 0.2 + p) * 1.2;
+          const peck = Math.max(0, Math.sin(t * (1.3 + pull * 4) + p * 2)) ** (pull > 0.5 ? 2 : 6);
           g.rotation.x = peck * 0.5;
           g.children[1]?.rotation.set(1.35, 0, 0);
           g.children[2]?.rotation.set(-1.35, 0, 0);

@@ -14,7 +14,7 @@ import { PIECE_NAMES } from "../pieces";
 export const MAP_FORMAT_VERSION = 1;
 
 /** The kinds of ground. Order matters: the number is what the ground shader reads from the terrain grid. */
-export const SURFACES = ["cobbles", "road", "paving", "grass", "dirt", "bed", "water", "sand", "rock"] as const;
+export const SURFACES = ["cobbles", "road", "paving", "grass", "dirt", "bed", "water", "sand", "rock", "planks"] as const;
 export type Surface = (typeof SURFACES)[number];
 
 const num = z.number();
@@ -221,11 +221,11 @@ export const dockSchema = z.strictObject({
 export const lighthouseSchema = z.strictObject({ position: z.tuple([num, num]), scale: num.min(0.5).max(2).default(1), seed: int });
 /** A coconut palm with a curved trunk and a crown of fronds that sway. */
 export const palmSchema = z.strictObject({ position: vec3, scale: num.min(0.4).max(2).default(1), lean: num.min(0).max(1).default(0.3), seed: int });
-export const DECOR_KINDS = ["lounger", "towel", "sandcastle", "bucket", "shell", "starfish", "driftwood", "buoy", "net", "basket", "crabpot", "footprints", "rowboat", "ringbuoy", "anchor", "seaweed", "pebbles", "tidepool", "treasure", "bottle", "fishrack", "beachgrass"] as const;
+export const DECOR_KINDS = ["lounger", "towel", "sandcastle", "bucket", "shell", "starfish", "driftwood", "buoy", "net", "basket", "crabpot", "footprints", "rowboat", "ringbuoy", "anchor", "seaweed", "pebbles", "tidepool", "treasure", "bottle", "fishrack", "beachgrass", "rodrack", "shelf", "rug", "counter", "lens", "crystal", "glowshroom", "cavemouth"] as const;
 /** A small thing of the seaside (see DECOR_KINDS), built in code and merged with the rest; `scale` and `seed` make each one different. */
 export const decorSchema = z.strictObject({ kind: z.enum(DECOR_KINDS), position: vec3, rotationY: num.default(0), scale: num.min(0.2).max(4).default(1), seed: int });
 /** A boat that rides the water (bobs, rolls and swings a little). */
-export const fishingBoatSchema = z.strictObject({ kind: z.enum(["fishing", "sail", "row"]), position: vec3, rotationY: num.default(0), scale: num.min(0.5).max(3).default(1), seed: int });
+export const fishingBoatSchema = z.strictObject({ id: z.string().min(1).optional(), kind: z.enum(["fishing", "sail", "row"]), position: vec3, rotationY: num.default(0), scale: num.min(0.5).max(3).default(1), seed: int });
 /** A little flock or family of animals that live in the scene: gulls (they stand, peck and take off) and crabs (they scuttle sideways). They never come near the cat's path on purpose, and cannot be fed or touched. */
 export const creatureSchema = z.strictObject({ kind: z.enum(["gull", "crab", "butterfly"]), position: vec3, radius: num.min(0.5).max(12).default(2), count: int.min(1).max(12).default(3), seed: int });
 
@@ -243,6 +243,9 @@ export const npcSchema = z.strictObject({
   scale: num.min(0.6).max(1.3).default(1),
 });
 
+/** Something lying about to pick up (it is drawn as a small glinting thing, and has a matching "collect" interaction). */
+export const collectibleSchema = z.strictObject({ id: z.string().min(1), name: z.string().min(1).max(60), item: z.string().min(1), kind: z.enum(["shell", "starfish", "sanddollar", "seaglass", "pearl", "chest", "bottle"]), position: vec3, rotationY: num.default(0), coins: int.min(1).max(99).optional(), seed: int.default(1) });
+
 export const buntingSchema = z.strictObject({ from: vec3, to: vec3, sag: num, flags: int.min(1).max(60), size: num.positive() });
 export const posterSchema = z.strictObject({ position: vec3, seed: int, rotationZ: num });
 
@@ -251,13 +254,34 @@ export const colliderSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("circle"), id: z.string().min(1), x: num, z: num, r: num.positive(), height: num.positive().optional() }),
 ]);
 
+const itemCount = z.strictObject({ item: z.string().min(1), count: int.min(1).max(99).optional() });
+/** When a line of speech applies: what the pack must hold, which flags must (not) be set, how many coins. */
+const itemKind = z.enum(["tool", "bait", "food", "fish", "shell", "treasure", "key", "charm", "junk"]);
+const conditionSchema = z.strictObject({ has: z.array(itemCount).optional(), hasKind: z.strictObject({ kind: itemKind, count: int.min(1).max(99) }).optional(), flags: z.array(z.string().min(1)).optional(), notFlags: z.array(z.string().min(1)).optional(), coins: int.min(0).optional() });
+/** What speaking a line does: hands over or takes items and coins, sets story flags. */
+const effectSchema = z.strictObject({ give: z.array(itemCount).optional(), take: z.array(itemCount).optional(), takeKind: z.strictObject({ kind: itemKind, count: int.min(1).max(99) }).optional(), coins: int.min(1).max(999).optional(), setFlags: z.array(z.string().min(1)).optional() });
+export const dialogueLineSchema = z.strictObject({ when: conditionSchema.optional(), text: z.string().min(1).max(420), effect: effectSchema.optional() });
+
+/** What an "act" interaction does (see player/interactions.ts). */
+export const actionSchema = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("collect"), id: z.string().min(1) }),
+  z.strictObject({ kind: z.literal("talk"), dialogue: z.array(dialogueLineSchema).min(1).max(12) }),
+  z.strictObject({ kind: z.literal("shop"), shop: z.string().min(1) }),
+  z.strictObject({ kind: z.literal("fish"), spot: z.string().min(1), cast: z.strictObject({ x: num, z: num }) }),
+  z.strictObject({ kind: z.literal("ride"), boat: z.string().min(1), route: z.array(z.tuple([num, num])).min(2).max(40), seconds: num.min(5).max(180) }),
+  z.strictObject({ kind: z.literal("feed") }),
+]);
+
 export const interactableSchema = z.strictObject({
   id: z.string().min(1),
   x: num,
   z: num,
   radius: num.positive(),
   label: z.string().min(1).max(80),
-  verb: z.enum(["sit", "sleep", "look", "travel"]),
+  verb: z.enum(["sit", "sleep", "look", "travel", "act"]),
+  /** For "act": what happens, and whether the cat first walks to its spot and sits there (fishing, a boat ride) or acts where it stands. */
+  action: actionSchema.optional(),
+  settle: z.boolean().optional(),
   /** For "travel": the map the way leads to, and where the cat arrives in it. */
   travel: z.strictObject({ map: z.string().regex(/^[a-z0-9-]+$/), x: num, z: num, direction: int.min(0).max(7) }).optional(),
   /** For "look": the line that appears. */
@@ -288,7 +312,7 @@ export const mapSchema = z.strictObject({
     /** True for a seaside map: wide water is drawn as turquoise shallows into deep sea, and sand gets a wet band at the tide line. */
     sea: z.boolean().default(false),
     /** What raised ground is faced with: built stone (the village) or natural rock (cliffs). */
-    wall: z.enum(["stone", "rock"]).default("stone"),
+    wall: z.enum(["stone", "rock", "wood", "plaster"]).default("stone"),
     /** Painted in order, later strokes over earlier ones. */
     paint: z.array(paintSchema).default([]),
   }),
@@ -328,6 +352,10 @@ export const mapSchema = z.strictObject({
     lilies: z.array(lilySchema).default([]),
     posts: z.array(postSchema).default([]),
   }),
+  /** How the place is lit: out in the open (the time of day), indoors (a warm room, lamplight) or in a cave (dark, with glowing things). */
+  mood: z.enum(["outdoor", "indoor", "cave"]).default("outdoor"),
+  /** What the place sounds like: how loud the sea, the wind and the gulls are (0 to 1), and the kind of room, if it is one. */
+  ambience: z.strictObject({ sea: num.min(0).max(1).default(0), wind: num.min(0).max(1).default(0), gulls: num.min(0).max(1).default(0), room: z.enum(["none", "shop", "tower", "cave"]).default("none") }).default({ sea: 0, wind: 0, gulls: 0, room: "none" }),
   /** The seaside: piers, lighthouses, palms, small decorations, boats and animals (all optional). */
   coast: z.strictObject({
     docks: z.array(dockSchema).default([]),
@@ -337,7 +365,8 @@ export const mapSchema = z.strictObject({
     boats: z.array(fishingBoatSchema).default([]),
     creatures: z.array(creatureSchema).default([]),
     npcs: z.array(npcSchema).default([]),
-  }).default({ docks: [], lighthouses: [], palms: [], decor: [], boats: [], creatures: [], npcs: [] }),
+    collectibles: z.array(collectibleSchema).default([]),
+  }).default({ docks: [], lighthouses: [], palms: [], decor: [], boats: [], creatures: [], npcs: [], collectibles: [] }),
   bunting: z.array(buntingSchema),
   posters: z.array(posterSchema),
   sign: z.strictObject({ position: vec3 }).optional(),
@@ -389,5 +418,7 @@ export type DecorSpec = z.infer<typeof decorSchema>;
 export type FishingBoatSpec = z.infer<typeof fishingBoatSchema>;
 export type CreatureSpec = z.infer<typeof creatureSchema>;
 export type NpcSpec = z.infer<typeof npcSchema>;
+export type CollectibleSpec = z.infer<typeof collectibleSchema>;
+export type MapAction = z.infer<typeof actionSchema>;
 export type CoastData = MapData["coast"];
 export type MapInteractable = z.infer<typeof interactableSchema>;

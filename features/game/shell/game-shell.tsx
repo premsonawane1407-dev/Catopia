@@ -32,7 +32,14 @@ import { PauseMenu } from "./pause-menu";
 import { hasCanvas, initialShellState, loopRunning, shellReducer } from "./shell-state";
 import { BeginScreen, COMMUNITY_HREF, LoadingScreen, PauseButton, ProblemScreen, RotateScreen } from "./screens";
 import { START_REGION, isRegionId, regionMap } from "../world/map/regions";
+import { heightAt } from "../world/map/terrain";
 import type { Travel } from "../player/interactions";
+import { SHOPS, shopInfo, type ShopEntry } from "../progress/items";
+import { buy, sell, type Progress } from "../progress/progress";
+import { createProgressStore, useProgress } from "../progress/store";
+import { createWorldFx } from "../world/world-fx";
+import { useWorldActions } from "./use-world-actions";
+import { CoinChip, PackPanel, ShopPanel, tradeMessage } from "./world-panels";
 import { usePrefersReducedMotion } from "./use-reduced-motion";
 import { useViewport } from "./use-viewport";
 import "./game.css";
@@ -80,10 +87,19 @@ export default function GameShell() {
     return { region: isRegionId(asked) ? asked : START_REGION, arrival: null };
   });
   const [fading, setFading] = useState(false);
+  // What the player carries and has found (saved in the browser), and the world effects the scene reads each frame.
+  const [store] = useState(() => createProgressStore());
+  const inventory = useProgress(store);
+  const [fx] = useState(createWorldFx);
+  const [panel, setPanel] = useState<{ kind: "shop"; shop: string; message: string | null } | { kind: "pack" } | null>(null);
+  // Things already picked up are no longer offered (the scene stops drawing them too).
+  const collected = inventory.collected;
   const map = useMemo(() => {
     const base = regionMap(place.region);
-    return place.arrival ? { ...base, spawn: { x: place.arrival.x, z: place.arrival.z, direction: place.arrival.direction } } : base;
-  }, [place]);
+    const spawn = place.arrival ? { x: place.arrival.x, z: place.arrival.z, direction: place.arrival.direction } : base.spawn;
+    const interactables = base.interactables.filter((i) => !(i.action?.kind === "collect" && collected.includes(i.action.id)));
+    return { ...base, spawn, interactables };
+  }, [place, collected]);
   const travelTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(travelTimer.current), []);
   // The cat takes a way out: the screen dims, the other region is built, and the screen clears again.
@@ -100,6 +116,14 @@ export default function GameShell() {
       }, 250);
     }, 380);
   }, []);
+  // Words on the screen for a few seconds (what a character says, what happened at the fishing line).
+  const sayTimer = useRef<number | undefined>(undefined);
+  const say = useCallback((text: string) => {
+    setCaption(text);
+    window.clearTimeout(sayTimer.current);
+    sayTimer.current = window.setTimeout(() => setCaption(null), 5200);
+  }, []);
+  useEffect(() => () => window.clearTimeout(sayTimer.current), []);
   const playerDebug = useRef<PlayerDebug | null>(null);
   const [emoteOpen, setEmoteOpen] = useState(false);
   const [emoteChoice, setEmoteChoice] = useState(0);
@@ -132,6 +156,59 @@ export default function GameShell() {
 
   const tier = settings.quality === "auto" ? autoTier : settings.quality;
   const phase = shell.phase;
+
+  // The shop opens over the paused game; the pack opens from the pause menu.
+  const openShop = useCallback((shop: string) => {
+    setEmoteOpen(false);
+    setPanel({ kind: "shop", shop, message: null });
+    dispatch({ type: "pause" });
+  }, []);
+  const { onAction } = useWorldActions({ store, map, fx, bus, say, toast: setToast, openShop, running: phase === "playing" });
+  const closePanel = useCallback(() => {
+    bus.playUi("close");
+    if (panel?.kind === "shop") dispatch({ type: "resume" });
+    setPanel(null);
+  }, [bus, panel]);
+  const doBuy = useCallback(
+    (entry: ShopEntry) => {
+      if (panel?.kind !== "shop") return;
+      const result = buy(store.get(), panel.shop, entry);
+      if (result.ok) {
+        store.set(result.progress);
+        bus.playWorld("coin");
+        setPanel({ ...panel, message: "Thank you! Here you are." });
+      } else setPanel({ ...panel, message: tradeMessage(result.reason) });
+    },
+    [panel, store, bus],
+  );
+  const doSell = useCallback(
+    (item: string) => {
+      if (panel?.kind !== "shop") return;
+      const result = sell(store.get(), panel.shop, item, 1);
+      if (result.ok) {
+        store.set(result.progress);
+        bus.playWorld("coin");
+        setPanel({ ...panel, message: "A fair price. Thank you!" });
+      } else setPanel({ ...panel, message: tradeMessage(result.reason) });
+    },
+    [panel, store, bus],
+  );
+  const shop = panel?.kind === "shop" ? (shopInfo(panel.shop) ?? SHOPS[0]) : null;
+  const carrying = (p: Progress) => p.coins > 0 || Object.keys(p.items).length > 0;
+
+  // What the place sounds like, and how near the sea the cat is (the waves swell near the water, the wind on the heights).
+  useEffect(() => {
+    bus.setScene(map.ambience);
+  }, [bus, map.ambience]);
+  useEffect(() => {
+    if (phase !== "playing") return;
+    const id = window.setInterval(() => {
+      const s = playerDebug.current?.state();
+      if (!s) return;
+      bus.setSurroundings({ shore: 1 - Math.min(1, map.shoreAt(s.x, s.z) / 10), height: Math.min(1, heightAt(map.terrainGrid, s.x, s.z) / 4) });
+    }, 300);
+    return () => window.clearInterval(id);
+  }, [bus, map, phase]);
 
   // Can this browser run the game at all?
   useEffect(() => {
@@ -292,7 +369,8 @@ export default function GameShell() {
       // A held key repeats; that must not pause and resume the game, or flip the sound, again and again.
       if (event.repeat) return;
       if (event.key === "Escape") {
-        if (phase === "playing") pauseGame();
+        if (panel) closePanel();
+        else if (phase === "playing") pauseGame();
         else if (phase === "paused") resumeGame();
       } else if ((event.key === "m" || event.key === "M") && (phase === "playing" || phase === "paused")) {
         setSound(settings.muted);
@@ -312,7 +390,7 @@ export default function GameShell() {
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [phase, bus, settings.muted, pauseGame, resumeGame, setSound]);
+  }, [phase, bus, settings.muted, pauseGame, resumeGame, setSound, panel, closePanel]);
 
   // Quality: the governor watches frame times and changes the tier unless the player picked one.
   useEffect(() => {
@@ -358,11 +436,15 @@ export default function GameShell() {
         player: () => playerDebug.current,
         input: hub,
         catBuildMs: () => assets?.catBuildMs ?? null,
+        /** What the place sounds like right now: the levels of the sea, the wind and the room, and the calls made (null before the audio starts). */
+        world: () => bus.worldStats(),
+        /** What the player carries (a copy), for checking the game by hand. */
+        progress: () => store.get(),
         /** The day's clock: the hour (0 to 24) and the name of that part of the day. */
         clock: () => ({ hour: clock.hour, phase: phaseName(clock.hour), setting: timeSetting }),
       },
     });
-  }, [bus, showStats, handleFrame, hub, assets, clock, timeSetting]);
+  }, [bus, showStats, handleFrame, hub, assets, clock, timeSetting, store]);
 
   const begin = useCallback(() => {
     // Creating and resuming the audio context has to happen inside this click.
@@ -393,6 +475,9 @@ export default function GameShell() {
             onPrompt={setPrompt}
             onCaption={setCaption}
             onTravel={travel}
+            onAction={onAction}
+            fx={fx}
+            collected={collected}
             debugRef={playerDebug}
             greybox={greybox}
             footLock={footLock}
@@ -413,6 +498,7 @@ export default function GameShell() {
           {touchUi && <RunButton hub={hub} />}
           {touchUi && <JumpButton hub={hub} />}
           <EmoteBar hub={hub} open={emoteOpen} selected={emoteChoice} onToggle={setEmoteOpen} />
+          {carrying(inventory) && <CoinChip coins={inventory.coins} />}
           {toast && <Toast text={toast} />}
           {prompt && <InteractionPrompt prompt={prompt} device={touchUi && device !== "keyboard" && device !== "gamepad" ? "touch" : device} onActivate={() => hub.pressInteract()} />}
           {caption && <Caption text={caption} />}
@@ -420,7 +506,9 @@ export default function GameShell() {
           <PauseButton onPause={pauseGame} />
         </>
       )}
-      {phase === "paused" && <PauseMenu settings={settings} onChange={changeSetting} onMove={(step) => bus.playUi("move", { step })} onResume={resumeGame} onLeave={leaveGame} />}
+      {phase === "paused" && !panel && <PauseMenu settings={settings} onChange={changeSetting} onMove={(step) => bus.playUi("move", { step })} onResume={resumeGame} onOpenPack={() => setPanel({ kind: "pack" })} onLeave={leaveGame} />}
+      {phase === "paused" && panel?.kind === "pack" && <PackPanel progress={inventory} onClose={closePanel} />}
+      {phase === "paused" && panel?.kind === "shop" && shop && <ShopPanel shop={shop} progress={inventory} message={panel.message} onBuy={doBuy} onSell={doSell} onClose={closePanel} />}
       {showStats && hasCanvas(phase) && <PerfOverlay />}
     </main>
   );

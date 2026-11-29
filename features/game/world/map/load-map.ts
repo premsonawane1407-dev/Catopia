@@ -9,8 +9,9 @@ import type { Placement } from "../static-batch";
 import type { Vec3 } from "../stage-constants";
 import { buildHouse, type WindowSpec } from "./build-house";
 import { BARREL, BICYCLE, BUSH, CHAIR, CHALKBOARD, NOTICE_BOARD, SIGNPOST, TREE_TRUNK, CRATE_RADIUS_PER_SIZE, HOUSE_HEIGHT, LAMP_POST, PIECE_PROFILES, POT, TABLE, UMBRELLA_POLE } from "./collision-profiles";
-import { heightAt, heightColliders, rasterizeTerrain, waterColliders, type TerrainGrid } from "./terrain";
+import { heightAt, heightColliders, rasterizeTerrain, shoreDistances, waterColliders, type TerrainGrid } from "./terrain";
 import { deckHeight } from "../stone-geometry";
+import { isItemId } from "../../progress/items";
 import { coastColliders, dockFootprint, placeCoast, type CoastSpecs } from "./coast";
 import { mapSchema, type AwningSpec, type BarrelSpec, type BuntingString, type BalconySpec, type BicycleSpec, type BoatSpec, type ReedSpec, type RockSpec, type LilySpec, type PostSpec, type NoticeBoardSpec, type SignpostSpec, type BridgeSpec, type DormerSpec, type IvySpec, type SignSpec, type TreeSpec, type ChairSpec, type ChalkboardSpec, type CrateSpec, type FlowerClusterSpec, type StatueSpec, type TableSpec, type UmbrellaSpec, type MapCamera, type MapData, type PlanterSpec, type PosterSpec, type PotSpec, type ProduceSpec } from "./map-schema";
 
@@ -94,6 +95,11 @@ export interface LoadedMap {
   interactables: Interactable[];
   /** Piers, lighthouses, palms, seaside decorations, boats and animals. */
   coast: CoastSpecs;
+  /** How far a spot is from the other side of the shore (water to land, land to water), in world units, up to ten; for the sound of the sea. */
+  shoreAt: (x: number, z: number) => number;
+  /** How the place is lit and what it sounds like. */
+  mood: MapData["mood"];
+  ambience: MapData["ambience"];
 }
 
 const inside = (b: Bounds, x: number, z: number) => x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ;
@@ -239,7 +245,15 @@ export function checkMap(data: MapData, colliders: readonly Collider[], windows:
     const blocker = solid(at.x, at.z);
     if (blocker) problems.push(`the spot for "${i.id}" is inside "${blocker.id}"`);
     if (i.verb === "look" && !i.text) problems.push(`"${i.id}" looks at something but has no text`);
+    if ((i.verb === "act") !== (i.action !== undefined)) problems.push(`"${i.id}" must have an action if and only if it is an act`);
+    if (i.action?.kind === "collect" && !data.coast.collectibles.some((c) => c.id === (i.action as { id: string }).id)) problems.push(`"${i.id}" picks up something that is not in the collectibles`);
+    if (i.action?.kind === "ride" && !data.coast.boats.some((b) => b.id === (i.action as { boat: string }).boat)) problems.push(`"${i.id}" rides a boat that does not exist`);
+    if (i.action?.kind === "talk") for (const line of i.action.dialogue) for (const t of [...(line.when?.has ?? []), ...(line.effect?.give ?? []), ...(line.effect?.take ?? [])]) if (!isItemId(t.item)) problems.push(`"${i.id}" speaks of an item that does not exist: ${t.item}`);
     if ((i.verb === "travel") !== (i.travel !== undefined)) problems.push(`"${i.id}" must have a destination if and only if it is a way out`);
+  }
+  for (const c of data.coast.collectibles) {
+    if (!isItemId(c.item)) problems.push(`the collectible "${c.id}" is an item that does not exist: ${c.item}`);
+    if (!data.interactables.some((i) => i.action?.kind === "collect" && i.action.id === c.id)) problems.push(`the collectible "${c.id}" has no way to pick it up`);
   }
   const colliderIds = new Set<string>();
   for (const c of colliders) {
@@ -383,6 +397,17 @@ export function loadMap(raw: unknown): LoadedMap {
     signs: data.signs.map((s) => ({ position: lift(s.position as Vec3), kind: s.kind })),
     colliders,
     coast,
+    shoreAt: (() => {
+      let field: Uint8Array | null = null;
+      return (x: number, z: number) => {
+        field ??= shoreDistances(terrainGrid, 25);
+        const c = Math.min(terrainGrid.cols - 1, Math.max(0, Math.floor((x - terrainGrid.minX) / terrainGrid.cell)));
+        const r = Math.min(terrainGrid.rows - 1, Math.max(0, Math.floor((z - terrainGrid.minZ) / terrainGrid.cell)));
+        return field[r * terrainGrid.cols + c] / 25;
+      };
+    })(),
+    mood: data.mood,
+    ambience: data.ambience,
     interactables: data.interactables.map<Interactable>((i) => ({ ...i, approach: i.approach ?? { x: i.x, z: i.z }, facing: i.facing ?? 0 })),
   };
 }

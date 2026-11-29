@@ -154,3 +154,61 @@ export const TIMES_OF_DAY: readonly TimeOfDay[] = ["dawn", "day", "golden", "dus
 export function isTimeOfDay(value: string | null | undefined): value is TimeOfDay {
   return TIMES_OF_DAY.includes(value as TimeOfDay);
 }
+
+/** How a place is lit apart from the sky: out in the open (the time of day, untouched), indoors, or in a cave. */
+export type Mood = "outdoor" | "indoor" | "cave";
+
+/**
+ * Rewrites a look in place for a closed place. The time of day no longer matters under a roof, so a room is a warm, even dusk of
+ * lamplight and a cave a deep blue gloom, whatever the clock says. Outdoors changes nothing.
+ */
+export function applyMood(look: TimePreset, mood: Mood): void {
+  if (mood === "outdoor") return;
+  if (mood === "indoor") {
+    Object.assign(look, {
+      background: "#2a1c15",
+      fogColor: "#2a1c15",
+      fogDensity: 0.01,
+      hemiSky: "#ffe0b0",
+      hemiGround: "#8a6040",
+      hemiIntensity: 1.1,
+      sunColor: "#ffc98a",
+      sunIntensity: 0.45,
+      sunPosition: [3, 8, 6],
+      lanternColor: "#ffb45e",
+      lanternIntensity: 5,
+      windowColor: "#ffd9a0",
+      windowGlow: 0.5,
+      catGlow: 0.25,
+      bloomIntensity: 0.55,
+      bloomThreshold: 0.8,
+      vignette: 0.45,
+      saturation: 0.1,
+      contrast: 0.08,
+      fireflies: 0,
+    });
+    return;
+  }
+  Object.assign(look, {
+    background: "#091022",
+    fogColor: "#091022",
+    fogDensity: 0.02,
+    hemiSky: "#5a86c8",
+    hemiGround: "#1a2a44",
+    hemiIntensity: 0.6,
+    sunColor: "#7aa0e0",
+    sunIntensity: 0.12,
+    sunPosition: [2, 9, 4],
+    lanternColor: "#8fe8ff",
+    lanternIntensity: 4.5,
+    windowColor: "#8fe8ff",
+    windowGlow: 0.5,
+    catGlow: 0.4,
+    bloomIntensity: 0.9,
+    bloomThreshold: 0.7,
+    vignette: 0.6,
+    saturation: 0.1,
+    contrast: 0.1,
+    fireflies: 1,
+  });
+}

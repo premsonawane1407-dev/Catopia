@@ -7,6 +7,7 @@ import type { DecorSpec } from "./map/map-schema";
 import { PartList, lcg } from "./part-list";
 import { placementMatrix } from "./static-batch";
 import { buildHull } from "./boat-geometry";
+import { buildInteriorItem } from "./interior-decor";
 
 const T = (x: number, y: number, z: number) => new Matrix4().makeTranslation(x, y, z);
 const S = (x: number, y: number, z: number) => new Matrix4().makeScale(x, y, z);
@@ -259,6 +260,9 @@ export function buildDecor(specs: readonly DecorSpec[], wood: PartList, plain: P
         }
         break;
       }
+      default:
+        buildInteriorItem(d.kind, g, rand, wood, plain);
+        break;
     }
   }
 }

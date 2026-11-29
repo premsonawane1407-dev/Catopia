@@ -5,7 +5,7 @@
 // where land meets water, ragged tufts where grass meets stone. Water is the same pixel water as the fountain's.
 import { DataTexture, MeshStandardMaterial, NearestFilter, RGFormat, UnsignedByteType, type Texture } from "three";
 import { shoreDistances, type TerrainGrid } from "../world/map/terrain";
-import { makeBedTexture, makeDirtTexture, makeGrassTexture, makePavingTexture, makeRoadTexture, makeRockTexture, makeSandTexture } from "./ground-textures";
+import { makeBedTexture, makeDirtTexture, makeGrassTexture, makePavingTexture, makePlanksTexture, makeRoadTexture, makeRockTexture, makeSandTexture } from "./ground-textures";
 import { TEXELS_PER_UNIT, makeCobblePixel } from "./pixel-textures";
 import { WATER_PIXEL_GLSL, waterUniforms } from "./water-material";
 
@@ -18,11 +18,12 @@ export interface GroundTextures {
   bed: Texture;
   sand: Texture;
   rock: Texture;
+  planks: Texture;
   dispose(): void;
 }
 
 export function createGroundTextures(): GroundTextures {
-  const t = { cobbles: makeCobblePixel(), road: makeRoadTexture(), paving: makePavingTexture(), grass: makeGrassTexture(), dirt: makeDirtTexture(), bed: makeBedTexture(), sand: makeSandTexture(), rock: makeRockTexture() };
+  const t = { cobbles: makeCobblePixel(), road: makeRoadTexture(), paving: makePavingTexture(), grass: makeGrassTexture(), dirt: makeDirtTexture(), bed: makeBedTexture(), sand: makeSandTexture(), rock: makeRockTexture(), planks: makePlanksTexture() };
   return { ...t, dispose: () => Object.values(t).forEach((x) => x.dispose()) };
 }
 
@@ -58,6 +59,7 @@ uniform sampler2D uDirt;
 uniform sampler2D uBed;
 uniform sampler2D uSand;
 uniform sampler2D uRock;
+uniform sampler2D uPlanks;
 uniform float uSea;
 uniform float uShoreRange;
 uniform sampler2D uTerrain;
@@ -85,6 +87,7 @@ vec3 gSurface(int s, vec2 uv, vec2 xz) {
   if (s == 6) return waterPixel(xz, uGroundTime);
   if (s == 7) return textureLod(uSand, uv, 0.0).rgb;
   if (s == 8) return textureLod(uRock, uv, 0.0).rgb;
+  if (s == 9) return textureLod(uPlanks, uv, 0.0).rgb;
   return textureLod(uCobbles, uv, 0.0).rgb;
 }
 
@@ -207,6 +210,7 @@ export function createGroundMaterial({ textures, terrain, grid, tile, sea = fals
       uBed: { value: textures.bed },
       uSand: { value: textures.sand },
       uRock: { value: textures.rock },
+      uPlanks: { value: textures.planks },
       uSea: { value: sea ? 1 : 0 },
       uShoreRange: { value: 255 / shoreSteps(sea) },
       uTerrain: { value: terrain },

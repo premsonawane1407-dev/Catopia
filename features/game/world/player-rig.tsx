@@ -10,7 +10,9 @@ import { frameIndex, RUN_SPEED_PX, WALK_SPEED_PX } from "../cat/clips";
 import { followTarget, stepFollow, type Follow } from "../player/follow-camera";
 import { resolveCollisions } from "../player/colliders";
 import type { InputHub } from "../player/input-hub";
-import type { Interactable, Travel } from "../player/interactions";
+import type { ActionRequest, Interactable, Travel } from "../player/interactions";
+import { directionFromVector } from "../cat/clips";
+import { easeRide, pointAlong, type RideRequest, type WorldFx } from "./world-fx";
 import { createPlayer, stepPlayer, type PlayerState, type SimEnv } from "../player/player-sim";
 import { cameraPose } from "./camera-pose";
 import { CAT_FOCUS_RATIO, CAT_FRAME_PX, CAT_POSITION, type Vec3 } from "./stage-constants";
@@ -70,6 +72,10 @@ export interface PlayerRigProps {
   onCaption: (text: string | null) => void;
   /** The cat has taken a way out to another map. */
   onTravel?: (travel: Travel) => void;
+  /** The cat has asked for an action (pick something up, talk, shop, fish, ride, feed). */
+  onAction?: (request: ActionRequest) => void;
+  /** The effects the shell and the scene share (a boat ride asked for, where the cat is). */
+  fx?: WorldFx;
   debugRef?: RefObject<PlayerDebug | null>;
 }
 
@@ -81,6 +87,8 @@ export function PlayerRig(props: PlayerRigProps) {
   });
   const sim = useRef<PlayerState>(createPlayer(props.map.spawn.x, props.map.spawn.z, props.map.spawn.direction, heightAt(props.map.terrainGrid, props.map.spawn.x, props.map.spawn.z)));
   const follow = useRef<Follow | null>(null);
+  // A boat ride in progress: the route, and how long it has gone on.
+  const ride = useRef<{ request: RideRequest; t: number } | null>(null);
   const camLift = useRef<number | null>(null);
   const lock = useRef(props.footLock);
   const lastPrompt = useRef<string | null>(null);
@@ -112,7 +120,39 @@ export function PlayerRig(props: PlayerRigProps) {
       if (raycaster.ray.intersectPlane(ground, hit)) target = resolveCollisions({ x: hit.x, z: hit.z }, env.params.radius, map.colliders, map.walkBounds);
     }
 
-    const out = stepPlayer(sim.current, { dt, move: push, target, interact, jump, emote }, env);
+    // A boat ride carries the cat along its route, sitting, whatever is pressed; at the end it steps back onto the dock.
+    const fx = p.fx;
+    if (fx && fx.rideRequest && !ride.current) {
+      ride.current = { request: fx.rideRequest, t: 0 };
+      fx.rideRequest = null;
+    }
+    const riding = ride.current;
+    if (riding) {
+      riding.t += dt;
+      const r = riding.request;
+      if (riding.t >= r.seconds) {
+        sim.current.motion = { x: r.returnTo.x, z: r.returnTo.z, vx: 0, vz: 0 };
+        const floor = heightAt(map.terrainGrid, r.returnTo.x, r.returnTo.z);
+        sim.current.anim.air.y = floor;
+        sim.current.anim.air.support = floor;
+        sim.current.rest = null;
+        if (fx) fx.ride = null;
+        ride.current = null;
+      } else {
+        const pt = pointAlong(r.route, easeRide(riding.t / r.seconds));
+        sim.current.motion = { x: pt.x, z: pt.z, vx: 0, vz: 0 };
+        sim.current.rest = "sit";
+        sim.current.autoWalk = null;
+        sim.current.pending = null;
+        sim.current.anim.direction = directionFromVector(Math.cos(pt.heading), -Math.sin(pt.heading));
+        if (fx) fx.ride = { boat: r.boat, x: pt.x, z: pt.z, heading: pt.heading };
+      }
+    }
+    const out = stepPlayer(sim.current, riding ? { dt, move: null, target: null, interact: false } : { dt, move: push, target, interact, jump, emote }, env);
+    if (fx) {
+      fx.cat.x = out.x;
+      fx.cat.z = out.z;
+    }
 
     // The camera drifts after the cat (rigidly with reduced motion).
     const want = followTarget({ x: out.x, z: out.z, vx: out.vx, vz: out.vz }, p.motion, map.camera.follow);
@@ -135,7 +175,8 @@ export function PlayerRig(props: PlayerRigProps) {
       visual.x = f.x + sx;
       visual.z = f.z + sz;
       visual.frame = frameIndex(out.clip, out.direction, out.frame);
-      visual.lift = out.lift;
+      // Sitting in the boat, the cat is a little above the water.
+      visual.lift = out.lift + (ride.current ? 0.28 : 0);
       visual.shadowY = out.shadowY;
       visual.bubble = out.bubble;
     }
@@ -147,6 +188,11 @@ export function PlayerRig(props: PlayerRigProps) {
     if (promptId !== lastPrompt.current) {
       lastPrompt.current = promptId;
       p.onPrompt(sim.current.prompt);
+    }
+    if (sim.current.action) {
+      const request = sim.current.action;
+      sim.current.action = null;
+      p.onAction?.(request);
     }
     if (sim.current.travel) {
       const travel = sim.current.travel;

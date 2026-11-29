@@ -10,7 +10,8 @@ import { createSurfaceTextures } from "../render/surface-material";
 import type { TierSpec } from "../quality/tiers";
 import type { TimePreset } from "../render/time-presets";
 import type { InputHub } from "../player/input-hub";
-import type { Interactable, Travel } from "../player/interactions";
+import type { ActionRequest, Interactable, Travel } from "../player/interactions";
+import { createWorldFx, type WorldFx } from "./world-fx";
 import { CatSprite, type CatVisual } from "./cat-sprite";
 import { GreyboxOverlay } from "./greybox-overlay";
 import { PlayerRig, type PlayerDebug } from "./player-rig";
@@ -22,6 +23,7 @@ import type { LoadedMap } from "./map/load-map";
 import { Bunting, Ground, HangingSign, PropMeshes, Posters, StaticStreet } from "./street-props";
 import { WindowLights } from "./window-lights";
 import { Boats, CoastMeshes, Creatures, LighthouseBeams, NpcCats } from "./coast-meshes";
+import { Collectibles, FishingGear } from "./play-meshes";
 
 /** The warm yellow of a firefly: the blue hour's window colour, whatever the hour. */
 const FIREFLY_COLOR = "#ffc46e";
@@ -44,6 +46,9 @@ export interface StageSceneProps {
   onPrompt: (prompt: Interactable | null) => void;
   onCaption: (text: string | null) => void;
   onTravel?: (travel: Travel) => void;
+  onAction?: (request: ActionRequest) => void;
+  fx?: WorldFx;
+  collected?: readonly string[];
   debugRef?: RefObject<PlayerDebug | null>;
   /** Draw the collision boxes and interaction circles. */
   greybox: boolean;
@@ -53,7 +58,9 @@ export interface StageSceneProps {
   fireflySize: number;
 }
 
-export function StageScene({ map, assets, preset, tier, motion, unitsPerPx, deviceUnit, hub, visual, focus, onPrompt, onCaption, onTravel, debugRef, greybox, footLock, fireflySize }: StageSceneProps) {
+export function StageScene({ map, assets, preset, tier, motion, unitsPerPx, deviceUnit, hub, visual, focus, onPrompt, onCaption, onTravel, onAction, fx: given, collected, debugRef, greybox, footLock, fireflySize }: StageSceneProps) {
+  // The shell shares its effects with the scene; without a shell (a lab, a test) the scene has its own.
+  const fx = useMemo(() => given ?? createWorldFx(), [given]);
   const textures = useMemo(() => createSurfaceTextures(), []);
   const framing = useRef<Group>(null);
   useEffect(() => () => textures.dispose(), [textures]);
@@ -69,8 +76,10 @@ export function StageScene({ map, assets, preset, tier, motion, unitsPerPx, devi
       <StaticStreet assets={assets} textures={textures} placements={map.worldPlacements} />
       <PropMeshes textures={textures} specs={map.worldProps} />
       <CoastMeshes textures={textures} coast={map.coast} focus={focus} />
-      <Boats boats={map.coast.boats} textures={textures} />
-      <Creatures creatures={map.coast.creatures} />
+      <Boats boats={map.coast.boats} textures={textures} fx={fx} />
+      <Creatures creatures={map.coast.creatures} fx={fx} />
+      <Collectibles collectibles={map.coast.collectibles} collected={collected ?? []} textures={textures} />
+      <FishingGear fx={fx} />
       <NpcCats npcs={map.coast.npcs} unitsPerPx={unitsPerPx} lean={SPRITE_LEAN} pitchDeg={map.camera.pitch} look={preset} castShadow={tier.shadows} />
       <LighthouseBeams lighthouses={map.coast.lighthouses} preset={preset} motion={motion} />
       <WindowLights windows={map.windows} preset={preset} motion={motion} />
@@ -89,7 +98,7 @@ export function StageScene({ map, assets, preset, tier, motion, unitsPerPx, devi
       <Posters posters={map.posters} />
       <Particles scale={tier.particleScale} fireflySize={fireflySize} fireflyColor={FIREFLY_COLOR} look={preset} motion={motion} />
       <CatSprite visual={visual} textures={assets.cat} unitsPerPx={unitsPerPx} lean={SPRITE_LEAN} pitchDeg={map.camera.pitch} look={preset} castShadow={tier.shadows} />
-      <PlayerRig map={map} hub={hub} visual={visual} unitsPerPx={unitsPerPx} deviceUnit={deviceUnit} focus={focus} framing={framing} motion={motion} footLock={footLock} onPrompt={onPrompt} onCaption={onCaption} onTravel={onTravel} debugRef={debugRef} />
+      <PlayerRig map={map} fx={fx} hub={hub} visual={visual} unitsPerPx={unitsPerPx} deviceUnit={deviceUnit} focus={focus} framing={framing} motion={motion} footLock={footLock} onPrompt={onPrompt} onCaption={onCaption} onTravel={onTravel} onAction={onAction} debugRef={debugRef} />
       {greybox && <GreyboxOverlay map={map} />}
     </>
   );

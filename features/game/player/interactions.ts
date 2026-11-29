@@ -1,9 +1,28 @@
 // Things the cat can interact with, and the prompt that offers them. An interaction is about the street, never
 // about other animals: sit somewhere, curl up somewhere, sniff or read something. Nothing here feeds, chases or
 // handles a cat.
+import type { DialogueLine } from "../progress/dialogue";
 import type { Point } from "./colliders";
 
-export type Verb = "sit" | "sleep" | "look" | "travel";
+export type Verb = "sit" | "sleep" | "look" | "travel" | "act";
+
+/** Something the cat does that changes the game's state, not just the cat: the world acts on it (see shell/use-world-actions.ts). */
+export type Action =
+  | { kind: "collect"; id: string }
+  | { kind: "talk"; dialogue: DialogueLine[] }
+  | { kind: "shop"; shop: string }
+  | { kind: "fish"; spot: string; cast: { x: number; z: number } }
+  | { kind: "ride"; boat: string; route: [number, number][]; seconds: number }
+  | { kind: "feed" };
+
+/** An action the cat has just asked for, and where it stands. */
+export interface ActionRequest {
+  id: string;
+  action: Action;
+  at: Point;
+  /** "start": the first time; "again": the button pressed again while the cat stays settled there (casting a line, say); "stop": the cat got up and left. */
+  phase: "start" | "again" | "stop";
+}
 
 /** Where a way out leads: the map, and where the cat arrives there. */
 export interface Travel {
@@ -26,6 +45,9 @@ export interface Interactable {
   text?: string;
   /** For "travel": where the way leads. */
   travel?: Travel;
+  /** For "act": what happens, and whether the cat first walks to its spot and sits there (fishing, a boat) or acts where it stands. */
+  action?: Action;
+  settle?: boolean;
   /** Where the cat walks to before settling or looking, and the direction (0 to 7) it faces there. */
   approach: Point;
   facing: number;
@@ -38,7 +60,8 @@ const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
  * farther away than it takes to show it, so the prompt does not flicker at the edge.
  */
 export function pickInteractable(at: Point, list: readonly Interactable[], current: Interactable | null): Interactable | null {
-  if (current && dist(at, current) <= current.radius * 1.15) {
+  // (A thing that has been taken away, a shell picked up, is no longer offered, even to a cat still standing at it.)
+  if (current && list.some((i) => i.id === current.id) && dist(at, current) <= current.radius * 1.15) {
     // Still in range of the current one, but a clearly closer one wins.
     const closer = list.find((i) => i.id !== current.id && dist(at, i) + 0.12 < dist(at, current) && dist(at, i) <= i.radius);
     return closer ?? current;

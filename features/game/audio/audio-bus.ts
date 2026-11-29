@@ -10,6 +10,7 @@
 // instead. A hidden tab pauses the music and suspends the context.
 import { startMusic, type MusicPlayer, type MusicStats } from "./music";
 import { createUiPlayer, type UiPlayer, type UiSoundName, type UiSoundOptions } from "./ui-sounds";
+import { createWorldAudio, type AmbienceScene, type Surroundings, type WorldAudio, type WorldSoundName } from "./world-sounds";
 
 export type AudioState = "idle" | "running" | "suspended" | "unsupported";
 
@@ -30,6 +31,8 @@ export interface AudioBusOptions {
   startMusic?: (context: AudioContext, output: AudioNode) => MusicPlayer;
   /** Builds the player for the menu's sounds. Injectable for tests. */
   createUiPlayer?: (context: AudioContext, destination: AudioNode) => UiPlayer;
+  /** Builds the sound of the places (waves, wind, gulls and the small sounds of doing things). Injectable for tests. */
+  createWorldAudio?: (context: AudioContext, destination: AudioNode) => WorldAudio;
 }
 
 export interface AudioBus {
@@ -55,6 +58,13 @@ export interface AudioBus {
   musicStats(): MusicStats | null;
   /** Jumps the music to a time. For verification only. */
   seekMusic(seconds: number): void;
+  /** What the place sounds like, and where the cat stands in it (how near the shore, how high). */
+  setScene(scene: AmbienceScene): void;
+  setSurroundings(near: Surroundings): void;
+  /** Plays one of the sounds of doing things (a coin, a splash). Does nothing until the audio is unlocked. */
+  playWorld(name: WorldSoundName): void;
+  /** What the place's sound is doing now, or null before the audio is unlocked. */
+  worldStats(): ReturnType<WorldAudio["stats"]> | null;
   /** The master output other sounds connect to, once unlocked. */
   output(): AudioNode | null;
   dispose(): Promise<void>;
@@ -69,13 +79,17 @@ function defaultCreateContext(): AudioContext | null {
   }
 }
 
-export function createAudioBus({ createContext = defaultCreateContext, startMusic: makeMusic = startMusic, createUiPlayer: makeUiPlayer = createUiPlayer }: AudioBusOptions = {}): AudioBus {
+export function createAudioBus({ createContext = defaultCreateContext, startMusic: makeMusic = startMusic, createUiPlayer: makeUiPlayer = createUiPlayer, createWorldAudio: makeWorld = createWorldAudio }: AudioBusOptions = {}): AudioBus {
   let context: AudioContext | null = null;
   let master: GainNode | null = null;
   let worldGain: GainNode | null = null;
   let worldFilter: BiquadFilterNode | null = null;
   let uiPlayer: UiPlayer | null = null;
   let music: MusicPlayer | null = null;
+  let world: WorldAudio | null = null;
+  // What the place wants, kept so it can be applied when the audio is unlocked after the scene was set.
+  let wantedScene: AmbienceScene | null = null;
+  let wantedNear: Surroundings | null = null;
   let unsupported = false;
   let muted = false;
   let paused = false;
@@ -128,6 +142,14 @@ export function createAudioBus({ createContext = defaultCreateContext, startMusi
         worldFilter.connect(worldGain);
         music = makeMusic(created, worldFilter);
         uiPlayer = makeUiPlayer(created, master);
+        try {
+          world = makeWorld(created, worldFilter);
+          if (wantedScene) world.setScene(wantedScene);
+          if (wantedNear) world.setSurroundings(wantedNear);
+        } catch {
+          // A context without the nodes the place's sound needs (a test double, an old browser): the game goes on without it.
+          world = null;
+        }
         applyGain();
         applyPaused();
       }
@@ -169,10 +191,25 @@ export function createAudioBus({ createContext = defaultCreateContext, startMusi
     seekMusic(seconds) {
       music?.seek(seconds);
     },
+    setScene(scene) {
+      wantedScene = scene;
+      world?.setScene(scene);
+    },
+    setSurroundings(near) {
+      wantedNear = near;
+      world?.setSurroundings(near);
+    },
+    playWorld(name) {
+      if (!context || !world || context.state !== "running") return;
+      world.play(name);
+    },
+    worldStats: () => world?.stats() ?? null,
     output: () => master,
     async dispose() {
       music?.stop();
       music = null;
+      world?.stop();
+      world = null;
       uiPlayer = null;
       worldFilter?.disconnect();
       worldGain?.disconnect();

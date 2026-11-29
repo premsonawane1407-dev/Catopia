@@ -34,7 +34,7 @@ export const TIME_CHOICES: readonly Choice<TimeSetting>[] = [
 /** The cats you can play: every coat, by the cat's name. */
 export const CAT_CHOICES: readonly Choice<string>[] = COAT_PRESETS.map((c) => ({ value: c.id, label: `${c.name}, ${c.label.toLowerCase()}` }));
 
-export type MenuItemId = "resume" | "cat" | "sound" | "quality" | "motion" | "time" | "stats" | "leave";
+export type MenuItemId = "resume" | "pack" | "cat" | "sound" | "quality" | "motion" | "time" | "stats" | "leave";
 
 /** An action does something when chosen; a toggle flips on and off; a choice steps through a short list. */
 export type MenuItemKind = "action" | "toggle" | "choice";
@@ -55,6 +55,7 @@ const labelOf = <T extends string>(choices: readonly Choice<T>[], value: T) => c
 export function buildMenuItems(settings: GameSettings): MenuItem[] {
   return [
     { id: "resume", kind: "action", label: "Resume" },
+    { id: "pack", kind: "action", label: "Your pack" },
     { id: "cat", kind: "choice", label: "Your cat", value: labelOf(CAT_CHOICES, settings.cat) },
     { id: "sound", kind: "toggle", label: "Sound", on: !settings.muted, value: settings.muted ? "Off" : "On" },
     { id: "quality", kind: "choice", label: "Picture quality", value: labelOf(QUALITY_CHOICES, settings.quality) },

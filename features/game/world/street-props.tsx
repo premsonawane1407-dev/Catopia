@@ -16,6 +16,10 @@ import type { TerrainGrid } from "./map/terrain";
 import { buildTerrainGeometry } from "./map/terrain-mesh";
 import { batchPlacements, type Placement } from "./static-batch";
 
+/** What each kind of raised-ground facing is made of: built stone, natural rock, timber, or plastered walls. */
+const WALL_PROFILE = { stone: "stone", rock: "stone", wood: "woodwall", plaster: "plaster" } as const;
+const WALL_TINT: Record<keyof typeof WALL_PROFILE, [number, number, number]> = { stone: [0.78, 0.72, 0.64], rock: [0.62, 0.55, 0.5], wood: [0.95, 0.9, 0.85], plaster: [1, 0.96, 0.9] };
+
 /**
  * The ground: drawn from the map's terrain grid, each square its own surface, with the edges between them drawn in the
  * shader (render/ground-material.ts). Raised ground adds flat tops at their heights (the same shader paints them) and
@@ -27,7 +31,7 @@ export function Ground({ terrain, grid, surfaces }: { terrain: MapData["terrain"
   // The ground tile repeats `repeat` times across the terrain's width.
   const material = useMemo(() => createGroundMaterial({ textures, terrain: index, grid, tile: terrain.repeat / terrain.size[0], sea: terrain.sea }), [textures, index, grid, terrain.repeat, terrain.size, terrain.sea]);
   const geometry = useMemo(() => buildTerrainGeometry(grid), [grid]);
-  const wallMaterial = useMemo(() => createSurfaceMaterial({ profile: "stone", textures: surfaces, tint: terrain.wall === "rock" ? [0.62, 0.55, 0.5] : [0.78, 0.72, 0.64] }), [surfaces, terrain.wall]);
+  const wallMaterial = useMemo(() => createSurfaceMaterial({ profile: WALL_PROFILE[terrain.wall], textures: surfaces, tint: WALL_TINT[terrain.wall] }), [surfaces, terrain.wall]);
   // The coping along the top of every wall is a little lighter, like freshly cut stone.
   const capMaterial = useMemo(() => createSurfaceMaterial({ profile: "stone", textures: surfaces, tint: terrain.wall === "rock" ? [0.72, 0.66, 0.58] : [0.84, 0.8, 0.72] }), [surfaces, terrain.wall]);
   useEffect(() => () => textures.dispose(), [textures]);
@@ -43,7 +47,7 @@ export function Ground({ terrain, grid, surfaces }: { terrain: MapData["terrain"
       </mesh>
       {geometry.topCount > 0 && <mesh geometry={geometry.tops} material={material} castShadow receiveShadow />}
       {geometry.riserCount > 0 && <mesh geometry={geometry.risers} material={wallMaterial} castShadow receiveShadow />}
-      {geometry.riserCount > 0 && terrain.wall !== "rock" && <mesh geometry={geometry.caps} material={capMaterial} receiveShadow />}
+      {geometry.riserCount > 0 && terrain.wall === "stone" && <mesh geometry={geometry.caps} material={capMaterial} receiveShadow />}
     </group>
   );
 }

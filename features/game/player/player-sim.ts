@@ -4,7 +4,7 @@
 import { frameOf, initialAnim, canMove, stepAnim, cycleResidual, type CatAnim, type RestRequest } from "./cat-state";
 import { KINDS, chooseJump, isAirborne, speedShare, type JumpKindId } from "./air";
 import { platformAhead, supportHeight, type Bounds, type Collider } from "./colliders";
-import { CAPTION_SECONDS, pickInteractable, type Interactable } from "./interactions";
+import { CAPTION_SECONDS, pickInteractable, type ActionRequest, type Interactable } from "./interactions";
 import { AUTO_WALK_ARRIVE, AUTO_WALK_RUN_BEYOND, STUCK_LIMIT, autoWalkIntent, stepMotion, updateStuck, type AutoWalk, type Gait, type Intent, type Motion, type MoveParams, type StuckTimer } from "./movement";
 import { EMOTES, directionHeading, type BubbleIcon, type ClipName } from "../cat/clips";
 
@@ -20,6 +20,10 @@ export interface PlayerState {
   caption: { text: string; left: number } | null;
   /** A way out the cat has just taken; the world reads it once and clears it. */
   travel: Interactable["travel"] | null;
+  /** An action the cat has just asked for; the world reads it once and clears it. */
+  action: ActionRequest | null;
+  /** The action the cat has settled down for (it stays until the cat gets up), so the button can be pressed again at it. */
+  settled: ActionRequest | null;
 }
 
 export function createPlayer(x: number, z: number, direction = 0, y = 0): PlayerState {
@@ -27,7 +31,7 @@ export function createPlayer(x: number, z: number, direction = 0, y = 0): Player
   // The cat starts standing on the floor under it, which may be raised ground.
   anim.air.y = y;
   anim.air.support = y;
-  return { motion: { x, z, vx: 0, vz: 0 }, anim, autoWalk: null, stuck: { time: 0 }, rest: null, pending: null, prompt: null, caption: null, travel: null };
+  return { motion: { x, z, vx: 0, vz: 0 }, anim, autoWalk: null, stuck: { time: 0 }, rest: null, pending: null, prompt: null, caption: null, travel: null, action: null, settled: null };
 }
 
 export interface SimInput {
@@ -79,6 +83,11 @@ export interface SimOutput {
 }
 
 function cancelPlans(s: PlayerState): void {
+  // Getting up ends whatever the cat settled for.
+  if (s.settled) {
+    s.action = { ...s.settled, phase: "stop" };
+    s.settled = null;
+  }
   s.autoWalk = null;
   s.pending = null;
   s.rest = null;
@@ -95,6 +104,9 @@ export function stepPlayer(s: PlayerState, input: SimInput, env: SimEnv): SimOut
     s.stuck.time = 0;
   }
 
+  // The button pressed again while the cat is settled for an action (fishing): the action hears it again.
+  if (input.interact && s.settled && s.rest !== null) s.action = { ...s.settled, phase: "again" };
+
   // The interaction button: offer, then carry out once the cat is at the spot.
   if (input.interact && s.prompt && !s.pending && s.rest === null) {
     const it = s.prompt;
@@ -102,6 +114,8 @@ export function stepPlayer(s: PlayerState, input: SimInput, env: SimEnv): SimOut
       s.caption = { text: it.text ?? it.label, left: CAPTION_SECONDS };
     } else if (it.verb === "travel") {
       s.travel = it.travel ?? null;
+    } else if (it.verb === "act" && !it.settle) {
+      if (it.action) s.action = { id: it.id, action: it.action, at: { x: s.motion.x, z: s.motion.z }, phase: "start" };
     } else {
       s.pending = it;
       s.autoWalk = { x: it.approach.x, z: it.approach.z, arriveRadius: AUTO_WALK_ARRIVE, runBeyond: AUTO_WALK_RUN_BEYOND };
@@ -117,6 +131,10 @@ export function stepPlayer(s: PlayerState, input: SimInput, env: SimEnv): SimOut
       if (s.pending) {
         s.anim.direction = s.pending.facing;
         s.rest = s.pending.verb === "sleep" ? "sleep" : "sit";
+        if (s.pending.verb === "act" && s.pending.action) {
+          s.action = { id: s.pending.id, action: s.pending.action, at: { x: s.motion.x, z: s.motion.z }, phase: "start" };
+          s.settled = s.action;
+        }
         s.pending = null;
       }
     }
