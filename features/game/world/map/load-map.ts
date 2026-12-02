@@ -9,9 +9,10 @@ import type { Placement } from "../static-batch";
 import type { Vec3 } from "../stage-constants";
 import { buildHouse, type WindowSpec } from "./build-house";
 import { BARREL, BICYCLE, BUSH, CHAIR, CHALKBOARD, NOTICE_BOARD, SIGNPOST, TREE_TRUNK, CRATE_RADIUS_PER_SIZE, HOUSE_HEIGHT, LAMP_POST, PIECE_PROFILES, POT, TABLE, UMBRELLA_POLE } from "./collision-profiles";
-import { heightAt, heightColliders, rasterizeTerrain, shoreDistances, waterColliders, type TerrainGrid } from "./terrain";
+import { heightAt, heightColliders, rasterizeTerrain, shoreDistances, surfaceAt, waterColliders, type TerrainGrid } from "./terrain";
 import { deckHeight } from "../stone-geometry";
 import { isItemId } from "../../progress/items";
+import { castleColliders, placeCastle, type CastleSpecs } from "./castle";
 import { coastColliders, dockFootprint, placeCoast, type CoastSpecs } from "./coast";
 import { mapSchema, type AwningSpec, type BarrelSpec, type BuntingString, type BalconySpec, type BicycleSpec, type BoatSpec, type ReedSpec, type RockSpec, type LilySpec, type PostSpec, type NoticeBoardSpec, type SignpostSpec, type BridgeSpec, type DormerSpec, type IvySpec, type SignSpec, type TreeSpec, type ChairSpec, type ChalkboardSpec, type CrateSpec, type FlowerClusterSpec, type StatueSpec, type TableSpec, type UmbrellaSpec, type MapCamera, type MapData, type PlanterSpec, type PosterSpec, type PotSpec, type ProduceSpec } from "./map-schema";
 
@@ -95,6 +96,8 @@ export interface LoadedMap {
   interactables: Interactable[];
   /** Piers, lighthouses, palms, seaside decorations, boats and animals. */
   coast: CoastSpecs;
+  /** The castle (Gloomwhisk): towers, walls, halls, a gate, a chapel, gravestones, gargoyles and dead trees. */
+  castle: CastleSpecs;
   /** How far a spot is from the other side of the shore (water to land, land to water), in world units, up to ten; for the sound of the sea. */
   shoreAt: (x: number, z: number) => number;
   /** How the place is lit and what it sounds like. */
@@ -365,12 +368,14 @@ export function loadMap(raw: unknown, coarseness = 1): LoadedMap {
   };
 
   const coast = placeCoast(data.coast, baseAt);
+  const castle = placeCastle(data.castle, (x, z) => heightAt(terrainGrid, x, z), (x, z) => surfaceAt(terrainGrid, x, z));
   const colliders = [
     ...buildColliders(data, terrainGrid),
     ...waterColliders(terrainGrid, [...props.bridges.map(bridgeWalkway), ...data.coast.docks.map(dockFootprint)]),
     ...heightColliders(terrainGrid),
     ...props.bridges.flatMap((b, i) => bridgeColliders(b, i, b.position[1])),
     ...coastColliders(coast),
+    ...castleColliders(castle),
   ];
   const problems = checkMap(data, colliders, windows, terrainGrid);
   if (problems.length) throw new MapError(data.id, problems);
@@ -410,6 +415,7 @@ export function loadMap(raw: unknown, coarseness = 1): LoadedMap {
         return field[r * terrainGrid.cols + c] / 25;
       };
     })(),
+    castle,
     mood: data.mood,
     ambience: data.ambience,
     interactables: data.interactables.map<Interactable>((i) => ({ ...i, approach: i.approach ?? { x: i.x, z: i.z }, facing: i.facing ?? 0 })),

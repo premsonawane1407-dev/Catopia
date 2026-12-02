@@ -25,7 +25,7 @@ export const PIECE_NAMES = [
 export type PieceName = (typeof PIECE_NAMES)[number];
 
 /** Which pixel-art pattern a piece's surface gets. */
-export type SurfaceProfile = "plaster" | "woodwall" | "roof" | "wood" | "stone" | "brick" | "water" | "none";
+export type SurfaceProfile = "daub" | "plaster" | "woodwall" | "roof" | "wood" | "stone" | "brick" | "water" | "none";
 
 export interface Surface {
   profile: SurfaceProfile;

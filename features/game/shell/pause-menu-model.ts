@@ -49,6 +49,7 @@ export const PLACES: readonly Place[] = [
   { id: "fishing-shop", label: "Marlin's shop", arrive: { map: "fishing-shop", x: 0, z: 3.7, direction: 4 } },
   { id: "lighthouse-tower", label: "The lighthouse", arrive: { map: "lighthouse-tower", x: 0, z: 3.2, direction: 4 } },
   { id: "sea-cave", label: "The sea cave", arrive: { map: "sea-cave", x: 0, z: 9.2, direction: 4 } },
+  { id: "gloomwhisk-castle", label: "Gloomwhisk Castle", arrive: { map: "gloomwhisk-castle", x: 0, z: 41, direction: 4 } },
 ];
 
 /** The places to choose from while the cat is in `region`: every other place (going to where you already are would do nothing). */

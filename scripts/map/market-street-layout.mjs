@@ -285,6 +285,8 @@ j.interactables = [
   { id: "notice", x: -5.6, z: 0.9, radius: 0.9, label: "Read the notice", verb: "look", text: "A notice: \"Lost, one blue button. Ask at the paw-print shop.\" (Made up for this prototype square.)", approach: { x: -5.6, z: 1.8 } },
   { id: "terrace", x: 9.2, z: 3.6, radius: 1.0, label: "Curl up by the café", verb: "sleep", approach: { x: 9.2, z: 3.6 }, facing: 0 },
   // the way south: the coast path to Meowshore Beach (it leaves the lower level past the fence gate)
+  // the fork in the road beside the signpost: the old forest road leads, a long way on, to Gloomwhisk Castle
+  { id: "to-gloomwhisk", x: -4.4, z: 18.4, radius: 1.4, label: "Follow the old forest road to Gloomwhisk Castle", verb: "travel", travel: { map: "gloomwhisk-castle", x: 0, z: 41, direction: 4 }, approach: { x: -4.4, z: 18.4 } },
   { id: "to-meowshore", x: 1, z: 19.4, radius: 1.6, label: "Follow the coast path to Meowshore Beach", verb: "travel", travel: { map: "meowshore-beach", x: 37.4, z: 13.4, direction: 6 }, approach: { x: 1, z: 19.4 } },
 ];
 

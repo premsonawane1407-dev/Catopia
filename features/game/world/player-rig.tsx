@@ -21,6 +21,7 @@ import { CAT_FOCUS_RATIO, CAT_FRAME_PX, CAT_POSITION, type Vec3 } from "./stage-
 import type { CatVisual } from "./cat-sprite";
 import type { LoadedMap } from "./map/load-map";
 import { heightAt } from "./map/terrain";
+import { createDirector, stepDirector, trackClimb } from "../player/camera-director";
 
 /** Collision radius of the cat in sprite pixels (about half the width of its body). */
 export const CAT_RADIUS_PX = 8;
@@ -36,6 +37,8 @@ export interface PlayerDebug {
     direction: number;
     phase: number;
     camera: Follow;
+    /** The camera director's situation and the shot it is showing. */
+    shot: { situation: string; pitch: number; height: number; ahead: number; bias: { x: number; z: number }; tau: number };
     prompt: string | null;
     autoWalk: boolean;
     /** How far off the ground a hop has lifted the cat, in world units, and which emote is playing. */
@@ -92,6 +95,8 @@ export function PlayerRig(props: PlayerRigProps) {
   // A boat being rowed: its request, where it is, where it is moored, and what the hull may float over.
   const ride = useRef<{ request: RideRequest; boat: BoatState; moor: { x: number; z: number }; passable: Passable; stroke: number; strokes: number } | null>(null);
   const camLift = useRef<number | null>(null);
+  // The camera director: which shot the camera is showing (see player/camera-director.ts).
+  const director = useRef(createDirector());
   const lock = useRef(props.footLock);
   const lastPrompt = useRef<string | null>(null);
   const feet = useMemo(() => new Vector3(), []);
@@ -171,19 +176,22 @@ export function PlayerRig(props: PlayerRigProps) {
     }
 
     // The camera drifts after the cat (rigidly with reduced motion).
-    const want = followTarget({ x: out.x, z: out.z, vx: out.vx, vz: out.vz }, p.motion, map.camera.follow);
-    follow.current = follow.current ? stepFollow(follow.current, want, dt, p.motion) : want;
+    trackClimb(director.current, out.lift, out.airborne, dt);
+    const shot = stepDirector(director.current, { mode: out.mode, speaking: sim.current.caption !== null, fishing: Boolean(fx?.fishing.active), riding: ride.current !== null }, map.camera.zones, { x: out.x, z: out.z }, dt, p.motion);
+    const want = followTarget({ x: out.x, z: out.z, vx: out.vx, vz: out.vz }, p.motion, map.camera.follow, shot.ahead, shot.bias);
+    follow.current = follow.current ? stepFollow(follow.current, want, dt, p.motion, shot.tau) : want;
     const f = follow.current;
     // The camera rises and falls with the floor the cat is on (a terrace, a flight of stairs), a little behind it.
     camLift.current = camLift.current === null ? out.lift : camLift.current + (out.lift - camLift.current) * Math.min(1, dt * 3);
-    const pose = cameraPose([f.x, map.camera.target[1] + camLift.current, f.z + (map.camera.target[2] - CAT_POSITION[2])], map.camera.pitch, map.camera.distance);
+    const livePitch = map.camera.pitch + shot.pitch;
+    const pose = cameraPose([f.x, map.camera.target[1] + camLift.current + shot.height, f.z + (map.camera.target[2] - CAT_POSITION[2])], livePitch, map.camera.distance);
     camera.position.set(...pose.position);
     camera.lookAt(...pose.target);
 
     p.framing?.current?.position.set(f.x, camLift.current, f.z - CAT_POSITION[2]);
 
     // The sprite is drawn at whole screen pixels from the camera, so its own pixels never shimmer as it moves.
-    const pitch = (map.camera.pitch * Math.PI) / 180;
+    const pitch = (livePitch * Math.PI) / 180;
     const sx = Math.round((out.x + lock.current * out.lock.x - f.x) / p.deviceUnit) * p.deviceUnit;
     const sz = Math.round((out.z + lock.current * out.lock.z - f.z) / (p.deviceUnit / Math.sin(pitch))) * (p.deviceUnit / Math.sin(pitch));
     const visual = p.visual.current;
@@ -246,6 +254,7 @@ export function PlayerRig(props: PlayerRigProps) {
         direction: sim.current.anim.direction,
         phase: sim.current.anim.phase,
         camera: follow.current ?? { x: 0, z: 0 },
+        shot: { situation: director.current.situation, ...director.current.shown },
         prompt: sim.current.prompt?.id ?? null,
         autoWalk: sim.current.autoWalk !== null,
         lift: latest.current.visual.current?.lift ?? 0,

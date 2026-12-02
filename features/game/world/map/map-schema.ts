@@ -36,6 +36,23 @@ export const cameraSchema = z.strictObject({
   target: vec3,
   /** The area the camera's focus may move over. */
   follow: boundsSchema,
+  /** Parts of the world with their own framing, added to the situation's shot with soft edges (see player/camera-director.ts). */
+  zones: z
+    .array(
+      z.strictObject({
+        id: z.string().min(1),
+        rect: boundsSchema,
+        margin: num.min(0.5).max(12).optional(),
+        shot: z.strictObject({
+          pitch: num.min(-9).max(9).optional(),
+          height: num.min(-0.8).max(0.8).optional(),
+          ahead: num.min(-1).max(1.5).optional(),
+          tau: num.min(-0.2).max(1).optional(),
+          bias: z.strictObject({ x: num.min(-1.8).max(1.8).optional(), z: num.min(-1.8).max(1.8).optional() }).optional(),
+        }),
+      }),
+    )
+    .default([]),
 });
 
 const layer = z.enum(["world", "framing"]).optional();
@@ -246,6 +263,48 @@ export const npcSchema = z.strictObject({
 /** Something lying about to pick up (it is drawn as a small glinting thing, and has a matching "collect" interaction). */
 export const collectibleSchema = z.strictObject({ id: z.string().min(1), name: z.string().min(1).max(60), item: z.string().min(1), kind: z.enum(["shell", "starfish", "sanddollar", "seaglass", "pearl", "chest", "bottle"]), position: vec3, rotationY: num.default(0), coins: int.min(1).max(99).optional(), seed: int.default(1) });
 
+// ---------------------------------------------------------------- Gloomwhisk Castle: a gothic castle built in code (world/castle-geometry.ts)
+const xz = z.tuple([num, num]);
+/** A round tower: a tapering stone shaft with bands, slit windows that glow purple, and a roof (a spire, a plain cone, a taller needle, or a broken top with rubble). `position` is the middle of its foot. */
+export const castleTowerSchema = z.strictObject({ position: xz, radius: num.min(0.8).max(5), height: num.min(2).max(40), roof: z.enum(["spire", "cone", "needle", "broken"]).default("spire"), windows: int.min(0).max(14).default(5), ivy: num.min(0).max(1).default(0.4), seed: int });
+/** A stretch of wall along x or z (so `from` and `to` share an x or a z): a stone body with a walkway on top, merlons, and, if `broken`, a gap in it (a fraction of its length) with rubble. */
+export const castleWallSchema = z.strictObject({ from: xz, to: xz, height: num.min(1).max(12).default(5), thickness: num.min(0.5).max(3).default(1.2), battlements: z.boolean().default(true), broken: z.tuple([num.min(0).max(1), num.min(0).max(1)]).optional(), ivy: num.min(0).max(1).default(0.35), seed: int })
+  .refine((w) => w.from[0] === w.to[0] || w.from[1] === w.to[1], { message: "a wall runs along x or along z" });
+/** A great hall of the castle: a stone block with buttresses, tall pointed windows (glowing purple), a steep slate roof, a rose window in the gable and a pair of big wooden doors. It faces +z (the camera). `position` is the middle of its foot. */
+export const castleKeepSchema = z.strictObject({ position: xz, size: z.tuple([num.min(3).max(40), num.min(3).max(30)]), height: num.min(3).max(20), roofHeight: num.min(1).max(14).default(5), door: z.boolean().default(false), rows: int.min(1).max(4).default(2), ivy: num.min(0).max(1).default(0.35), seed: int });
+/** A gatehouse: two stone masses with turrets either side of an arched opening, double wooden doors standing open, a portcullis above and two banners. Faces +z. `position` is the middle of the opening, on the ground. */
+export const castleGateSchema = z.strictObject({ position: xz, opening: num.min(2).max(8).default(4), height: num.min(4).max(14).default(8), depth: num.min(2).max(8).default(4), seed: int });
+/** A small stone chapel with a bell tower and a purple window. Faces +z. */
+export const castleChapelSchema = z.strictObject({ position: xz, seed: int });
+/** A gravestone: a slab, a rounded stone or a cross, leaning a little. */
+export const gravestoneSchema = z.strictObject({ position: xz, kind: z.enum(["slab", "round", "cross"]).default("slab"), rotationY: num.default(0), lean: num.min(0).max(0.4).default(0.06), seed: int });
+/** A stone cat gargoyle crouched on a ledge: `y` is the height of the ledge above the ground. */
+export const gargoyleSchema = z.strictObject({ position: xz, y: num.min(0).max(24).default(0), rotationY: num.default(0), scale: num.min(0.4).max(3).default(1), seed: int });
+/** A dead tree: a twisted grey trunk and bare branches. */
+export const deadTreeSchema = z.strictObject({ position: xz, scale: num.min(0.4).max(3).default(1), seed: int });
+/** A stone brazier or chalice on a plinth with a flame in it (orange, or blue for the chalices at the great doors); it is solid and its flame is lit and unlit-by-the-scene so it blooms. */
+export const brazierSchema = z.strictObject({ position: xz, flame: z.enum(["orange", "blue"]).default("orange"), scale: num.min(0.5).max(2.5).default(1), seed: int });
+/** A detailed cottage (the art standard of the world, see docs/phase3/REALISM_AND_ART_PLAN.md): a stone footing, plastered and timber-framed walls, a tiled roof with eaves and a chimney, a door under a hood, shuttered windows with flower boxes, a lantern and a log pile. Faces +z. `position` is the middle of its foot. */
+export const cottageSchema = z.strictObject({ position: xz, size: z.tuple([num.min(3).max(9), num.min(3).max(8)]).default([5, 4]), height: num.min(2).max(5).default(3), roof: z.enum(["slate", "moss", "terracotta"]).default("slate"), ivy: num.min(0).max(1).default(0.5), seed: int });
+/** A stone balustrade along x or z: a rail on turned balusters between pillars with ball finials. */
+export const balustradeSchema = z.strictObject({ from: xz, to: xz, height: num.min(0.5).max(1.4).default(1) }).refine((b) => b.from[0] === b.to[0] || b.from[1] === b.to[1], { message: "a balustrade runs along x or along z" });
+/** A scatter of small things on the ground (not solid): fallen leaves, stones, grass tufts, cracks in the paving, moss and old scraps, spread over a disc. */
+export const scatterSchema = z.strictObject({ center: xz, radius: num.min(0.5).max(20), count: int.min(1).max(400), kinds: z.array(z.enum(["leaf", "stone", "tuft", "crack", "moss", "scrap"])).min(1), seed: int });
+export const castleSchema = z.strictObject({
+  towers: z.array(castleTowerSchema).default([]),
+  walls: z.array(castleWallSchema).default([]),
+  keeps: z.array(castleKeepSchema).default([]),
+  gates: z.array(castleGateSchema).default([]),
+  chapels: z.array(castleChapelSchema).default([]),
+  gravestones: z.array(gravestoneSchema).default([]),
+  gargoyles: z.array(gargoyleSchema).default([]),
+  deadTrees: z.array(deadTreeSchema).default([]),
+  braziers: z.array(brazierSchema).default([]),
+  cottages: z.array(cottageSchema).default([]),
+  balustrades: z.array(balustradeSchema).default([]),
+  scatter: z.array(scatterSchema).default([]),
+});
+
 export const buntingSchema = z.strictObject({ from: vec3, to: vec3, sag: num, flags: int.min(1).max(60), size: num.positive() });
 export const posterSchema = z.strictObject({ position: vec3, seed: int, rotationZ: num });
 
@@ -353,7 +412,9 @@ export const mapSchema = z.strictObject({
     posts: z.array(postSchema).default([]),
   }),
   /** How the place is lit: out in the open (the time of day), indoors (a warm room, lamplight) or in a cave (dark, with glowing things). */
-  mood: z.enum(["outdoor", "indoor", "cave"]).default("outdoor"),
+  mood: z.enum(["outdoor", "indoor", "cave", "moonlit"]).default("outdoor"),
+  /** A castle built in code (Gloomwhisk): towers, walls, halls, a gatehouse, a chapel, gravestones, gargoyles and dead trees (all optional). */
+  castle: castleSchema.default({ towers: [], walls: [], keeps: [], gates: [], chapels: [], gravestones: [], gargoyles: [], deadTrees: [], braziers: [], cottages: [], balustrades: [], scatter: [] }),
   /** What the place sounds like: how loud the sea, the wind and the gulls are (0 to 1), and the kind of room, if it is one. */
   ambience: z.strictObject({ sea: num.min(0).max(1).default(0), wind: num.min(0).max(1).default(0), gulls: num.min(0).max(1).default(0), room: z.enum(["none", "shop", "tower", "cave"]).default("none") }).default({ sea: 0, wind: 0, gulls: 0, room: "none" }),
   /** The seaside: piers, lighthouses, palms, small decorations, boats and animals (all optional). */
@@ -420,5 +481,18 @@ export type CreatureSpec = z.infer<typeof creatureSchema>;
 export type NpcSpec = z.infer<typeof npcSchema>;
 export type CollectibleSpec = z.infer<typeof collectibleSchema>;
 export type MapAction = z.infer<typeof actionSchema>;
+export type CastleData = z.infer<typeof castleSchema>;
+export type CastleTowerSpec = z.infer<typeof castleTowerSchema>;
+export type CastleWallSpec = z.infer<typeof castleWallSchema>;
+export type CastleKeepSpec = z.infer<typeof castleKeepSchema>;
+export type CastleGateSpec = z.infer<typeof castleGateSchema>;
+export type CastleChapelSpec = z.infer<typeof castleChapelSchema>;
+export type GravestoneSpec = z.infer<typeof gravestoneSchema>;
+export type GargoyleSpec = z.infer<typeof gargoyleSchema>;
+export type CottageSpec = z.infer<typeof cottageSchema>;
+export type BalustradeSpec = z.infer<typeof balustradeSchema>;
+export type ScatterSpec = z.infer<typeof scatterSchema>;
+export type BrazierSpec = z.infer<typeof brazierSchema>;
+export type DeadTreeSpec = z.infer<typeof deadTreeSchema>;
 export type CoastData = MapData["coast"];
 export type MapInteractable = z.infer<typeof interactableSchema>;

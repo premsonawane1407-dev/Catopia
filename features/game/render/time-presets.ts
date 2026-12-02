@@ -156,7 +156,7 @@ export function isTimeOfDay(value: string | null | undefined): value is TimeOfDa
 }
 
 /** How a place is lit apart from the sky: out in the open (the time of day, untouched), indoors, or in a cave. */
-export type Mood = "outdoor" | "indoor" | "cave";
+export type Mood = "outdoor" | "indoor" | "cave" | "moonlit";
 
 /**
  * Rewrites a look in place for a closed place. The time of day no longer matters under a roof, so a room is a warm, even dusk of
@@ -164,6 +164,32 @@ export type Mood = "outdoor" | "indoor" | "cave";
  */
 export function applyMood(look: TimePreset, mood: Mood): void {
   if (mood === "outdoor") return;
+  if (mood === "moonlit") {
+    // Gloomwhisk's outside: blue moonlight and a purple mist whatever the clock says, bright enough to see the way, with the windows aglow.
+    Object.assign(look, {
+      background: "#2a2250",
+      fogColor: "#3a2f66",
+      fogDensity: 0.024,
+      hemiSky: "#8da2e8",
+      hemiGround: "#4a3a6a",
+      hemiIntensity: 1.2,
+      sunColor: "#b4c4ff",
+      sunIntensity: 2.0,
+      sunPosition: [-6, 9, 5],
+      lanternColor: "#ffb45e",
+      lanternIntensity: 10,
+      windowColor: "#b98cff",
+      windowGlow: 2.6,
+      catGlow: 0.55,
+      bloomIntensity: 1.1,
+      bloomThreshold: 0.65,
+      vignette: 0.6,
+      saturation: 0.16,
+      contrast: 0.09,
+      fireflies: 1,
+    });
+    return;
+  }
   if (mood === "indoor") {
     Object.assign(look, {
       background: "#2a1c15",

@@ -28,7 +28,13 @@ const j = {
   id: "meowshore-beach",
   name: "Meowshore Beach",
   sample: true,
-  camera: { fov: 28, pitch: 34, distance: 14, catScreen: 0.115, target: [0, 0.9, -0.9], follow: R(-33, 37, -24, 17) },
+  camera: { fov: 28, pitch: 34, distance: 14, catScreen: 0.115, target: [0, 0.9, -0.9], follow: R(-33, 37, -24, 17),
+    // The camera looks out to sea from the end of the pier and the cliff lookout (see player/camera-director.ts).
+    zones: [
+      { id: "pier-end", rect: R(18.5, 25.5, -27, -16), margin: 2.5, shot: { pitch: 2, bias: { z: -0.9 } } },
+      { id: "lookout", rect: R(-38.5, -31.5, -1, 9), margin: 2.5, shot: { pitch: 3, height: 0.2, bias: { z: -0.5 } } },
+    ],
+  },
   walkBounds: R(-37, 41, -25.5, 20.5),
   spawn: { x: 37.4, z: 13.4, direction: 6 },
   // the sea is loud on the beach, the wind stronger up on the headland, the gulls call now and then

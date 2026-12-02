@@ -26,6 +26,7 @@ Community roadmap note: Phase 1 decisions are approved. `/community-preview` con
 
 ## Completed in this session
 
+- **Gloomwhisk Castle, stage 1 of many (2026-12-02): the outside only.** A new region (forest road, ravine and stone bridge, abandoned village, graveyard, chapel, two flights of steps up to the castle plateau, gatehouse, courtyard with a pool, great doors) with the castle built in code, a moonlit mood, and a way in from the village's south fork and the pause menu's Go to. Every room inside, the throne, ghosts, quests and the restoration are not built. Checks and gaps: `docs/phase3/DETAIL_PLAN.md`, "Gloomwhisk Castle, stage 1".
 - Read all five supplied project documents and inventoried the repository.
 - Created the implementation roadmap and baseline project documentation.
 - Stage 1 app shell, project instructions, environment template and local preview are present. Runtime and development packages are pinned in `package.json` and `package-lock.json`; the production build succeeds with Webpack. TypeScript check passes and lint has one image optimization warning.

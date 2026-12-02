@@ -22,6 +22,7 @@ import { SPRITE_LEAN, type Vec3 } from "./stage-constants";
 import type { LoadedMap } from "./map/load-map";
 import { Bunting, Ground, HangingSign, PropMeshes, Posters, StaticStreet } from "./street-props";
 import { WindowLights } from "./window-lights";
+import { CastleMeshes } from "./castle-meshes";
 import { Boats, CoastMeshes, Creatures, LighthouseBeams, NpcCats } from "./coast-meshes";
 import { thinCreatures, thinTrees } from "../quality/scene-detail";
 import { BoatWake } from "./boat-wake";
@@ -30,6 +31,8 @@ import { Collectibles } from "./play-meshes";
 
 /** The warm yellow of a firefly: the blue hour's window colour, whatever the hour. */
 const FIREFLY_COLOR = "#ffc46e";
+/** The drifting lights over Gloomwhisk are pale blue-violet motes, not warm fireflies. */
+const MOTE_COLOR = "#a9b8ff";
 
 export interface StageSceneProps {
   /** The area to build and play in; everything in the scene comes from it. */
@@ -83,6 +86,7 @@ export function StageScene({ map, assets, preset, tier, motion, unitsPerPx, devi
       <StaticStreet assets={assets} textures={textures} placements={map.worldPlacements} />
       <PropMeshes textures={textures} specs={worldProps} />
       <CoastMeshes textures={textures} coast={map.coast} focus={focus} />
+      <CastleMeshes textures={textures} castle={map.castle} focus={focus} />
       <Boats boats={map.coast.boats} textures={textures} fx={fx} />
       <Creatures creatures={creatures} fx={fx} />
       <Collectibles collectibles={map.coast.collectibles} collected={collected ?? []} textures={textures} />
@@ -104,7 +108,7 @@ export function StageScene({ map, assets, preset, tier, motion, unitsPerPx, devi
         <HangingSign key={i} position={s.position} kind={s.kind} motion={motion} />
       ))}
       <Posters posters={map.posters} />
-      <Particles scale={tier.particleScale} fireflySize={fireflySize} fireflyColor={FIREFLY_COLOR} look={preset} motion={motion} />
+      <Particles scale={tier.particleScale} fireflySize={fireflySize} fireflyColor={map.mood === "moonlit" ? MOTE_COLOR : FIREFLY_COLOR} look={preset} motion={motion} />
       <CatSprite visual={visual} textures={assets.cat} unitsPerPx={unitsPerPx} lean={SPRITE_LEAN} pitchDeg={map.camera.pitch} look={preset} castShadow={tier.shadows} />
       <PlayerRig map={map} fx={fx} hub={hub} visual={visual} unitsPerPx={unitsPerPx} deviceUnit={deviceUnit} focus={focus} framing={framing} motion={motion} footLock={footLock} onPrompt={onPrompt} onCaption={onCaption} onTravel={onTravel} onAction={onAction} debugRef={debugRef} />
       {greybox && <GreyboxOverlay map={map} />}

@@ -4,12 +4,12 @@
 // lets the pieces be merged into a handful of meshes.
 import { MeshStandardMaterial, NearestFilter, type Texture } from "three";
 import type { SurfaceProfile } from "../world/pieces";
-import { TEXELS_PER_UNIT, TILE_PX, makeBrickDetail, makePlasterDetail, makeRoofDetail, makeStoneDetail, makeWoodDetail } from "./pixel-textures";
+import { DETAIL_PX, TEXELS_PER_UNIT, makeBrickDetail, makePlasterDetail, makeRoofDetail, makeStoneDetail, makeWoodDetail } from "./pixel-textures";
 
 /** Shared uniforms: set `.strength.value` to 0 to switch the surface detail off. */
 export const surfaceUniforms = {
   strength: { value: 1 },
-  texelScale: { value: TEXELS_PER_UNIT / TILE_PX },
+  texelScale: { value: TEXELS_PER_UNIT / DETAIL_PX },
   /** Height of the stone plinth along the foot of the walls. */
   plinth: { value: 0.3 },
 };
@@ -47,6 +47,7 @@ function profileTextures(profile: SurfaceProfile, d: SurfaceTextures): { a?: Tex
     case "woodwall": return { a: d.wood, b: d.stone };
     case "roof": return { a: d.roof };
     case "wood": return { a: d.wood };
+    case "daub": return { a: d.plaster };
     case "stone": return { a: d.stone };
     case "brick": return { a: d.brick };
     default: return {};

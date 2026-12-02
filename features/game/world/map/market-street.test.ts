@@ -121,11 +121,10 @@ describe("what the street's data says", () => {
       expect(i.approach).toBeDefined();
       expect(i.facing).toBeGreaterThanOrEqual(0);
     }
-    expect(M.interactables.map((i) => i.id)).toEqual(["fountain", "bench", "flowers", "notice", "terrace", "to-meowshore"]);
-    // The way south is a way out to the beach, and the only one.
+    expect(M.interactables.map((i) => i.id)).toEqual(["fountain", "bench", "flowers", "notice", "terrace", "to-gloomwhisk", "to-meowshore"]);
+    // The way south forks: the coast path to the beach, and the old forest road to Gloomwhisk Castle.
     const out = M.interactables.filter((i) => i.verb === "travel");
-    expect(out).toHaveLength(1);
-    expect(out[0].travel).toMatchObject({ map: "meowshore-beach" });
+    expect(out.map((i) => i.travel?.map).sort()).toEqual(["gloomwhisk-castle", "meowshore-beach"]);
   });
 });
 

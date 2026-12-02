@@ -13,6 +13,16 @@ export function lcg(start: number): () => number {
 
 export class PartList {
   private readonly parts: BufferGeometry[] = [];
+  /** The height of the ground the parts being added stand on (written into each vertex as `ground` when `trackGround` is set). */
+  ground = 0;
+
+  constructor(private readonly trackGround = false) {}
+
+  private tag(geometry: BufferGeometry): void {
+    if (!this.trackGround) return;
+    const count = geometry.getAttribute("position").count;
+    geometry.setAttribute("ground", new Float32BufferAttribute(new Float32Array(count).fill(this.ground), 1));
+  }
 
   add(source: BufferGeometry, color: string | Color, matrix?: Matrix4): void {
     // The primitives mix indexed and plain triangle lists; merging needs them all the same.
@@ -27,6 +37,7 @@ export class PartList {
       colors[i * 3 + 2] = c.b;
     }
     geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
+    this.tag(geometry);
     this.parts.push(geometry);
   }
 
@@ -34,6 +45,7 @@ export class PartList {
   addBaked(source: BufferGeometry, matrix?: Matrix4): void {
     const geometry = source.clone();
     if (matrix) geometry.applyMatrix4(matrix);
+    this.tag(geometry);
     this.parts.push(geometry);
   }
 

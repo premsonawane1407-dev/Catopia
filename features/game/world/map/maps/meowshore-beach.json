@@ -18,7 +18,42 @@
       "maxX": 37,
       "minZ": -24,
       "maxZ": 17
-    }
+    },
+    "zones": [
+      {
+        "id": "pier-end",
+        "rect": {
+          "minX": 18.5,
+          "maxX": 25.5,
+          "minZ": -27,
+          "maxZ": -16
+        },
+        "margin": 2.5,
+        "shot": {
+          "pitch": 2,
+          "bias": {
+            "z": -0.9
+          }
+        }
+      },
+      {
+        "id": "lookout",
+        "rect": {
+          "minX": -38.5,
+          "maxX": -31.5,
+          "minZ": -1,
+          "maxZ": 9
+        },
+        "margin": 2.5,
+        "shot": {
+          "pitch": 3,
+          "height": 0.2,
+          "bias": {
+            "z": -0.5
+          }
+        }
+      }
+    ]
   },
   "terrain": {
     "size": [
@@ -5976,6 +6011,17 @@
     ]
   },
   "mood": "outdoor",
+  "castle": {
+    "towers": [],
+    "walls": [],
+    "keeps": [],
+    "gates": [],
+    "chapels": [],
+    "gravestones": [],
+    "gargoyles": [],
+    "deadTrees": [],
+    "braziers": []
+  },
   "ambience": {
     "sea": 1,
     "wind": 0.5,

@@ -54,183 +54,233 @@ export function dataTexture(size: number, seed: number, srgb: boolean, paint: (s
   return t;
 }
 
-/** Rows of staggered bricks. Detail maps are multipliers: mid-grey (about 128) leaves a surface unchanged. */
-export function makeBrickDetail(seed = 5): DataTexture {
-  return dataTexture(TILE_PX, seed, false, (set, rand) => {
-    const bw = 16;
-    const bh = 8;
-    for (let row = 0; row < TILE_PX / bh; row++) {
-      const off = (row % 2) * (bw / 2);
-      for (let col = 0; col < TILE_PX / bw; col++) {
-        const tone = 124 + Math.floor((rand() - 0.5) * 38);
-        const warm = Math.floor((rand() - 0.5) * 14);
-        for (let y = 0; y < bh; y++) {
-          for (let x = 0; x < bw; x++) {
-            let r = tone + warm + 8;
-            let g = tone;
-            let b = tone - warm - 10;
-            if (y === bh - 1 || x === bw - 1) {
-              r = g = b = 76;
-            } else {
-              if (y === 0) { r += 16; g += 16; b += 16; }
-              if (y === bh - 2) { r -= 14; g -= 14; b -= 14; }
-              if (x === 0) { r += 8; g += 8; b += 8; }
-              if (rand() < 0.07) {
-                const d = (rand() - 0.5) * 28;
-                r += d; g += d; b += d;
-              }
-            }
-            set(col * bw + off + x, row * bh + y, r, g, b);
-          }
-        }
-      }
-    }
-  });
-}
+/** The size of the surface detail maps (brick, stone, plaster, wood, roof): 128 texels square, which at 42 texels a unit repeats every three units, so the pattern is hard to spot. */
+export const DETAIL_PX = 128;
 
-/** Irregular rectangular stone blocks, for plinths and stone work. */
-export function makeStoneDetail(seed = 9): DataTexture {
-  return dataTexture(TILE_PX, seed, false, (set, rand) => {
-    const heights = [12, 14, 10, 16, 12];
+/** Shades a base colour by `k` (1 leaves it alone), rounding to whole levels so the pixels stay crisp. */
+const shade = (c: readonly [number, number, number], k: number): [number, number, number] => [Math.round(c[0] * k), Math.round(c[1] * k), Math.round(c[2] * k)];
+
+/**
+ * Courses of blocks, the pattern behind both brick and stone. Each course has its own height and its blocks their own widths (`widthOf`); every
+ * block has its own tone, a lit top and left edge and a shaded bottom and right edge, a recessed mortar line, grain, and now and then a chipped
+ * corner, a hairline crack, a darker or paler block (a replacement stone), or damp, mossy mortar near the foot of the tile.
+ */
+function blockDetail(size: number, seed: number, heights: readonly number[], widthOf: (rand: () => number) => number, tint: readonly [number, number, number]): DataTexture {
+  return dataTexture(size, seed, false, (set, rand) => {
     let y0 = 0;
-    for (const h of heights) {
-      const w1 = 16 + Math.floor(rand() * 10);
-      const w2 = 16 + Math.floor(rand() * 10);
-      const widths = [w1, w2, TILE_PX - w1 - w2];
-      let x0 = Math.floor(rand() * 8);
-      for (const w of widths) {
-        const tone = 122 + Math.floor((rand() - 0.5) * 30);
-        const cool = Math.floor((rand() - 0.5) * 10);
+    heights.forEach((h, row) => {
+      let x0 = Math.floor(rand() * 10) - 10;
+      while (x0 < size) {
+        const w = Math.min(widthOf(rand), size + 20 - x0);
+        const odd = rand();
+        // One block in nine is a darker, older stone and one in nine a paler, newer one.
+        const tone = (odd < 0.11 ? 92 : odd > 0.89 ? 152 : 124) + (rand() - 0.5) * 30;
+        const warm = (rand() - 0.5) * 12;
+        const base: [number, number, number] = [tone + warm + tint[0], tone + tint[1], tone - warm + tint[2]];
+        const chip = rand() < 0.3;
+        const chipAt = [rand() < 0.5 ? 1 : w - 3, rand() < 0.5 ? 1 : h - 3];
+        const crackX = rand() < 0.2 ? 3 + Math.floor(rand() * (w - 6)) : -1;
         for (let y = 0; y < h; y++) {
           for (let x = 0; x < w; x++) {
-            let r = tone;
-            let g = tone;
-            let b = tone + cool;
-            if (y === h - 1 || x === w - 1) {
-              r = g = b = 70;
-            } else {
-              if (y === 0 || x === 0) { r += 14; g += 14; b += 14; }
-              if (y === h - 2 || x === w - 2) { r -= 14; g -= 14; b -= 14; }
-              if (rand() < 0.1) {
-                const d = (rand() - 0.5) * 22;
-                r += d; g += d; b += d;
-              }
+            let k = 1;
+            const mortar = y >= h - 2 || x >= w - 2;
+            if (mortar) {
+              // The mortar line is dark and recessed, darker still under the block and mossy near the bottom of the tile.
+              const m = y >= h - 1 || x >= w - 1 ? 52 : 70;
+              const damp = row > heights.length - 3 && rand() < 0.4;
+              set(x0 + x, y0 + y, damp ? m * 0.8 : m, damp ? m * 1.05 : m, damp ? m * 0.7 : m);
+              continue;
             }
-            set(x0 + x, y0 + y, r, g, b);
+            if (y === 0) k *= 1.2;
+            else if (y === 1) k *= 1.1;
+            if (x === 0) k *= 1.12;
+            if (y === h - 3) k *= 0.9;
+            if (x === w - 3) k *= 0.93;
+            // The block is a little darker toward its foot, as if water had run down it.
+            k *= 1 - 0.1 * (y / h);
+            if (rand() < 0.12) k *= 1 + (rand() - 0.5) * 0.24;
+            if (chip && x >= chipAt[0] && x < chipAt[0] + 3 && y >= chipAt[1] && y < chipAt[1] + 3) k *= 0.62;
+            if (x === crackX && y > 2 && y < h - 4 && rand() < 0.85) k *= 0.55;
+            const c = shade(base, k);
+            set(x0 + x, y0 + y, c[0], c[1], c[2]);
           }
         }
         x0 += w;
       }
       y0 += h;
-    }
+    });
   });
 }
 
-/** Stucco: fine speckle, a few hairline cracks and faint weathering streaks. */
+/** Courses of bricks, 16 by 8 texels each, with the odd dark or pale brick, chips and cracks. */
+export function makeBrickDetail(seed = 5): DataTexture {
+  return blockDetail(DETAIL_PX, seed, Array.from({ length: DETAIL_PX / 8 }, () => 8), (rand) => 16 - (rand() < 0.15 ? 4 : 0) + (rand() < 0.15 ? 4 : 0), [8, 0, -6]);
+}
+
+/** Irregular blocks of dressed stone, in courses of different heights and blocks of different lengths. */
+export function makeStoneDetail(seed = 9): DataTexture {
+  return blockDetail(DETAIL_PX, seed, [18, 14, 20, 16, 12, 18, 14, 16], (rand) => 22 + Math.floor(rand() * 22), [0, 0, 3]);
+}
+
+/**
+ * Plaster: a fine speckle, soft blotches of lighter and darker, long streaks and water stains, branching cracks, and a few places where the
+ * plaster has come away and the stone under it shows.
+ */
 export function makePlasterDetail(seed = 3): DataTexture {
-  return dataTexture(TILE_PX, seed, false, (set, rand) => {
-    for (let y = 0; y < TILE_PX; y++) {
-      for (let x = 0; x < TILE_PX; x++) {
-        let v = 128;
-        if (rand() < 0.14) v += (rand() - 0.5) * 22;
-        set(x, y, v + 2, v, v - 2);
-      }
+  const size = DETAIL_PX;
+  const under = makeStoneDetail(seed + 40);
+  const underData = under.image.data as Uint8ClampedArray;
+  return dataTexture(size, seed, false, (set, rand) => {
+    const v = new Float32Array(size * size).fill(128);
+    const at = (x: number, y: number) => (((y % size) + size) % size) * size + (((x % size) + size) % size);
+    for (let i = 0; i < size * size; i++) if (rand() < 0.16) v[i] += (rand() - 0.5) * 20;
+    // Big soft blotches: rounded patches a few texels to a dozen across.
+    for (let b = 0; b < 46; b++) {
+      const bx = Math.floor(rand() * size);
+      const by = Math.floor(rand() * size);
+      const r = 2 + Math.floor(rand() * 7);
+      const d = (rand() - 0.5) * 24;
+      for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r) v[at(bx + x, by + y)] += d * (1 - Math.hypot(x, y) / (r + 1));
     }
-    // Soft 2x2 blotches.
-    for (let i = 0; i < 26; i++) {
-      const bx = Math.floor(rand() * TILE_PX);
-      const by = Math.floor(rand() * TILE_PX);
-      const d = (rand() - 0.5) * 18;
-      for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) set(bx + x, by + y, 128 + d, 128 + d, 128 + d);
+    // Streaks and water stains running down: darker at the top, fading as they go.
+    for (let s = 0; s < 14; s++) {
+      const x = Math.floor(rand() * size);
+      const y0 = Math.floor(rand() * size);
+      const len = 14 + Math.floor(rand() * 40);
+      const wide = rand() < 0.4 ? 2 : 1;
+      for (let k = 0; k < len; k++) for (let w = 0; w < wide; w++) v[at(x + w, y0 + k)] -= 22 * (1 - k / len);
     }
-    // Hairline cracks.
-    for (let c = 0; c < 3; c++) {
-      let x = Math.floor(rand() * TILE_PX);
-      let y = Math.floor(rand() * TILE_PX);
-      const len = 5 + Math.floor(rand() * 9);
+    // Branching cracks.
+    const crack = (x: number, y: number, len: number, depth: number) => {
       for (let k = 0; k < len; k++) {
-        set(x, y, 96, 94, 92);
-        x += rand() < 0.5 ? 0 : rand() < 0.5 ? 1 : -1;
+        v[at(x, y)] = 78;
+        x += rand() < 0.4 ? 0 : rand() < 0.5 ? 1 : -1;
         y += 1;
+        if (depth < 2 && rand() < 0.07) crack(x, y, Math.floor(len * 0.5), depth + 1);
       }
-    }
-    // Weathering streaks running down the wall.
-    for (let s = 0; s < 6; s++) {
-      const x = Math.floor(rand() * TILE_PX);
-      const y0 = Math.floor(rand() * TILE_PX);
-      const len = 8 + Math.floor(rand() * 18);
-      for (let k = 0; k < len; k++) set(x, y0 + k, 112, 110, 108);
-    }
-  });
-}
-
-/** Vertical planks with gaps, grain, knots and nail heads. */
-export function makeWoodDetail(seed = 7): DataTexture {
-  return dataTexture(TILE_PX, seed, false, (set, rand) => {
-    const pw = 8;
-    for (let p = 0; p < TILE_PX / pw; p++) {
-      const tone = 128 + Math.floor((rand() - 0.5) * 30);
-      const warm = Math.floor((rand() - 0.5) * 12);
-      for (let y = 0; y < TILE_PX; y++) {
-        for (let x = 0; x < pw; x++) {
-          let r = tone + warm + 8;
-          let g = tone;
-          let b = tone - warm - 12;
-          if (x === 0) { r = g = b = 78; }
-          else if (x === 1) { r += 10; g += 10; b += 10; }
-          else if (x === pw - 1) { r -= 10; g -= 10; b -= 10; }
-          set(p * pw + x, y, r, g, b);
+    };
+    for (let c = 0; c < 4; c++) crack(Math.floor(rand() * size), Math.floor(rand() * size), 14 + Math.floor(rand() * 20), 0);
+    // Patches where the plaster has fallen away: ragged-edged, with the stone showing through and a lighter lip of plaster round them.
+    const patches: { x: number; y: number; w: number; h: number }[] = [];
+    for (let p = 0; p < 4; p++) patches.push({ x: Math.floor(rand() * size), y: Math.floor(rand() * size), w: 12 + Math.floor(rand() * 14), h: 8 + Math.floor(rand() * 10) });
+    const inPatch = new Set<number>();
+    for (const p of patches) {
+      for (let y = -2; y <= p.h + 1; y++) {
+        for (let x = -2; x <= p.w + 1; x++) {
+          const edgeX = Math.min(x, p.w - 1 - x);
+          const edgeY = Math.min(y, p.h - 1 - y);
+          const e = Math.min(edgeX, edgeY);
+          if (e >= 0 && (e > 1 || rand() < 0.65)) inPatch.add(at(p.x + x, p.y + y));
+          else if (e >= -1 && e < 0) v[at(p.x + x, p.y + y)] = 150;
         }
       }
-      // Grain streaks.
-      for (let g = 0; g < 7; g++) {
-        const gx = p * pw + 2 + Math.floor(rand() * (pw - 3));
-        const gy = Math.floor(rand() * TILE_PX);
-        const len = 4 + Math.floor(rand() * 14);
-        for (let k = 0; k < len; k++) set(gx, gy + k, tone - 18 + warm + 8, tone - 18, tone - 30 - warm);
+    }
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const i = y * size + x;
+        if (inPatch.has(i)) {
+          // The stone under it: read from the stone pattern, a touch darker and cooler.
+          const j = ((size - 1 - y) * size + x) * 4;
+          set(x, y, underData[j] * 0.82, underData[j + 1] * 0.82, underData[j + 2] * 0.88);
+        } else {
+          const t = Math.max(60, Math.min(190, v[i]));
+          set(x, y, t + 3, t, t - 3);
+        }
       }
-      // A knot on some planks.
-      if (rand() < 0.45) {
-        const kx = p * pw + 3 + Math.floor(rand() * 3);
-        const ky = 6 + Math.floor(rand() * (TILE_PX - 12));
-        for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) set(kx + x, ky + y, tone - 38, tone - 44, tone - 56);
-        set(kx, ky, tone - 56, tone - 62, tone - 74);
-      }
-      // Nail heads at the top and bottom.
-      set(p * pw + 3, 3, 64, 62, 66);
-      set(p * pw + 4, 3, 64, 62, 66);
-      set(p * pw + 3, TILE_PX - 4, 64, 62, 66);
-      set(p * pw + 4, TILE_PX - 4, 64, 62, 66);
     }
   });
 }
 
-/** Staggered rows of scalloped roof tiles with the odd moss patch. */
+/** Vertical planks with long wavy grain, knots with rings, nail heads, split ends, worn edges and the odd bleached or dark board. */
+export function makeWoodDetail(seed = 7): DataTexture {
+  const size = DETAIL_PX;
+  return dataTexture(size, seed, false, (set, rand) => {
+    const pw = 8;
+    for (let p = 0; p < size / pw; p++) {
+      const odd = rand();
+      const tone = (odd < 0.12 ? 98 : odd > 0.88 ? 150 : 128) + (rand() - 0.5) * 26;
+      const warm = (rand() - 0.5) * 12;
+      const phase = rand() * 6;
+      const knots: { y: number; x: number }[] = rand() < 0.5 ? [{ x: 2 + Math.floor(rand() * 4), y: 10 + Math.floor(rand() * (size - 20)) }] : [];
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < pw; x++) {
+          let k = 1;
+          // Long wavy grain: lines that bend slowly along the board, darker and lighter bands.
+          const wave = Math.sin(y * 0.09 + phase + x * 0.9) + Math.sin(y * 0.031 + x * 1.7 + phase * 2) * 0.6;
+          k *= 1 + 0.07 * wave;
+          if (x === 0) k *= 0.58;
+          else if (x === 1) k *= 1.1;
+          else if (x === pw - 1) k *= 0.88;
+          // Worn, lighter edges at the ends of the board, and a split in some.
+          if (y < 2 || y > size - 3) k *= 0.8;
+          for (const kn of knots) {
+            const d = Math.hypot(x - kn.x, (y - kn.y) * 0.8);
+            if (d < 1.6) k *= 0.45;
+            else if (d < 2.6) k *= 0.72;
+            else if (d < 3.4 && (Math.round(d * 2) % 2 === 0)) k *= 0.9;
+          }
+          if (rand() < 0.06) k *= 1 + (rand() - 0.5) * 0.2;
+          set(p * pw + x, y, (tone + warm + 8) * k, tone * k, (tone - warm - 12) * k);
+        }
+      }
+      // Nail heads, top, middle and bottom, and a split now and then.
+      for (const ny of [3, size / 2, size - 4]) {
+        set(p * pw + 3, ny, 62, 60, 66);
+        set(p * pw + 4, ny, 62, 60, 66);
+        set(p * pw + 3, ny + 1, 90, 86, 92);
+      }
+      if (rand() < 0.25) {
+        const sx = p * pw + 2 + Math.floor(rand() * 4);
+        const sy = Math.floor(rand() * (size - 20));
+        for (let k = 0; k < 10 + Math.floor(rand() * 10); k++) set(sx, sy + k, 54, 48, 44);
+      }
+    }
+  });
+}
+
+/**
+ * Rows of roof tiles, 10 by 9 texels, each with a lit upper edge, a shaded and scalloped lower edge and its own tone; some tiles are darker with age,
+ * some mossy, some chipped at the corner and a few have slipped to leave a dark gap.
+ */
 export function makeRoofDetail(seed = 11): DataTexture {
-  return dataTexture(TILE_PX, seed, false, (set, rand) => {
-    const tw = 8;
+  const size = DETAIL_PX;
+  return dataTexture(size, seed, false, (set, rand) => {
     const th = 8;
-    for (let row = 0; row < TILE_PX / th; row++) {
-      const off = (row % 2) * (tw / 2);
-      for (let col = 0; col < TILE_PX / tw; col++) {
-        const tone = 128 + Math.floor((rand() - 0.5) * 34);
-        const moss = rand() < 0.07;
+    for (let row = 0; row < size / th; row++) {
+      let x0 = (row % 2) * 5 - 10;
+      while (x0 < size) {
+        const tw = 10;
+        const odd = rand();
+        const tone = (odd < 0.14 ? 96 : odd > 0.9 ? 150 : 126) + (rand() - 0.5) * 24;
+        const moss = rand() < 0.1;
+        const chipX = rand() < 0.14 ? (rand() < 0.5 ? 0 : tw - 3) : -1;
+        const slipped = rand() < 0.03;
         for (let y = 0; y < th; y++) {
           for (let x = 0; x < tw; x++) {
-            let r = tone;
-            let g = tone;
-            let b = tone;
-            if (moss) { r -= 14; g += 8; b -= 16; }
-            if (y === 0) { r += 18; g += 18; b += 18; }
-            else if (y === th - 2) { r -= 16; g -= 16; b -= 16; }
-            else if (y === th - 1) { r -= 46; g -= 46; b -= 46; }
-            // Scalloped lower corners.
-            if (y >= th - 2 && (x === 0 || x === tw - 1)) { r -= 14; g -= 14; b -= 14; }
-            if (x === tw - 1) { r -= 18; g -= 18; b -= 18; }
-            if (rand() < 0.05) { const d = (rand() - 0.5) * 20; r += d; g += d; b += d; }
-            set(col * tw + off + x, row * th + y, r, g, b);
+            let k = 1;
+            if (slipped && y > 1) {
+              set(x0 + x, row * th + y, 40, 38, 44);
+              continue;
+            }
+            if (y === 0) k *= 1.22;
+            else if (y === 1) k *= 1.08;
+            else if (y === th - 3) k *= 0.92;
+            else if (y === th - 2) k *= 0.76;
+            else if (y === th - 1) k *= 0.46;
+            // Scalloped lower corners: the bottom corners of each tile are rounded.
+            if (y >= th - 2 && (x === 0 || x === tw - 1)) k *= 0.6;
+            if (x === 0) k *= 1.1;
+            if (x === tw - 1) k *= 0.62;
+            if (chipX >= 0 && x >= chipX && x < chipX + 3 && y >= th - 4) k *= 0.5;
+            if (rand() < 0.06) k *= 1 + (rand() - 0.5) * 0.2;
+            let r = tone * k;
+            let g = tone * k;
+            let b = tone * k;
+            if (moss && y > 2) { r *= 0.8; g *= 1.06; b *= 0.72; }
+            set(x0 + x, row * th + y, r, g, b);
           }
         }
+        x0 += tw;
       }
     }
   });

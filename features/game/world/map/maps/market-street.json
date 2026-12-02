@@ -6559,6 +6559,24 @@
       "facing": 0
     },
     {
+      "id": "to-gloomwhisk",
+      "x": -4.4,
+      "z": 18.4,
+      "radius": 1.4,
+      "label": "Follow the old forest road to Gloomwhisk Castle",
+      "verb": "travel",
+      "travel": {
+        "map": "gloomwhisk-castle",
+        "x": 0,
+        "z": 41,
+        "direction": 4
+      },
+      "approach": {
+        "x": -4.4,
+        "z": 18.4
+      }
+    },
+    {
       "id": "to-meowshore",
       "x": 1,
       "z": 19.4,

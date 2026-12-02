@@ -6,11 +6,12 @@ import meowshore from "./maps/meowshore-beach.json";
 import fishingShop from "./maps/fishing-shop.json";
 import lighthouseTower from "./maps/lighthouse-tower.json";
 import seaCave from "./maps/sea-cave.json";
+import gloomwhisk from "./maps/gloomwhisk-castle.json";
 
 /** The region the game opens on. */
 export const START_REGION = "market-street";
 
-const SOURCES: Record<string, unknown> = { "market-street": street, "meowshore-beach": meowshore, "fishing-shop": fishingShop, "lighthouse-tower": lighthouseTower, "sea-cave": seaCave };
+const SOURCES: Record<string, unknown> = { "market-street": street, "meowshore-beach": meowshore, "fishing-shop": fishingShop, "lighthouse-tower": lighthouseTower, "sea-cave": seaCave, "gloomwhisk-castle": gloomwhisk };
 const loaded = new Map<string, LoadedMap>();
 
 

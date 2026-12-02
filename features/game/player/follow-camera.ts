@@ -15,16 +15,21 @@ export const LOOK_AHEAD_MAX = 0.45;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-export function followTarget(cat: { x: number; z: number; vx: number; vz: number }, smooth: boolean, bounds: Bounds): Follow {
-  const lead = smooth ? LOOK_AHEAD_SECONDS : 0;
-  const lx = clamp(cat.vx * lead, -LOOK_AHEAD_MAX, LOOK_AHEAD_MAX);
-  const lz = clamp(cat.vz * lead, -LOOK_AHEAD_MAX, LOOK_AHEAD_MAX);
-  return { x: clamp(cat.x + lx, bounds.minX, bounds.maxX), z: clamp(cat.z + lz, bounds.minZ, bounds.maxZ) };
+/**
+ * Where the camera aims: ahead of the cat by the look-ahead (scaled by `ahead`, 1 is the plain amount) and moved by `bias` (the camera
+ * director's framing, in world units), kept inside the area where there is something to see.
+ */
+export function followTarget(cat: { x: number; z: number; vx: number; vz: number }, smooth: boolean, bounds: Bounds, ahead = 1, bias: { x: number; z: number } = { x: 0, z: 0 }): Follow {
+  const lead = smooth ? LOOK_AHEAD_SECONDS * ahead : 0;
+  const max = LOOK_AHEAD_MAX * Math.max(ahead, 1);
+  const lx = clamp(cat.vx * lead, -max, max);
+  const lz = clamp(cat.vz * lead, -max, max);
+  return { x: clamp(cat.x + lx + bias.x, bounds.minX, bounds.maxX), z: clamp(cat.z + lz + bias.z, bounds.minZ, bounds.maxZ) };
 }
 
 /** Moves the camera toward its target. Frame-rate independent. */
-export function stepFollow(f: Follow, target: Follow, dt: number, smooth: boolean): Follow {
+export function stepFollow(f: Follow, target: Follow, dt: number, smooth: boolean, tau = FOLLOW_TAU): Follow {
   if (!smooth) return { x: target.x, z: target.z };
-  const k = 1 - Math.exp(-dt / FOLLOW_TAU);
+  const k = 1 - Math.exp(-dt / tau);
   return { x: f.x + (target.x - f.x) * k, z: f.z + (target.z - f.z) * k };
 }
