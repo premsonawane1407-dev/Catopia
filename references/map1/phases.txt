@@ -1,0 +1,151 @@
+# PAWSFIELD — PHASE 1: PRODUCTION FOUNDATION
+
+You are working on Pawsfield, an existing third-person 3D action-adventure game built using a custom Three.js engine.
+
+The intended direction is a near-photorealistic dark fantasy action game inspired by the combat quality, responsiveness, camera presentation and cinematic feel of Devil May Cry 5. Do not copy copyrighted characters, designs, animations or assets.
+
+The protagonist is an anthropomorphic cat. Combat combines sword attacks, feline movement and supernatural relic abilities. The game must contain absolutely no ice abilities or ice-based combat mechanics.
+
+## Your first responsibility: inspect, do not rebuild
+
+Before changing any code:
+
+1. Inspect the complete existing project.
+2. Identify its framework, Three.js version, dependencies and build process.
+3. Inspect all source files, existing scenes, models, textures and systems.
+4. Identify what works, what is incomplete, what is broken and what is missing.
+5. Run the project and record any errors.
+6. Preserve existing working features and assets.
+7. Do not replace the existing engine or rewrite the entire application.
+8. Do not install unnecessary dependencies.
+
+Create PROJECT_AUDIT.md containing your findings.
+
+## Phase 1 objectives
+
+### A. Technical architecture
+Document the existing architecture and propose a maintainable structure for:
+
+- Core game state
+- Rendering
+- Character control
+- Animation
+- Combat
+- Physics
+- Camera
+- Enemy AI
+- Interactions
+- Inventory
+- Relic abilities
+- Audio
+- Cinematics
+- World management
+- Saving and loading
+
+Do not implement all these systems in Phase 1. Define their responsibilities and interfaces.
+
+### B. Art direction
+Create ART_BIBLE.md.
+
+Define the game's near-photorealistic dark fantasy art direction, including:
+
+- Character proportions and fur
+- Materials and PBR workflow
+- Architecture
+- Vegetation
+- Lighting
+- Environment atmosphere
+- Colour palette
+- Camera presentation
+- Visual effects
+
+### C. Character specification
+Create CHARACTER_SPECIFICATION.md for the anthropomorphic feline protagonist.
+
+Specify the skeleton, facial controls, tail rig, ear controls, paws, digitigrade legs, clothing, weapon attachment points and animation requirements.
+
+### D. Asset pipeline
+Establish a reliable Blender-to-GLB-to-Three.js workflow.
+
+Use GLB/glTF as the standard runtime format.
+
+Document:
+- Export conventions
+- Scale and orientation
+- Material compatibility
+- Animation naming
+- Texture formats
+- Model compression
+- Texture compression
+- Asset loading and unloading
+- Validation
+
+### E. Asset management
+Create ASSET_REGISTER.md and ASSET_LICENSES.md.
+
+Every downloaded asset must have a source URL and a verified license. Never assume a free asset is commercially usable without checking its license.
+
+### F. Agent workflow
+Create project-specific Claude Code skills under .claude/skills/ for:
+
+- Three.js game architecture
+- Character rigging
+- Animation engineering
+- Action combat design
+- Environment art direction
+- Cinematic design
+- Asset pipeline
+- Performance auditing
+- Asset license auditing
+
+Each skill should contain a useful SKILL.md and project-specific instructions. Do not install unreviewed external skills automatically.
+
+### G. Technical test scene
+Build a minimal test scene using the existing engine.
+
+It must demonstrate:
+- A ground surface
+- A stone wall
+- PBR materials
+- Environment lighting
+- Directional shadows
+- A loaded GLB character placeholder
+- A loaded weapon
+- At least one working animation
+- Third-person camera
+- Successful asset loading
+
+This is a technical validation scene, not a finished level.
+
+## Engineering rules
+
+- Use TypeScript if it is already part of the project or can be adopted without breaking the current setup.
+- Follow existing conventions where possible.
+- Keep modules independent.
+- Avoid giant monolithic files.
+- Do not duplicate existing systems.
+- Use reusable components.
+- Include error handling.
+- Profile rendering performance.
+- Avoid excessive post-processing.
+- Keep the project runnable after every significant change.
+- Never fake a completed feature using a static image or placeholder when actual functionality is required.
+
+## Final report
+
+At the end, provide:
+
+1. Existing project audit.
+2. Files created and modified.
+3. Dependencies added and reasons.
+4. Technical architecture.
+5. Asset pipeline instructions.
+6. Agent skills created.
+7. Test scene implementation.
+8. Performance findings.
+9. Remaining issues.
+10. A clear recommendation for Phase 2.
+
+Do not begin Phase 2 until the Phase 1 test scene works and the foundation is documented.
+
+Work incrementally. Verify every major change by running the project. Do not claim that a system works unless you have actually tested it.

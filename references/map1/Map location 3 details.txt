@@ -1,0 +1,832 @@
+Pawsfield — AAA-style game development roadmap
+My recommendation is to build Pawsfield as a cinematic, third-person action-adventure game with DMC5-inspired combat, rather than trying to build the entire open world immediately.
+
+The target is:
+- Near-photorealistic environments, materials, lighting and character presentation.
+- An expressive anthropomorphic cat protagonist with believable fur, facial expressions, ears and tail movement.
+- Fast, responsive sword-and-claw combat, supernatural relic abilities and stylish combos.
+- Explorative regions, hidden rooms, artifacts, mysteries, quests and memorable boss battles.
+- Cinematic introductions, boss transitions, environmental storytelling and dramatic camera work.
+One important reality check: AAA quality does not come from collecting hundreds of assets. It comes from a consistent art direction, excellent animation, strong lighting, responsive combat, sound design, detailed environments and careful optimization. Free assets can help considerably, but the protagonist, combat animations and important story characters will probably need custom work.
+1. Development phases
+I would divide the project into these ten phases. Each phase should produce something playable or verifiably usable before the next begins.
+Phase 1 — Production foundation
+Start here
+
+Define the technical direction, art bible, project structure, asset pipeline, animation pipeline, combat architecture and first playable milestone.
+
+Phase 2 — Protagonist and character pipeline
+
+Final cat model, anatomy, fur, materials, rig, facial rig, tail rig, clothing, weapon attachments and movement animations.
+
+Phase 3 — Movement, camera and exploration
+
+Third-person controller, camera, lock-on, jumping, climbing, dodging, ledges, interactions, collision and exploration.
+
+Phase 4 — Combat foundation
+
+Sword and claw combat, attack chains, hit detection, enemy reactions, launchers, aerial combos, dodge, parry, finishers and style ranking.
+
+Phase 5 — Relic powers and progression
+
+Fire, lightning, shadow, nature, water and astral powers; unlock conditions, skill trees, relic collection and ability combinations. No ice abilities.
+
+Phase 6 — Enemies and boss framework
+
+Enemy behaviours, combat encounters, elite enemies, boss phases, attack telegraphs, arenas and cinematic boss introductions.
+
+Phase 7 — World and environment production
+
+Build the regions, palace, village, forest, beach, underground areas, interiors, landmarks, paths, secrets and environmental storytelling.
+
+Phase 8 — Story, quests and cinematics
+
+Narrative, dialogue, NPCs, quests, artifact mysteries, cutscenes, camera choreography and story progression.
+
+Phase 9 — Audio, effects and polish
+
+Music, combat sounds, footsteps, ambience, voice, particles, impact effects, UI, accessibility and performance.
+
+Phase 10 — Optimization and release
+
+Profiling, loading, streaming, save systems, quality settings, testing, bug fixing, packaging and release preparation.
+
+The first major milestone should not be the whole castle or the whole map. It should be a polished 5–10 minute vertical slice: one playable protagonist, one detailed environment, two enemy types, a small combat move set, two relic abilities and one mini-boss. That is the proof that the game can achieve its intended quality.
+2. Technical direction: keep the existing Three.js project for now
+The latest project setup I have is Custom Engine / Three.js. I would not throw that away just because the goal has become more ambitious.
+
+My recommendation is to keep the existing project and first prove that it can deliver the visual and gameplay quality you want. Three.js has the building blocks for a sophisticated browser-based 3D game: glTF character and environment loading, animation mixing, physics integrations and post-processing. 
+threejs.org+3
+
+
+However, I want to be honest about the target: matching the visual fidelity and production scale of DMC5 in a browser-based Three.js game is a very difficult goal. Three.js does not provide the same integrated AAA production pipeline as Unreal Engine 5. You will need to build or integrate more systems yourself.
+
+Keep Three.js for the first vertical slice. If the quality ceiling or performance becomes a serious problem, make an informed engine decision using that prototype—not a guess.
+Recommended core technology
+Purpose	Recommended tool
+Game engine	Three.js
+Programming	TypeScript
+Build tool	Vite
+3D modelling	Blender
+Character rigging	Blender; evaluate AccuRIG
+Animation editing	Blender
+Physics and collision	Rapier
+3D model format	GLB / glTF
+Model optimization	glTF Transform
+Cinematic timelines	Theatre.js or a custom timeline
+Post-processing	postprocessing
+Version control	Git + GitHub
+Code editor / AI	VS Code + Claude Code
+Image editing / textures	Krita or GIMP
+Audio editing	Audacity
+
+Useful documentation and repositories:
+- Three.js documentation — engine API and examples.
+- Three.js GitHub — engine source and examples.
+- Vite — development and build tooling.
+- TypeScript — type-safe game code.
+- Rapier physics — physics, collision queries and rigid bodies. 
+  Rapier
+- Three.js postprocessing — bloom, depth of field, color grading, ambient occlusion and other effects. Use effects carefully; too much bloom and blur can make the game look worse. 
+  postprocessing+1
+- Theatre.js — visual timeline authoring for cinematic sequences. 
+  Theatre.js
+- Blender manual — modelling, rigging, animation and materials. 
+  docs.blender.org+1
+- glTF Transform — optimize GLB files, geometry and textures. 
+  GitHub
+One important choice: use plain Three.js if your current game is already built around it. Do not add React Three Fiber just because it is popular; it is a React renderer for Three.js, not a requirement for a game. 
+GitHub+1
+
+3. Asset libraries and resources
+These are the libraries I would use as the starting asset pool. They are not all intended to provide the final character or final environment. The goal is to use high-quality scanned materials and props where appropriate, then build a consistent world around them.
+A. Realistic textures, materials, HDRIs and environmental assets
+
+
+
+
+
+
+
+
+
+
+Poly Haven
+
+CC0
+ Photorealistic PBR textures, HDRIs and 3D models. Excellent for stone, wood, ground, metal, rocks and realistic lighting environments. 
+Poly Haven
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ambientCG
+
+CC0
+ PBR materials for castle walls, floors, cobblestone streets, sand, wood, rust and concrete. Its published license permits commercial use and redistribution as part of a game. 
+ambientCG Docs
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Poly Haven Models
+
+CC0
+ Use for realistic environmental props and set dressing.
+
+
+
+
+
+
+
+
+
+
+
+
+
+BlenderKit
+
+A searchable Blender asset library. Check each asset's license and whether it is free before using it.
+
+
+
+B. Game-ready models, props, architecture and vegetation
+
+
+
+
+
+
+
+
+
+
+Quaternius
+
+Free options
+ Modular buildings, fantasy props, weapons, creatures, vegetation and animation packs. Some packs are stylized or low-poly, so use them selectively. Its current license allows free personal and commercial use, but prohibits standalone asset redistribution; check individual packs and license terms. 
+Free Game Assets+1
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Kenney Assets
+
+CC0 assets
+ Useful for prototyping, props, UI, placeholder environments and gameplay testing. Many assets are intentionally simple, so do not use them as the main photorealistic art source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+Sketchfab
+
+Search for downloadable models such as gothic statues, medieval furniture, ruins and architecture. Filter for downloadable assets and inspect the exact license on each model.
+
+
+
+
+
+
+
+
+
+
+
+
+
+itch.io — Free 3D assets
+
+A large collection of free 3D asset packs. Filter for 3D, free, fantasy, medieval, gothic and modular. Check the individual license and quality. 
+itch.io+1
+
+
+
+
+C. Character creation, rigging and animation
+
+
+
+
+
+
+
+
+
+
+Blender
+
+Your main tool for building the protagonist, sculpting the face, creating fur, rigging the tail, making clothing, animating attacks and exporting GLB.
+
+
+
+
+
+
+
+
+
+
+
+
+
+AccuRIG
+
+Can help with humanoid character rigging. A cat protagonist has non-standard anatomy, a tail and digitigrade legs, so expect manual rig corrections. 
+Reallusion
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Mixamo
+
+Useful for temporary humanoid locomotion and animation experiments. It is not a complete solution for a feline combat character: retargeting, paws, tail, digitigrade movement and custom sword attacks need special attention.
+
+
+
+
+
+
+
+
+
+
+
+
+
+Cascadeur
+
+Useful for refining jumps, impacts, weight, falls and action poses. Important limitation: its free plan is non-commercial and exports only .casc; check the current plan before relying on it for a shipped game. 
+cascadeur.com
+
+
+
+
+My recommendation for the protagonist: do not build the final anthropomorphic cat by assembling random free cat models. The face, body proportions, ears, paws, tail, rig and animation must look like they belong to one character. Create or commission one custom base character in Blender, then build all the clothing and weapons around that rig.
+D. Audio, music and effects
+- Freesound — footsteps, wind, doors, impacts, creatures and environmental sound. Check each recording's license and attribution requirements.
+- OpenGameArt — music, sound effects, textures and game art. Check each asset's license.
+- Sonniss Game Audio — free game-audio bundles from past GDC collections; read the included license.
+- Audacity — edit and clean sound effects.
+- LMMS — music production.
+For Pawsfield, sound should be designed as separate layers: footsteps, clothing movement, weapon swishes, blade impacts, enemy reactions, relic activation, environmental ambience and music. Do not rely on one generic sword sound for every attack.
+4. GitHub repositories and libraries to use
+These are the repositories I would shortlist for the actual game. You do not need to install every library immediately.
+Repository	What it will do in Pawsfield
+Three.js	Rendering, scene graph, cameras and animation
+Rapier	Physics and collision
+Postprocessing	Screen-space effects and cinematic image treatment
+glTF Transform	Model and texture optimization
+Theatre.js	Cinematic timelines
+Howler.js	Audio playback and sound management
+Zustand	Game state management, if the existing architecture needs it
+Vitest	Unit testing
+Playwright	Browser-based testing
+
+Do not copy complete systems from these repositories into your game. Use their APIs and examples, understand the licenses, and integrate only the parts you actually need.
+
+5. Agent skills and AI development resources
+Since you use Claude to help develop Pawsfield, I recommend creating a small collection of project-specific skills.
+
+An Agent Skill is a folder containing a SKILL.md file with instructions and optional supporting resources. Claude Code can discover project skills in .claude/skills/. The format is also an open standard, so the skills can be reused with compatible agents. 
+Claude Platform Docs+1
+
+
+Useful resources:
+- Claude Code documentation
+- Claude Agent Skills documentation
+- Anthropic's official skills repository
+- Agent Skills open standard
+- Skills.sh — discover community-built agent skills. Review the instructions and source code before installing; a skill is executable guidance from an external author, not automatically trustworthy. 
+  Skills+1
+Skills I recommend creating for Pawsfield
+threejs-game-architect
+
+Understands the existing engine, code structure, rendering systems and architectural conventions.
+
+
+character-artist-and-rigger
+
+Defines the anthropomorphic cat's anatomy, rig, facial controls, tail and export requirements.
+
+
+game-animation-engineer
+
+Handles animation clips, blending, transitions, attack events, root motion and animation debugging.
+
+
+action-combat-designer
+
+Designs responsive DMC-inspired combos, hit detection, enemy reactions, lock-on and style ranking.
+
+
+environment-art-director
+
+Maintains Pawsfield's realistic gothic-fantasy art direction and environment consistency.
+
+
+cinematic-sequence-designer
+
+Creates cutscene timelines, camera movements, boss introductions and scripted sequences.
+
+
+game-asset-pipeline
+
+Checks GLB assets, scale, materials, texture resolution, rig compatibility, compression and naming.
+
+
+game-performance-auditor
+
+Checks draw calls, GPU and CPU load, memory, texture sizes, loading and frame rate.
+
+
+asset-license-auditor
+
+Records asset sources, licenses, attribution and usage restrictions.
+
+
+
+A suggested project layout:
+Pawsfield/
+├── .claude/
+│   ├── CLAUDE.md
+│   └── skills/
+│       ├── threejs-game-architect/
+│       │   └── SKILL.md
+│       ├── character-artist-and-rigger/
+│       │   └── SKILL.md
+│       ├── game-animation-engineer/
+│       │   └── SKILL.md
+│       ├── action-combat-designer/
+│       │   └── SKILL.md
+│       ├── environment-art-director/
+│       │   └── SKILL.md
+│       ├── cinematic-sequence-designer/
+│       │   └── SKILL.md
+│       ├── game-asset-pipeline/
+│       │   └── SKILL.md
+│       ├── game-performance-auditor/
+│       │   └── SKILL.md
+│       └── asset-license-auditor/
+│           └── SKILL.md
+├── public/
+│   └── assets/
+├── docs/
+│   ├── GAME_DESIGN_DOCUMENT.md
+│   ├── ART_BIBLE.md
+│   ├── TECHNICAL_ARCHITECTURE.md
+│   ├── ASSET_REGISTER.md
+│   ├── ANIMATION_SPECIFICATION.md
+│   └── ROADMAP.md
+├── src/
+│   ├── core/
+│   ├── rendering/
+│   ├── characters/
+│   ├── animation/
+│   ├── combat/
+│   ├── enemies/
+│   ├── camera/
+│   ├── physics/
+│   ├── interaction/
+│   ├── audio/
+│   ├── cinematics/
+│   ├── world/
+│   ├── ui/
+│   └── systems/
+└── ASSET_LICENSES.md
+
+
+This is a proposed target structure, not an instruction to blindly reorganize your existing project. Claude should inspect the actual repository first and adapt the structure to what already exists.
+
+6. Phase 1 — Production foundation (detailed plan)
+Your immediate priority
+Objective: Prepare the project so that every character, environment, animation, combat mechanic and cinematic can be developed without repeatedly rebuilding the underlying architecture.
+
+I would spend approximately 1–2 weeks on this phase for a solo developer using AI assistance, depending on how much of the existing project needs to be repaired. This is a planning estimate, not a guaranteed completion time.
+Step 1 — Audit the existing game
+Do not start by generating new environments.
+
+First, ask Claude to inspect the entire existing Pawsfield repository.
+
+It must identify:
+- Current engine and Three.js version.
+- Framework, build tools and package versions.
+- Existing scene and camera implementation.
+- Player movement and input system.
+- Current map and region structure.
+- Existing character and environment models.
+- Asset loading and file organization.
+- Existing shaders, materials and lighting.
+- Existing interactions and game systems.
+- Any broken, duplicated or unused code.
+- Performance problems and browser compatibility issues.
+Deliverable: PROJECT_AUDIT.md
+
+The report should separate existing working systems, incomplete systems, broken systems and missing systems.
+
+Important: Claude must not delete or replace working code just because it wants to create a cleaner architecture.
+Step 2 — Lock the visual direction
+Create a proper visual reference document before producing models.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+19
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I would establish these rules:
+Element	Visual direction
+Characters	Realistic anatomy, detailed fur, expressive faces
+Architecture	Gothic, medieval, believable construction
+Materials	PBR stone, aged wood, leather, metal and fabric
+Lighting	Cinematic, physically plausible light and shadow
+Environment	Dense but readable, with strong silhouettes
+Effects	Controlled magic, particles, smoke, sparks and energy
+Camera	Third-person cinematic framing
+Colour	Dark fantasy, warm interiors, dramatic outdoor lighting
+
+Create ART_BIBLE.md.
+
+It should contain:
+- Character proportions.
+- Fur and skin appearance.
+- Armour and clothing material references.
+- Environment material references.
+- Lighting rules.
+- Colour palette.
+- Camera language.
+- Effects style.
+- Examples of what the game should and should not look like.
+My opinion: do not mix low-poly buildings with realistic scanned materials and expect the result to look photorealistic. Asset consistency is more important than the number of assets.
+Step 3 — Create the protagonist's technical specification
+Do not immediately build all the character animations.
+
+First establish the model and rig requirements.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+11
+
+
+
+
+
+
+
+
+
+
+
+The character specification should include:
+
+Body
+- Anthropomorphic feline anatomy.
+- Athletic proportions.
+- Digitigrade legs.
+- Large expressive ears.
+- Long flexible tail.
+- Dexterous paws.
+- Detailed fur and facial features.
+Rig
+- Full body skeleton.
+- Separate tail bones.
+- Ear controls.
+- Facial bones or shape keys.
+- Eye and eyelid controls.
+- Jaw and mouth controls.
+- Weapon attachment points.
+- Hand/paw controls.
+- Foot IK controls.
+Attachments
+- Aetherfang sword.
+- Arc Gauntlet.
+- Relic attachment point.
+- Clothing and accessories.
+Deliverable: CHARACTER_SPECIFICATION.md
+
+The final model should be exported as a GLB with a documented skeleton and animation naming convention.
+Step 4 — Define the rendering and asset pipeline
+This is particularly important because your game uses Three.js.
+
+Establish a pipeline like this:
+Blender
+
+Create models, rigs, animations and materials
+
+
+GLB / glTF export
+
+Standardized models, materials and animation clips
+
+
+glTF Transform
+
+Compress and optimize models and textures
+
+
+Three.js asset loader
+
+Load models, animations and materials into the game
+
+
+Playable Pawsfield scene
+
+Rendered, animated and interactive game content
+
+
+The pipeline should support:
+- GLB loading and unloading.
+- Animation clips and skeletons.
+- PBR material compatibility.
+- Texture compression.
+- Model compression.
+- Asset naming conventions.
+- Asset validation.
+- Error handling for missing assets.
+- Reusable model instances.
+- License tracking.
+Three.js's GLTFLoader supports multiple glTF extensions, including compressed geometry and texture formats, so the loader should be configured for the formats you choose rather than treating every GLB as an unoptimized file. 
+Three.js Docs+1
+
+Step 5 — Define the core gameplay architecture
+Phase 1 should specify how systems communicate, not implement every gameplay feature.
+
+I recommend these major systems:
+System	Responsibility
+GameState	Current gameplay state and transitions
+InputManager	Keyboard, mouse and controller input
+PlayerController	Character movement
+CameraController	Third-person camera and lock-on
+AnimationController	Animation state and blending
+CombatManager	Attacks, combos and damage
+AbilityManager	Relic abilities and energy
+EnemyManager	Enemy spawning and encounters
+InteractionManager	Collecting and examining objects
+InventoryManager	Artifacts and collectibles
+QuestManager	Objectives and progression
+AudioManager	Music, sound effects and ambience
+CinematicManager	Cutscenes and scripted sequences
+SaveManager	Saving and loading progress
+
+A crucial architectural rule: the combat system should not directly control the rendering system, and the camera should not directly decide whether an attack deals damage.
+
+Keep systems independent, with clear interfaces and events.
+Step 6 — Establish performance targets
+This matters because detailed fur, realistic materials, large environments and cinematic effects can become very expensive in a browser.
+
+Use these as initial targets, not guarantees:
+Metric	Initial target
+Frame rate	60 FPS target
+Frame budget	16.7 ms
+Main playable character	1
+Simultaneous normal enemies	3–8 initially
+Texture resolution	1K–2K for most assets
+Large hero textures	2K–4K when justified
+Scene loading	Progressive, not all at once
+Rendering	Scalable quality settings
+
+Profile on the actual target hardware. Do not assume that a scene performing well on a development PC will perform well on every player's device.
+
+Create three quality settings:
+- Low: reduced shadows, effects and texture resolution.
+- Medium: balanced lighting, shadows and effects.
+- High: highest supported texture, shadow and post-processing quality.
+Step 7 — Build the asset management system
+Create a single asset register.
+
+Example:
+Asset	Source	License	Format	Status
+Castle stone wall	ambientCG	CC0	PBR	Approved
+Forest ground	Poly Haven	CC0	PBR	Approved
+Sword model	Custom Blender	Original	GLB	Pending
+Main cat character	Custom Blender	Original	GLB	Pending
+Footstep sound	Freesound	Verify	WAV	Pending
+
+Every asset should have:
+- Original source URL.
+- Author.
+- License.
+- Attribution requirement.
+- Download date.
+- Original filename.
+- Modified filename.
+- Whether modification was made.
+Never assume that something is free simply because a download button says free.
+Step 8 — Build a tiny technical test scene
+At the end of Phase 1, create a small test environment. It does not need to be a finished game level.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+12
+
+
+
+
+
+
+
+
+
+
+
+It should contain:
+1. One ground surface.
+2. One stone wall.
+3. One realistic material.
+4. One HDRI or environment lighting setup.
+5. One directional light.
+6. One shadow-casting object.
+7. One imported GLB character placeholder.
+8. One imported weapon.
+9. One animation test.
+10. A working third-person camera.
+This test proves that the complete pipeline—from Blender to a playable Three.js scene—actually works.
+
+Do not spend time building a huge environment before this succeeds.
+
+7. Phase 1 completion checklist
+Phase 1 progress
+0%
+
+
+
+0 of 12 completed
+[ ] Existing project audited without destroying working features
+[ ] Project audit document created
+[ ] Art Bible approved
+[ ] Character specification completed
+[ ] Technical architecture documented
+[ ] Asset directory and naming standards established
+[ ] GLB import and animation pipeline working
+[ ] Texture and model optimization tested
+[ ] Asset license register created
+[ ] Basic performance profiling available
+[ ] Playable technical test scene working
+[ ] Claude project skills and project instructions created
+
+Phase 1 is complete only when the test scene works. Having documents, folders and installed libraries alone does not count as completion.
+
+8. What comes immediately after Phase 1?
+The next phases should be executed in this order:
+Phase	Main output	Completion milestone
+2. Character production	Final cat model, rig, materials, face and tail	Character looks and moves convincingly
+3. Movement and camera	Movement, jump, dodge, lock-on and traversal	Exploration feels responsive
+4. Combat	Sword, claws, combo system, hit reactions	One satisfying combat encounter
+5. Relic abilities	Fire and lightning first, then other powers	Abilities integrate with combos
+6. Enemy and boss AI	Enemies, boss framework, attack phases	First cinematic mini-boss fight
+7. Environment production	Village, forest, castle and other regions	Connected explorable world
+8. Story and cinematics	Quests, artifacts, mysteries and cutscenes	First complete story chapter
+9. Audio and polish	Music, sound, VFX, UI and animation polish	Finished vertical slice
+10. Optimization and release	Profiling, saving, testing and packaging	Stable playable release
+
+I would actually allow environment production to overlap with character and combat development once the asset pipeline is stable. But don't allow world-building to delay the first playable combat prototype.
+
+9. My recommended first development target
+Pawsfield — First Vertical Slice
+
+
+
+
+
+
+
+
+xboxplay.games
+
+
+One small, polished combat arena near the castle.
+
+The player controls the anthropomorphic cat protagonist.
+
+Content:
+- One detailed character with realistic fur and clothing.
+- Aetherfang sword and Arc Gauntlet.
+- Three light attacks and two heavy attacks.
+- One launcher and one aerial combo.
+- Dodge and counter.
+- Fire and lightning abilities.
+- One standard enemy.
+- One armoured enemy.
+- One mini-boss.
+- Health, relic energy and style rank.
+- One cinematic boss introduction.
+- Environmental lighting, particles, sound and impact effects.
+Success condition: A player can fight for five minutes, experiment with different combinations, understand the combat and enjoy the experience without it feeling like a basic demo.
