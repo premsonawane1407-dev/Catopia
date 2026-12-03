@@ -213,6 +213,26 @@ Pinned at         : 84f9bcb4bea1f7a28d57fe7f0af78f7f9c3dc467
 
 
 =====================================================================
+E. PHYSICS (1) - added 2026-12-02 with @react-three/rapier
+=====================================================================
+
+27. r3f-physics
+    Source      : EnzeD/r3f-skills
+    Pinned at   : 4a11805f097396fb0b893172efd1e359e8051f92
+    Description : Add Rapier rigid bodies, colliders, forces, sensors, and
+                  joints to React Three Fiber; version-matched to React 19 /
+                  Fiber 9 / Rapier. Fills the physics gap the note above
+                  deliberately left open, now that the project scope needs it.
+    Install     : npx skills add EnzeD/r3f-skills --skill r3f-physics
+
+    Two sibling repos (Impertio-Studio/Three.js-Claude-Skill-Package,
+    nonaxanon/r3f-skills) were reviewed and NOT installed: the first
+    substantially duplicates the Three.js collection above, the second is
+    majority unauthored stubs. See docs/INSTALLED_SKILLS.md's "AAA setup
+    pass" section for the full reasoning.
+
+
+=====================================================================
 D. INSTALL EVERYTHING THIRD-PARTY (23 skills), COPY-PASTE
 =====================================================================
 

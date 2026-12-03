@@ -4,6 +4,18 @@
 
 Catopia is a cozy, artistic community world dedicated to real cats around a campus and its neighborhood. Preserve the indie-game visual direction: warm cream, sage, muted forest green, terracotta, readable typography, organic details and restrained motion. Avoid generic SaaS layouts.
 
+## Working as a specialist team
+
+Game and 3D work spans several disciplines (architecture, rendering, animation, physics, performance, QA)
+that pull in different directions if treated as one undifferentiated task. Reach for the matching
+`.agents/skills/` entry for the discipline a change actually touches (`catopia-3d-world-builder`,
+`feline-animation`/`animal-biomechanics`, `catopia-performance-budgets`, `catopia-game-qa`,
+`catopia-game-debugging`, the `threejs-*`/`r3f-*` collection) rather than solving a specialized problem
+from general knowledge alone — see `docs/INSTALLED_SKILLS.md` for the full inventory. Two rules this adds
+on top of the ones already below: avoid adding a dependency when the project's own existing tools already
+cover the need, and measure a performance claim (see `catopia-performance-budgets`) rather than asserting
+it feels fine.
+
 ## Engineering
 
 - Use TypeScript and keep features modular.

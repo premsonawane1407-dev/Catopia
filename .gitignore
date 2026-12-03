@@ -18,3 +18,7 @@ Thumbs.db
 
 # Long source recordings stay out of git (GitHub rejects files over 100 MB); the web-sized cuts live in public/audio
 assets/source-audio/
+
+# Cloned engineering-reference repositories (read-only reference material, not project source; re-clone with
+# scripts/setup-dev-resources.mjs if needed, never commit a third party's own repo/history/license into ours)
+dev-resources/
