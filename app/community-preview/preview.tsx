@@ -209,7 +209,7 @@ function PlaysScreen({ liked, toggleLiked, likeClip }: { liked: string[]; toggle
     const observer = new ResizeObserver(([entry]) => {
       if (!entry) return;
       const compact = window.matchMedia("(max-width: 760px)").matches;
-      setFrameBounds({ width: Math.max(180, entry.contentRect.width - (compact ? 54 : 112)), height: Math.max(240, entry.contentRect.height - 8) });
+      setFrameBounds({ width: Math.max(180, entry.contentRect.width - (compact ? 0 : 112)), height: Math.max(240, entry.contentRect.height - 8) });
     });
     observer.observe(scroller);
     return () => observer.disconnect();
