@@ -22,3 +22,8 @@ assets/source-audio/
 # Cloned engineering-reference repositories (read-only reference material, not project source; re-clone with
 # scripts/setup-dev-resources.mjs if needed, never commit a third party's own repo/history/license into ours)
 dev-resources/
+
+# A saved copy of a chat page (a browser "save as" of a conversation, with its _files folder). It carries a login token and
+# account identifiers, and the page's own front-end files belong to someone else. Never commit it.
+references/map1/big map 1.html
+references/map1/big map 1_files/
