@@ -21,9 +21,15 @@ An area of the game is one JSON document. `features/game/world/map/` checks it, 
 
 Beyond the schema (types, ranges, known piece names, house rows with one letter per column): a spawn outside the walkable area or inside something solid; an interaction whose spot is outside the walkable area or inside something solid, a repeated interaction id, a "look" with no text; a watcher in a window that does not exist; pieces or lamps off the terrain; a walkable area past the terrain; two colliders with one id. A bad map fails on load with a readable list and never half-loads.
 
+## Ways between places (updated 2026-12-03)
+
+An interaction of `verb: "travel"` carries `travel: { map, x, z, direction, walk? }`: the region it leads to and where the cat arrives, facing `direction` (0 to 7). Without `walk` the cat has to press the button at the interaction's spot (the pause menu's "Go to" is the other way, and it is still there). With `walk`, a radius in world units that must be above zero (the schema refuses anything else), the way is **walked through**: the cat is taken the moment it is inside that radius of the interaction's spot and moving toward it. It is not taken when it stands still, walks away, or passes outside the radius, and the button still works as well.
+
+Arriving through a walked way shuts that way until the cat has stepped out of its radius (a cat that lands inside it is not sent straight back), and the cat walks on `WALK_IN_DISTANCE` (1.4 units) into the new place by itself, as a person steps through a door. `LoadedMap.spawn.walkIn` is true then; a place reached by the button or the menu does neither. `player/walk-through.test.ts` (12 tests) checks the rule on its own; `world/map/world-walk.test.ts` (22 tests) checks it on the real maps: every way is walked through and leads to a real place, every place can be walked to from the start and back, each arrival lands on ground the cat can walk to from that place's own start, walking straight at each of the eight ways takes the cat through, arriving never bounces it, walking past the shop door does not take it in, and the village's south gate and the castle road are open. The ways are written in the layout scripts (`scripts/map/*.mjs`) and the maps are rebuilt from them.
+
 ## What it does not cover yet
 
-Per-cell terrain materials (the ground is one tiled surface); triggers and doors that move the player to another map (scene transitions); a day/night clock stored in the map (the clock lives in the shell and applies to any map); a second map to prove the format (the tests load a tiny second map, but no second area exists).
+A day/night clock stored in the map (the clock lives in the shell and applies to any map). (Earlier versions of this page also listed per-cell terrain materials, scene transitions and a second map as missing: the ground is now a grid of surfaces painted by `terrain.paint`, the ways between places are above, and the world has seven maps.)
 
 ## How it was checked
 

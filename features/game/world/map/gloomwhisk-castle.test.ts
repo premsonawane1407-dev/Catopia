@@ -208,11 +208,11 @@ describe("the art standard: the cottage, the balustrade and the things on the gr
 
 describe("the way in and the way back", () => {
   it("leads from the fork in the village road to the foot of the forest road, and back", () => {
-    const street = regionMap("market-street");
+    const street = regionMap("pawsfield");
     const out = street.interactables.find((i) => i.id === "to-gloomwhisk")!;
     expect(out.travel).toMatchObject({ map: "gloomwhisk-castle", x: map.spawn.x, z: map.spawn.z });
     const back = map.interactables.find((i) => i.id === "from-forest")!;
-    expect(back.travel).toMatchObject({ map: "market-street" });
+    expect(back.travel).toMatchObject({ map: "pawsfield" });
     const t = back.travel!;
     expect(isClear({ x: t.x, z: t.z }, RADIUS, street.colliders, street.walkBounds, heightAt(street.terrainGrid, t.x, t.z))).toBe(true);
     expect(isClear({ x: map.spawn.x, z: map.spawn.z }, RADIUS, map.colliders, map.walkBounds, heightAt(map.terrainGrid, map.spawn.x, map.spawn.z))).toBe(true);

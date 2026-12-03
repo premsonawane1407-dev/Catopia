@@ -5,6 +5,7 @@
 import { useEffect, useMemo } from "react";
 import { BufferGeometry, DoubleSide, MeshBasicMaterial, type Material } from "three";
 import { ROOF_WEATHERING, STONE_WEATHERING, WOOD_WEATHERING, weather, type Weathering } from "../render/weathering";
+import { Chunked } from "./chunked";
 import { createSurfaceMaterial, type SurfaceTextures } from "../render/surface-material";
 import { buildCastleGeometries } from "./castle-geometry";
 import { hasCastle, type CastleSpecs } from "./map/castle";
@@ -67,12 +68,12 @@ export function CastleMeshes({ textures, castle, focus }: { textures: SurfaceTex
   const has = (g: BufferGeometry) => Boolean(g.getAttribute("position"));
   return (
     <group>
-      {has(geometries.stone) && <mesh geometry={geometries.stone} material={materials.stone} castShadow receiveShadow />}
-      {has(geometries.slate) && <mesh geometry={geometries.slate} material={materials.slate} castShadow receiveShadow />}
-      {has(geometries.plaster) && <mesh geometry={geometries.plaster} material={materials.plaster} castShadow receiveShadow />}
-      {has(geometries.wood) && <mesh geometry={geometries.wood} material={materials.wood} castShadow receiveShadow />}
-      {has(geometries.plain) && <mesh geometry={geometries.plain} material={materials.plain} castShadow receiveShadow />}
-      {has(geometries.glow) && <mesh geometry={geometries.glow} material={materials.glow} />}
+      {has(geometries.stone) && <Chunked geometry={geometries.stone} material={materials.stone} castShadow receiveShadow />}
+      {has(geometries.slate) && <Chunked geometry={geometries.slate} material={materials.slate} castShadow receiveShadow />}
+      {has(geometries.plaster) && <Chunked geometry={geometries.plaster} material={materials.plaster} castShadow receiveShadow />}
+      {has(geometries.wood) && <Chunked geometry={geometries.wood} material={materials.wood} castShadow receiveShadow />}
+      {has(geometries.plain) && <Chunked geometry={geometries.plain} material={materials.plain} castShadow receiveShadow />}
+      {has(geometries.glow) && <Chunked geometry={geometries.glow} material={materials.glow} />}
     </group>
   );
 }

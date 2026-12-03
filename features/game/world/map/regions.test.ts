@@ -3,8 +3,9 @@ import { REGION_IDS, START_REGION, isRegionId, regionMap } from "./regions";
 
 describe("the regions of the world", () => {
   it("has the village and the beach, and opens on the village", () => {
-    expect(REGION_IDS).toEqual(expect.arrayContaining(["market-street", "meowshore-beach"]));
-    expect(START_REGION).toBe("market-street");
+    // The village and the beach are one map now (pawsfield); the two they were made from stay as source maps, for tests and for looking at one alone.
+    expect(REGION_IDS).toEqual(expect.arrayContaining(["pawsfield", "market-street", "meowshore-beach"]));
+    expect(START_REGION).toBe("pawsfield");
   });
 
   it("knows which ids are regions (and never answers for a made-up one)", () => {
@@ -21,7 +22,8 @@ describe("the regions of the world", () => {
   });
 
   it("joins the regions both ways: every way out arrives somewhere real, on ground the cat can stand on", () => {
-    for (const id of REGION_IDS) {
+    // (The two source maps are not part of the game's world: their old ways between each other are not ways any more.)
+    for (const id of REGION_IDS.filter((r) => r !== "market-street" && r !== "meowshore-beach")) {
       const map = regionMap(id);
       for (const way of map.interactables.filter((i) => i.verb === "travel")) {
         expect(isRegionId(way.travel?.map), `${id} / ${way.id}`).toBe(true);

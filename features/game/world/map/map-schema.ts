@@ -341,8 +341,11 @@ export const interactableSchema = z.strictObject({
   /** For "act": what happens, and whether the cat first walks to its spot and sits there (fishing, a boat ride) or acts where it stands. */
   action: actionSchema.optional(),
   settle: z.boolean().optional(),
-  /** For "travel": the map the way leads to, and where the cat arrives in it. */
-  travel: z.strictObject({ map: z.string().regex(/^[a-z0-9-]+$/), x: num, z: num, direction: int.min(0).max(7) }).optional(),
+  /**
+   * For "travel": the map the way leads to, and where the cat arrives in it. With `walk`, the way is walked through: stepping within
+   * that many units of the interaction's spot, heading toward it, takes the cat through with nothing to press (a doorway, the end of a road).
+   */
+  travel: z.strictObject({ map: z.string().regex(/^[a-z0-9-]+$/), x: num, z: num, direction: int.min(0).max(7), walk: num.positive().optional() }).optional(),
   /** For "look": the line that appears. */
   text: z.string().max(240).optional(),
   /** Where the cat walks to first. Left out, the middle of the circle. */
@@ -370,6 +373,8 @@ export const mapSchema = z.strictObject({
     cell: num.min(0.025).max(2).default(0.5),
     /** True for a seaside map: wide water is drawn as turquoise shallows into deep sea, and sand gets a wet band at the tide line. */
     sea: z.boolean().default(false),
+    /** The look of the ground and walls: the village's chunky pixel textures, or smooth realistic ones (Gloomwhisk). */
+    look: z.enum(["pixel", "realistic"]).default("pixel"),
     /** What raised ground is faced with: built stone (the village) or natural rock (cliffs). */
     wall: z.enum(["stone", "rock", "wood", "plaster"]).default("stone"),
     /** Painted in order, later strokes over earlier ones. */

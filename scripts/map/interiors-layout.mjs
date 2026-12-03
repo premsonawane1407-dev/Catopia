@@ -101,7 +101,7 @@ const lamp = (x, z, glow = 1.6) => ({ head: [x, 1.95, z], glowSize: glow });
     ] } },
     { id: "read-rack", x: 2.6, z: -3.4, radius: 1.3, label: "Look at the rods", verb: "look", text: "Rods of every length, with red and white floats. The longest one is taller than the shop door.", approach: { x: 2.6, z: -3.0 } },
     { id: "shop-fish", x: -5.1, z: 1.6, radius: 1.3, label: "Look at the drying fish", verb: "look", text: "Silver fish hung up to dry, and a very old net with a very old hole in it.", approach: { x: -4.2, z: 1.6 } },
-    { id: "leave-shop", x: 0, z: 4.1, radius: 1.5, label: "Go back outside", verb: "travel", approach: { x: 0, z: 4.1 }, travel: { map: "meowshore-beach", x: 9.5, z: 13.3, direction: 0 } },
+    { id: "leave-shop", x: 0, z: 4.1, radius: 1.5, label: "Go back outside", verb: "travel", approach: { x: 0, z: 4.1 }, travel: { map: "pawsfield", x: 9.5, z: 13.3, direction: 0, walk: 0.6 } },
   ];
   write(j);
 }
@@ -145,7 +145,7 @@ const lamp = (x, z, glow = 1.6) => ({ head: [x, 1.95, z], glowSize: glow });
   j.interactables = [
     { id: "tower-lens", x: 0, z: 1.5, radius: 1.8, label: "Look at the great lamp", verb: "look", text: "The great lens, as tall as a cat standing on a cat: a hundred glass prisms, and a flame at the heart. At dusk it turns, and the whole bay is swept with gold.", approach: { x: 0, z: 1.7 } },
     { id: "tower-view", x: -0.9, z: -1.2, radius: 1.5, label: "Look out of the window", verb: "look", text: "From the top, the bay is a bowl of blue, the village a handful of coloured roofs, and far beyond them the green hills of Pawsfield.", approach: { x: -0.9, z: -1.0 } },
-    { id: "leave-tower", x: 0, z: 3.5, radius: 1.5, label: "Go back outside", verb: "travel", approach: { x: 0, z: 3.5 }, travel: { map: "meowshore-beach", x: -29, z: -17.3, direction: 0 } },
+    { id: "leave-tower", x: 0, z: 3.5, radius: 1.5, label: "Go back outside", verb: "travel", approach: { x: 0, z: 3.5 }, travel: { map: "pawsfield", x: -29, z: -17.3, direction: 0, walk: 0.6 } },
   ];
   void top;
   write(j);
@@ -186,7 +186,7 @@ const lamp = (x, z, glow = 1.6) => ({ head: [x, 1.95, z], glowSize: glow });
     { id: "cave-drip", x: -0.4, z: 3.6, radius: 1.6, label: "Listen to the cave", verb: "look", text: "Drip... drip... Somewhere far inside, the sea breathes in and out, and the crystals hum softly to themselves.", approach: { x: -0.4, z: 3.9 } },
     { id: "cave-pool", x: 4.6, z: -1.2, radius: 1.8, label: "Look into the glowing pool", verb: "look", text: "The water is clear as glass and the crystals glow in it, so the pool seems to be lit from underneath.", approach: { x: 4.0, z: -0.4 } },
     ...j.coast.collectibles.map((c) => ({ id: "collect-" + c.id, x: c.position[0], z: c.position[2], radius: 1.0, label: "Pick up: " + c.name, verb: "act", action: { kind: "collect", id: c.id } })),
-    { id: "leave-cave", x: 0, z: 9.7, radius: 1.5, label: "Go back out to the daylight", verb: "travel", approach: { x: 0, z: 9.6 }, travel: { map: "meowshore-beach", x: -34.2, z: 15.2, direction: 0 } },
+    { id: "leave-cave", x: 0, z: 9.7, radius: 1.5, label: "Go back out to the daylight", verb: "travel", approach: { x: 0, z: 9.6 }, travel: { map: "pawsfield", x: -34.2, z: 15.2, direction: 0, walk: 0.7 } },
   ];
   write(j);
 }

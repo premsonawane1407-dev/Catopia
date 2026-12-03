@@ -99,7 +99,8 @@ export default function GameShell() {
   const collected = inventory.collected;
   const map = useMemo(() => {
     const base = regionMap(place.region, coarseness);
-    const spawn = place.arrival ? { x: place.arrival.x, z: place.arrival.z, direction: place.arrival.direction } : base.spawn;
+    // A cat that came through a way it walked keeps walking a few steps into the new place, so the crossing reads as one walk.
+    const spawn = place.arrival ? { x: place.arrival.x, z: place.arrival.z, direction: place.arrival.direction, walkIn: place.arrival.walk !== undefined } : base.spawn;
     const interactables = base.interactables.filter((i) => !(i.action?.kind === "collect" && collected.includes(i.action.id)));
     return { ...base, spawn, interactables };
   }, [place, collected, coarseness]);
@@ -490,11 +491,11 @@ export default function GameShell() {
   const showRotate = isNarrowPortrait(viewport.width, viewport.height) && !rotateDismissed && (phase === "ready" || phase === "playing");
 
   return (
-    <main className="cg-root" data-phase={phase} data-tier={tier} data-motion={motion ? "full" : "reduced"} aria-label="Catopia game">
+    <main className="cg-root" data-phase={phase} data-tier={tier} data-motion={motion ? "full" : "reduced"} data-region={place.region} aria-label="Catopia game">
       <div className="cg-stage">
         {assets && hasCanvas(phase) && (
           <GameCanvas
-            key={`${shell.attempt}-${place.region}`}
+            key={`${shell.attempt}-${place.region}-${place.arrival ? `${place.arrival.x},${place.arrival.z}` : "start"}`}
             map={map}
             assets={assets}
             tier={tier}

@@ -78,17 +78,21 @@ float gShore(ivec2 c) { return texelFetch(uTerrain, gClamp(c), 0).g * uShoreRang
 bool gSoft(int s) { return s == 3 || s == 4 || s == 5; }
 int gRank(int s) { return s == 6 ? 0 : ((gSoft(s) || s == 7 || s == 8) ? 1 : (s == 1 ? 5 : 4)); }
 
+// One exit, and a colour that is set before the branches: several returns inside the branches made the Windows (Direct3D) shader
+// compiler warn "use of potentially uninitialized variable (f_gSurface_int)" on every load. Still one texture fetch a pixel.
 vec3 gSurface(int s, vec2 uv, vec2 xz) {
-  if (s == 1) return textureLod(uRoad, uv, 0.0).rgb;
-  if (s == 2) return textureLod(uPaving, uv, 0.0).rgb;
-  if (s == 3) return textureLod(uGrass, uv, 0.0).rgb;
-  if (s == 4) return textureLod(uDirt, uv, 0.0).rgb;
-  if (s == 5) return textureLod(uBed, uv, 0.0).rgb;
-  if (s == 6) return waterPixel(xz, uGroundTime);
-  if (s == 7) return textureLod(uSand, uv, 0.0).rgb;
-  if (s == 8) return textureLod(uRock, uv, 0.0).rgb;
-  if (s == 9) return textureLod(uPlanks, uv, 0.0).rgb;
-  return textureLod(uCobbles, uv, 0.0).rgb;
+  vec3 c = vec3(0.0);
+  if (s == 1) c = textureLod(uRoad, uv, 0.0).rgb;
+  else if (s == 2) c = textureLod(uPaving, uv, 0.0).rgb;
+  else if (s == 3) c = textureLod(uGrass, uv, 0.0).rgb;
+  else if (s == 4) c = textureLod(uDirt, uv, 0.0).rgb;
+  else if (s == 5) c = textureLod(uBed, uv, 0.0).rgb;
+  else if (s == 6) c = waterPixel(xz, uGroundTime);
+  else if (s == 7) c = textureLod(uSand, uv, 0.0).rgb;
+  else if (s == 8) c = textureLod(uRock, uv, 0.0).rgb;
+  else if (s == 9) c = textureLod(uPlanks, uv, 0.0).rgb;
+  else c = textureLod(uCobbles, uv, 0.0).rgb;
+  return c;
 }
 
 // The edge between this square and a neighbour, dist world units from it, drawn in whole texels.

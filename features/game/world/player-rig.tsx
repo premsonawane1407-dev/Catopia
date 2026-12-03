@@ -15,7 +15,7 @@ import { directionFromVector } from "../cat/clips";
 import { ROWBOAT, nearMooring, stepBoat, type BoatState, type Passable } from "./boat-motion";
 import { boatPassable } from "./boat-water";
 import type { RideRequest, WorldFx } from "./world-fx";
-import { createPlayer, stepPlayer, type PlayerState, type SimEnv } from "../player/player-sim";
+import { WALK_IN_DISTANCE, createPlayer, stepPlayer, type PlayerState, type SimEnv } from "../player/player-sim";
 import { cameraPose } from "./camera-pose";
 import { CAT_FOCUS_RATIO, CAT_FRAME_PX, CAT_POSITION, type Vec3 } from "./stage-constants";
 import type { CatVisual } from "./cat-sprite";
@@ -90,7 +90,10 @@ export function PlayerRig(props: PlayerRigProps) {
   useEffect(() => {
     latest.current = props;
   });
-  const sim = useRef<PlayerState>(createPlayer(props.map.spawn.x, props.map.spawn.z, props.map.spawn.direction, heightAt(props.map.terrainGrid, props.map.spawn.x, props.map.spawn.z)));
+  // The ways of this place go in, so the cat that arrives inside one is not taken back through it, and one that walked in keeps walking a few steps.
+  const sim = useRef<PlayerState>(
+    createPlayer(props.map.spawn.x, props.map.spawn.z, props.map.spawn.direction, heightAt(props.map.terrainGrid, props.map.spawn.x, props.map.spawn.z), props.map.interactables, props.map.spawn.walkIn ? WALK_IN_DISTANCE : 0),
+  );
   const follow = useRef<Follow | null>(null);
   // A boat being rowed: its request, where it is, where it is moored, and what the hull may float over.
   const ride = useRef<{ request: RideRequest; boat: BoatState; moor: { x: number; z: number }; passable: Passable; stroke: number; strokes: number } | null>(null);

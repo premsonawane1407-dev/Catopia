@@ -30,6 +30,11 @@ export interface Travel {
   x: number;
   z: number;
   direction: number;
+  /**
+   * Set when the way is walked through: how close to the way's spot, in world units, the cat has to step (heading toward it) to be
+   * taken through, with nothing to press. A way without it is taken with the interact button, as before.
+   */
+  walk?: number;
 }
 
 export interface Interactable {

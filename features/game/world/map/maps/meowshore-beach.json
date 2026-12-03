@@ -68,6 +68,7 @@
     "repeat": 27.85,
     "cell": 0.06,
     "sea": true,
+    "look": "pixel",
     "wall": "rock",
     "paint": [
       {
@@ -6020,7 +6021,10 @@
     "gravestones": [],
     "gargoyles": [],
     "deadTrees": [],
-    "braziers": []
+    "braziers": [],
+    "cottages": [],
+    "balustrades": [],
+    "scatter": []
   },
   "ambience": {
     "sea": 1,
@@ -8970,7 +8974,8 @@
         "map": "fishing-shop",
         "x": 0,
         "z": 3.7,
-        "direction": 4
+        "direction": 4,
+        "walk": 0.55
       },
       "approach": {
         "x": 9.5,
@@ -8988,7 +8993,8 @@
         "map": "lighthouse-tower",
         "x": 0,
         "z": 3.2,
-        "direction": 4
+        "direction": 4,
+        "walk": 0.6
       },
       "approach": {
         "x": -29,
@@ -9006,7 +9012,8 @@
         "map": "sea-cave",
         "x": 0,
         "z": 9.2,
-        "direction": 4
+        "direction": 4,
+        "walk": 0.6
       },
       "approach": {
         "x": -34.2,

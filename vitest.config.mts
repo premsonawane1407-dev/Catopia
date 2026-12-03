@@ -7,5 +7,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["features/**/*.test.ts", "lib/**/*.test.ts"],
+    // A few tests build whole maps (a ground of millions of squares) or draw every pose of the cat. Alone they take 1 to 4 seconds; with sixty
+    // files running side by side they pass 5, and the default timeout turned that into a failure that was only about the machine being busy.
+    testTimeout: 30_000,
   },
 });

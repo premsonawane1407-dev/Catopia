@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildBuntingGeometry, buildPropGeometries, buildSignChains, lcg } from "./props-geometry";
+import { TWINE_HALF, buildBunting, buildBuntingGeometry, buildBuntingRopes, buildPropGeometries, buildSignChains, buntingPoint, lcg } from "./props-geometry";
 import { MARKET_STREET } from "./map/market-street";
+import type { BuntingString } from "./map/map-schema";
+import pawsfieldJson from "./map/maps/pawsfield.json";
 
 const BUNTING = MARKET_STREET.bunting;
 /** Every prop of the street, the framing ones too. */
@@ -113,6 +115,97 @@ describe("buildBuntingGeometry", () => {
     const tipY = (flag: number) => pos.getY(flag * 3 + 2);
     expect(tipY(4)).toBeLessThan(tipY(0));
     expect(tipY(4)).toBeLessThan(tipY(8));
+  });
+});
+
+describe("the bunting's rope", () => {
+  const string: BuntingString = { from: [0, 2, 0], to: [4, 2, 0], sag: 0.4, flags: 9, size: 0.1 };
+  const curve = Array.from({ length: 401 }, (_, k) => buntingPoint(string, k / 400));
+  /** How far a point is from the nearest point of the string's curve. */
+  const away = (x: number, y: number, z: number) => Math.min(...curve.map((c) => Math.hypot(c[0] - x, c[1] - y, c[2] - z)));
+
+  it("is drawn: whole triangles of twine, and a hook at each end", () => {
+    const pos = buildBuntingRopes([string]).getAttribute("position");
+    expect(pos.count).toBeGreaterThan(0);
+    expect(pos.count % 3).toBe(0);
+    expect(buildBuntingRopes([string]).getAttribute("color").count).toBe(pos.count);
+  });
+
+  it("follows the same curve as the flags, dipping in the middle", () => {
+    const pos = buildBuntingRopes([string]).getAttribute("position");
+    let lowest = Infinity;
+    let lowestAt = 0;
+    for (let i = 0; i < pos.count; i++) {
+      // Leave the hooks at the ends out; look at the twine between them.
+      if (pos.getX(i) < 0.3 || pos.getX(i) > 3.7) continue;
+      if (pos.getY(i) < lowest) {
+        lowest = pos.getY(i);
+        lowestAt = pos.getX(i);
+      }
+    }
+    expect(lowestAt).toBeGreaterThan(1.5);
+    expect(lowestAt).toBeLessThan(2.5);
+    // 2 - 0.4 of sag, less the twine's own thickness.
+    expect(lowest).toBeLessThan(1.62);
+    expect(lowest).toBeGreaterThan(1.55);
+  });
+
+  it("keeps every vertex of the twine within its own thickness of the curve", () => {
+    const pos = buildBuntingRopes([string]).getAttribute("position");
+    let farthest = 0;
+    for (let i = 0; i < pos.count; i++) {
+      if (pos.getX(i) < 0.1 || pos.getX(i) > 3.9) continue; // a hook is a little bigger than the twine
+      farthest = Math.max(farthest, away(pos.getX(i), pos.getY(i), pos.getZ(i)));
+    }
+    expect(farthest).toBeLessThan(TWINE_HALF * 2.5);
+  });
+
+  it("ties every flag to it: both top corners of each flag lie on the rope", () => {
+    const flags = buildBuntingGeometry([string]).getAttribute("position");
+    for (let f = 0; f < string.flags; f++) {
+      for (const corner of [0, 1]) {
+        const i = f * 3 + corner;
+        expect(away(flags.getX(i), flags.getY(i), flags.getZ(i))).toBeLessThan(0.01);
+      }
+    }
+  });
+
+  it("shares one geometry with the flags, so all the bunting of a map is one draw call", () => {
+    const flagsOnly = buildBuntingGeometry(BUNTING).getAttribute("position").count;
+    const ropesOnly = buildBuntingRopes(BUNTING).getAttribute("position").count;
+    expect(ropesOnly).toBeGreaterThan(0);
+    expect(buildBunting(BUNTING).getAttribute("position").count).toBe(flagsOnly + ropesOnly);
+  });
+
+  it("is empty when a map has no bunting (the castle and the interiors have none)", () => {
+    expect(buildBunting([]).getAttribute("position").count).toBe(0);
+  });
+});
+
+describe("the bunting of the village and beach map", () => {
+  const strings = pawsfieldJson.bunting as unknown as BuntingString[];
+
+  it("makes finite geometry for every string, flags and rope", () => {
+    const pos = buildBunting(strings).getAttribute("position");
+    let bad = 0;
+    for (let i = 0; i < pos.count; i++) if (!Number.isFinite(pos.getX(i) + pos.getY(i) + pos.getZ(i))) bad++;
+    expect(strings.length).toBeGreaterThanOrEqual(5);
+    expect(bad).toBe(0);
+  });
+
+  it("never has two strings lying on top of each other (joining two maps once could have doubled a row)", () => {
+    const samples = (s: BuntingString) => Array.from({ length: 41 }, (_, k) => buntingPoint(s, k / 40));
+    const gap = (a: BuntingString, b: BuntingString) => {
+      const bs = samples(b);
+      return Math.max(...samples(a).map((p) => Math.min(...bs.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])))));
+    };
+    for (let i = 0; i < strings.length; i++) {
+      for (let j = i + 1; j < strings.length; j++) {
+        // The two rows of the village gate hang 0.25 to 0.4 apart on purpose; a copy of one would sit at 0. Either string
+        // lying along the other counts, so a short row hung on top of a long one is caught too.
+        expect(Math.min(gap(strings[i], strings[j]), gap(strings[j], strings[i])), `strings ${i} and ${j}`).toBeGreaterThan(0.2);
+      }
+    }
   });
 });
 

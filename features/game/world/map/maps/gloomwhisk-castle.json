@@ -126,10 +126,11 @@
       -24.5
     ],
     "surface": "grass",
-    "repeat": 28.39,
+    "repeat": 20.28,
     "cell": 0.1,
     "sea": false,
-    "wall": "rock",
+    "look": "realistic",
+    "wall": "stone",
     "paint": [
       {
         "surface": "grass",
@@ -382,7 +383,7 @@
         }
       },
       {
-        "surface": "paving",
+        "surface": "cobbles",
         "rect": {
           "minX": 8,
           "maxX": 12,
@@ -393,7 +394,7 @@
           "axis": "z",
           "from": 5,
           "to": 3,
-          "tread": 0.5
+          "tread": 0.125
         }
       },
       {
@@ -451,7 +452,7 @@
         }
       },
       {
-        "surface": "paving",
+        "surface": "cobbles",
         "rect": {
           "minX": -12,
           "maxX": -8,
@@ -462,7 +463,7 @@
           "axis": "z",
           "from": 7,
           "to": 5,
-          "tread": 0.5
+          "tread": 0.125
         }
       },
       {
@@ -6469,10 +6470,11 @@
       "label": "Follow the forest road back to the village",
       "verb": "travel",
       "travel": {
-        "map": "market-street",
-        "x": 22.4,
-        "z": 1.2,
-        "direction": 2
+        "map": "pawsfield",
+        "x": 86,
+        "z": 17.4,
+        "direction": 4,
+        "walk": 1.7
       },
       "approach": {
         "x": 0,

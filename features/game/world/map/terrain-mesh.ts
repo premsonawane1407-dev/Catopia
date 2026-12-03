@@ -13,6 +13,8 @@ import { heightColliders, type TerrainGrid } from "./terrain";
 const MIN_RISE = 0.004;
 /** A wall is drawn this far out from the edge of its square, so the top never pokes beyond it. */
 const OUT = 0.02;
+/** A step lower than this is part of a smooth slope: its riser is drawn in the ground's own colour, so a ramp has no stripes. */
+const SLOPE_RISE = 0.1;
 /** Walls lower than this (a stair's risers) get no coping. */
 const CAP_FROM = 0.3;
 /** Width of the coping on top of a wall, toward the high ground. */
@@ -64,6 +66,8 @@ export interface TerrainGeometry {
   tops: BufferGeometry;
   /** The walls between a square and a lower neighbour, smooth along curves. */
   risers: BufferGeometry;
+  /** The tiny risers of a smooth slope (see SLOPE_RISE): drawn with the ground's own material. */
+  slopes: BufferGeometry;
   /** A stone coping along the top of each wall. */
   caps: BufferGeometry;
   /** Quads in the tops, and wall outlines (runs between sharp corners) in the risers, for checks. */
@@ -256,6 +260,8 @@ export function buildTerrainGeometry(grid: TerrainGrid): TerrainGeometry {
 
   const wallPos: number[] = [];
   const wallNorm: number[] = [];
+  const slopePos: number[] = [];
+  const slopeNorm: number[] = [];
   const capPos: number[] = [];
   const capNorm: number[] = [];
   let outlines = 0;
@@ -285,8 +291,9 @@ export function buildTerrainGeometry(grid: TerrainGrid): TerrainGeometry {
           const [a, b] = [out[k], out[k + 1]];
           const [na, nb] = [ns[k], ns[k + 1]];
           // The wall: two triangles from the foot to the top, smooth along its length.
-          wallPos.push(a[0], low, a[1], b[0], low, b[1], b[0], top, b[1], a[0], low, a[1], b[0], top, b[1], a[0], top, a[1]);
-          wallNorm.push(na[0], 0, na[1], nb[0], 0, nb[1], nb[0], 0, nb[1], na[0], 0, na[1], nb[0], 0, nb[1], na[0], 0, na[1]);
+          const slope = top - low < SLOPE_RISE;
+          (slope ? slopePos : wallPos).push(a[0], low, a[1], b[0], low, b[1], b[0], top, b[1], a[0], low, a[1], b[0], top, b[1], a[0], top, a[1]);
+          (slope ? slopeNorm : wallNorm).push(na[0], 0, na[1], nb[0], 0, nb[1], nb[0], 0, nb[1], na[0], 0, na[1], nb[0], 0, nb[1], na[0], 0, na[1]);
           // The coping: a strip on top of the wall, going back over the high ground (not on a stair's low risers).
           if (top - low < CAP_FROM) continue;
           const y = top + 0.003;
@@ -302,6 +309,7 @@ export function buildTerrainGeometry(grid: TerrainGrid): TerrainGeometry {
   return {
     tops: tops.geometry(),
     risers: toGeometry(wallPos, wallNorm, wallPos.length > 0),
+    slopes: toGeometry(slopePos, slopeNorm, slopePos.length > 0),
     caps: toGeometry(capPos, capNorm, capPos.length > 0),
     topCount: tops.count,
     riserCount: outlines,

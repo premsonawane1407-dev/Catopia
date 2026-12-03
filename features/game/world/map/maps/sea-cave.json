@@ -18,7 +18,8 @@
       "maxX": 6,
       "minZ": -6,
       "maxZ": 9
-    }
+    },
+    "zones": []
   },
   "terrain": {
     "size": [
@@ -33,6 +34,7 @@
     "repeat": 7,
     "cell": 0.06,
     "sea": false,
+    "look": "pixel",
     "wall": "rock",
     "paint": [
       {
@@ -393,6 +395,20 @@
     "posts": []
   },
   "mood": "cave",
+  "castle": {
+    "towers": [],
+    "walls": [],
+    "keeps": [],
+    "gates": [],
+    "chapels": [],
+    "gravestones": [],
+    "gargoyles": [],
+    "deadTrees": [],
+    "braziers": [],
+    "cottages": [],
+    "balustrades": [],
+    "scatter": []
+  },
   "ambience": {
     "sea": 1,
     "wind": 0.3,
@@ -721,10 +737,11 @@
       "label": "Go back out to the daylight",
       "verb": "travel",
       "travel": {
-        "map": "meowshore-beach",
+        "map": "pawsfield",
         "x": -34.2,
         "z": 15.2,
-        "direction": 0
+        "direction": 0,
+        "walk": 0.7
       },
       "approach": {
         "x": 0,

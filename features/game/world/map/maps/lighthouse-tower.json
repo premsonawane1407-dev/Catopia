@@ -18,7 +18,8 @@
       "maxX": 3,
       "minZ": -3,
       "maxZ": 3
-    }
+    },
+    "zones": []
   },
   "terrain": {
     "size": [
@@ -33,6 +34,7 @@
     "repeat": 3.5,
     "cell": 0.06,
     "sea": false,
+    "look": "pixel",
     "wall": "plaster",
     "paint": [
       {
@@ -630,6 +632,20 @@
     "posts": []
   },
   "mood": "indoor",
+  "castle": {
+    "towers": [],
+    "walls": [],
+    "keeps": [],
+    "gates": [],
+    "chapels": [],
+    "gravestones": [],
+    "gargoyles": [],
+    "deadTrees": [],
+    "braziers": [],
+    "cottages": [],
+    "balustrades": [],
+    "scatter": []
+  },
   "ambience": {
     "sea": 1,
     "wind": 1,
@@ -741,10 +757,11 @@
       "label": "Go back outside",
       "verb": "travel",
       "travel": {
-        "map": "meowshore-beach",
+        "map": "pawsfield",
         "x": -29,
         "z": -17.3,
-        "direction": 0
+        "direction": 0,
+        "walk": 0.6
       },
       "approach": {
         "x": 0,

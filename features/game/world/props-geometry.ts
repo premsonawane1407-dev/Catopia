@@ -2,6 +2,7 @@
 // materials: `wood` (crates and barrels, which wear the plank pattern) and `plain` (iron hoops, fruit,
 // flower pots). Colour is baked into the vertices, so a whole market of props costs two draw calls.
 import { BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Float32BufferAttribute, IcosahedronGeometry, LatheGeometry, Matrix4, SphereGeometry, TorusGeometry, Vector2 } from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Vec3 } from "./stage-constants";
 import type { PropSpecs } from "./map/load-map";
 import type { BuntingString } from "./map/map-schema";
@@ -725,38 +726,143 @@ function buildCafeProps(specs: PropSpecs, wood: PartList, plain: PartList): void
   }
 }
 
-/** Triangular flags hanging in a curve between two points: position and colour, no normals (drawn unlit). */
-export function buildBuntingGeometry(strings: readonly BuntingString[]): BufferGeometry {
-  const positions: number[] = [];
-  const colors: number[] = [];
-  for (const { from, to, sag, flags, size } of strings) {
-    const dx = to[0] - from[0];
-    const dz = to[2] - from[2];
-    const length = Math.hypot(dx, dz);
-    const ux = dx / length;
-    const uz = dz / length;
-    for (let i = 0; i < flags; i++) {
-      const t = (i + 0.5) / flags;
-      const cx = from[0] + dx * t;
-      const cz = from[2] + dz * t;
-      const cy = from[1] + (to[1] - from[1]) * t - sag * 4 * t * (1 - t);
-      const half = size * 0.5;
-      positions.push(cx - ux * half, cy, cz - uz * half, cx + ux * half, cy, cz + uz * half, cx, cy - size * 1.1, cz);
-      // The look test fed these hex values straight in as vertex colours, without the sRGB-to-linear
-      // conversion, which renders the flags lighter and pastel. That is the look that was approved, so it stays.
-      const hex = BUNTING_COLORS[i % BUNTING_COLORS.length];
-      const r = parseInt(hex.slice(1, 3), 16) / 255;
-      const g = parseInt(hex.slice(3, 5), 16) / 255;
-      const b = parseInt(hex.slice(5, 7), 16) / 255;
-      for (let k = 0; k < 3; k++) colors.push(r, g, b);
-    }
-  }
+/** A point a fraction `t` (0 at `from`, 1 at `to`) of the way along a bunting string: straight between its ends, dipping by `sag` in the middle. */
+export function buntingPoint({ from, to, sag }: BuntingString, t: number): Vec3 {
+  return [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t - sag * 4 * t * (1 - t), from[2] + (to[2] - from[2]) * t];
+}
+
+/** The straight-line length of a string between its ends. */
+const buntingChord = ({ from, to }: BuntingString) => Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
+
+/**
+ * The look test fed colours straight in as vertex colours, without the sRGB-to-linear conversion, which renders
+ * them lighter and pastel. That is the look that was approved, so the flags (and the twine to match) keep it.
+ */
+const rawColor = (hex: string): [number, number, number] => [parseInt(hex.slice(1, 3), 16) / 255, parseInt(hex.slice(3, 5), 16) / 255, parseInt(hex.slice(5, 7), 16) / 255];
+
+/** A geometry of positions and vertex colours only (nothing here is lit). */
+function colouredGeometry(positions: number[], colors: number[]): BufferGeometry {
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
   geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
   return geometry;
+}
+
+/**
+ * Triangular flags hanging from a curve between two points: position and colour, no normals (drawn unlit). The
+ * top edge of every flag lies on the string, so each one is tied to the rope that `buildBuntingRopes` draws.
+ */
+export function buildBuntingGeometry(strings: readonly BuntingString[]): BufferGeometry {
+  const positions: number[] = [];
+  const colors: number[] = [];
+  for (const string of strings) {
+    const { flags, size } = string;
+    // Half a flag's width, as a fraction of the way along the string.
+    const half = (size * 0.5) / buntingChord(string);
+    for (let i = 0; i < flags; i++) {
+      const t = (i + 0.5) / flags;
+      const left = buntingPoint(string, t - half);
+      const right = buntingPoint(string, t + half);
+      const middle = buntingPoint(string, t);
+      // The two top corners ride the rope; the tip hangs straight down from the middle.
+      positions.push(left[0], left[1], left[2], right[0], right[1], right[2], middle[0], middle[1] - size * 1.1, middle[2]);
+      const [r, g, b] = rawColor(BUNTING_COLORS[i % BUNTING_COLORS.length]);
+      for (let k = 0; k < 3; k++) colors.push(r, g, b);
+    }
+  }
+  return colouredGeometry(positions, colors);
+}
+
+/** The twine the flags hang from and the little iron hook at each end, in the same raw colours as the flags. */
+const TWINE = "#8a7556";
+const HOOK = "#4a3a30";
+/** Half the thickness of the twine, and half the size of a hook, in world units (the camera sees about 90 pixels to the unit). */
+export const TWINE_HALF = 0.011;
+const HOOK_HALF = 0.03;
+
+/**
+ * The rope each row of flags hangs from: thin square-section twine along the same curve as the flags, and a small
+ * hook where each end is tied. Position and colour, drawn unlit like the flags, so it can share their mesh.
+ */
+export function buildBuntingRopes(strings: readonly BuntingString[]): BufferGeometry {
+  const positions: number[] = [];
+  const colors: number[] = [];
+  type Rgb = [number, number, number];
+  const quad = (a: Vec3, b: Vec3, c: Vec3, d: Vec3, rgb: Rgb) => {
+    for (const p of [a, b, c, a, c, d]) {
+      positions.push(p[0], p[1], p[2]);
+      colors.push(rgb[0], rgb[1], rgb[2]);
+    }
+  };
+  const box = (center: Vec3, half: number, rgb: Rgb) => {
+    const p = (sx: number, sy: number, sz: number): Vec3 => [center[0] + sx * half, center[1] + sy * half, center[2] + sz * half];
+    quad(p(-1, -1, 1), p(1, -1, 1), p(1, 1, 1), p(-1, 1, 1), rgb);
+    quad(p(1, -1, -1), p(-1, -1, -1), p(-1, 1, -1), p(1, 1, -1), rgb);
+    quad(p(-1, -1, -1), p(-1, -1, 1), p(-1, 1, 1), p(-1, 1, -1), rgb);
+    quad(p(1, -1, 1), p(1, -1, -1), p(1, 1, -1), p(1, 1, 1), rgb);
+    quad(p(-1, 1, 1), p(1, 1, 1), p(1, 1, -1), p(-1, 1, -1), rgb);
+    quad(p(-1, -1, -1), p(1, -1, -1), p(1, -1, 1), p(-1, -1, 1), rgb);
+  };
+  const twine = rawColor(TWINE);
+  const hook = rawColor(HOOK);
+  for (const string of strings) {
+    const segments = Math.max(6, Math.ceil(buntingChord(string) * 5));
+    /** The four corners of the rope's square section at a point along the string, square to the way it runs. */
+    const section = (t: number): Vec3[] => {
+      const p = buntingPoint(string, t);
+      const ahead = buntingPoint(string, Math.min(1, t + 0.002));
+      const behind = buntingPoint(string, Math.max(0, t - 0.002));
+      const tx = ahead[0] - behind[0];
+      const ty = ahead[1] - behind[1];
+      const tz = ahead[2] - behind[2];
+      // side = tangent x up, lift = side x tangent; a string hanging straight down has no side, so it takes the x axis.
+      let sx = -tz;
+      let sz = tx;
+      const sideLength = Math.hypot(sx, sz);
+      if (sideLength < 1e-6) {
+        sx = 1;
+        sz = 0;
+      } else {
+        sx /= sideLength;
+        sz /= sideLength;
+      }
+      // lift = side x tangent, with side = (sx, 0, sz).
+      let lx = -sz * ty;
+      let ly = sz * tx - sx * tz;
+      let lz = sx * ty;
+      const liftLength = Math.hypot(lx, ly, lz) || 1;
+      lx /= liftLength;
+      ly /= liftLength;
+      lz /= liftLength;
+      const corner = (a: number, b: number): Vec3 => [p[0] + (sx * a + lx * b) * TWINE_HALF, p[1] + ly * b * TWINE_HALF, p[2] + (sz * a + lz * b) * TWINE_HALF];
+      return [corner(1, 1), corner(-1, 1), corner(-1, -1), corner(1, -1)];
+    };
+    let previous = section(0);
+    for (let s = 1; s <= segments; s++) {
+      const next = section(s / segments);
+      for (let k = 0; k < 4; k++) quad(previous[k], previous[(k + 1) % 4], next[(k + 1) % 4], next[k], twine);
+      previous = next;
+    }
+    box(string.from, HOOK_HALF, hook);
+    box(string.to, HOOK_HALF, hook);
+  }
+  return colouredGeometry(positions, colors);
+}
+
+/** The flags and the ropes they hang from as one geometry, so all the bunting in a map is a single draw call. */
+export function buildBunting(strings: readonly BuntingString[]): BufferGeometry {
+  const flags = buildBuntingGeometry(strings);
+  if (strings.length === 0) return flags;
+  const ropes = buildBuntingRopes(strings);
+  const merged = mergeGeometries([flags, ropes]);
+  ropes.dispose();
+  if (!merged) return flags;
+  flags.dispose();
+  merged.computeBoundingBox();
+  merged.computeBoundingSphere();
+  return merged;
 }
 
 /** The two thin chains the shop sign hangs from, as one geometry in the swinging group's own space. */

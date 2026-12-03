@@ -9,6 +9,7 @@ import { AdditiveBlending, BufferGeometry, Color, ConeGeometry, DoubleSide, Floa
 import { createSurfaceMaterial, type SurfaceTextures } from "../render/surface-material";
 import { waterUniforms } from "../render/water-material";
 import type { TimePreset } from "../render/time-presets";
+import { Chunked } from "./chunked";
 import { buildBoatGeometries } from "./boat-geometry";
 import { buildCoastGeometries } from "./coast-geometry";
 import { buildCreatureGeometries } from "./creature-geometry";
@@ -70,10 +71,10 @@ ${SEE_THROUGH}`);
   const has = (g: BufferGeometry) => Boolean(g.getAttribute("position"));
   return (
     <group>
-      {has(geometries.wood) && <mesh geometry={geometries.wood} material={woodMaterial} castShadow receiveShadow />}
-      {has(geometries.plain) && <mesh geometry={geometries.plain} material={plainMaterial} castShadow receiveShadow />}
-      {has(geometries.stone) && <mesh geometry={geometries.stone} material={stoneMaterial} castShadow receiveShadow />}
-      {has(geometries.fronds) && <mesh geometry={geometries.fronds} material={frondMaterial} castShadow />}
+      {has(geometries.wood) && <Chunked geometry={geometries.wood} material={woodMaterial} castShadow receiveShadow />}
+      {has(geometries.plain) && <Chunked geometry={geometries.plain} material={plainMaterial} castShadow receiveShadow />}
+      {has(geometries.stone) && <Chunked geometry={geometries.stone} material={stoneMaterial} castShadow receiveShadow />}
+      {has(geometries.fronds) && <Chunked geometry={geometries.fronds} material={frondMaterial} castShadow />}
     </group>
   );
 }

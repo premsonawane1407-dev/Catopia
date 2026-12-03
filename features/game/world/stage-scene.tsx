@@ -22,6 +22,7 @@ import { SPRITE_LEAN, type Vec3 } from "./stage-constants";
 import type { LoadedMap } from "./map/load-map";
 import { Bunting, Ground, HangingSign, PropMeshes, Posters, StaticStreet } from "./street-props";
 import { WindowLights } from "./window-lights";
+import { createGloomSurfaceTextures } from "../render/gloom-textures";
 import { CastleMeshes } from "./castle-meshes";
 import { Boats, CoastMeshes, Creatures, LighthouseBeams, NpcCats } from "./coast-meshes";
 import { thinCreatures, thinTrees } from "../quality/scene-detail";
@@ -71,7 +72,9 @@ export function StageScene({ map, assets, preset, tier, motion, unitsPerPx, devi
   const tierName = TIER_ORDER.find((n) => TIERS[n] === tier) ?? "full";
   const worldProps = useMemo(() => ({ ...map.worldProps, trees: thinTrees(map.worldProps.trees, map.walkBounds, tierName) }), [map, tierName]);
   const creatures = useMemo(() => thinCreatures(map.coast.creatures, tier), [map, tier]);
-  const textures = useMemo(() => createSurfaceTextures(), []);
+  // Gloomwhisk has its own smoother, more realistic textures; every other place uses the village's pixel textures.
+  const realistic = map.terrain.look === "realistic";
+  const textures = useMemo(() => (realistic ? createGloomSurfaceTextures() : createSurfaceTextures()), [realistic]);
   const framing = useRef<Group>(null);
   useEffect(() => () => textures.dispose(), [textures]);
   // Every water surface ripples from this one clock (it stands still with reduced motion).
@@ -84,7 +87,7 @@ export function StageScene({ map, assets, preset, tier, motion, unitsPerPx, devi
       <Lighting preset={preset} tier={tier} lamps={map.lamps} motion={motion} shadowExtent={Math.max(11, map.camera.distance * 0.6)} />
       <Ground terrain={map.terrain} grid={map.terrainGrid} surfaces={textures} />
       <StaticStreet assets={assets} textures={textures} placements={map.worldPlacements} />
-      <PropMeshes textures={textures} specs={worldProps} />
+      <PropMeshes textures={textures} specs={worldProps} focus={focus} />
       <CoastMeshes textures={textures} coast={map.coast} focus={focus} />
       <CastleMeshes textures={textures} castle={map.castle} focus={focus} />
       <Boats boats={map.coast.boats} textures={textures} fx={fx} />
@@ -102,7 +105,7 @@ export function StageScene({ map, assets, preset, tier, motion, unitsPerPx, devi
         <PropMeshes textures={textures} specs={map.framingProps} />
         <GlowBatch glows={map.framingGlows} preset={preset} motion={motion} />
       </group>
-      <Bunting strings={map.bunting} motion={motion} />
+      <Bunting strings={map.bunting} />
       {map.sign && <HangingSign position={map.sign} motion={motion} />}
       {map.signs.map((s, i) => (
         <HangingSign key={i} position={s.position} kind={s.kind} motion={motion} />

@@ -41,7 +41,8 @@ function reachable(id: string, step = 0.15) {
 }
 
 describe("the shells and treasures", () => {
-  const all = REGION_IDS.flatMap((id) => regionMap(id).coast.collectibles.map((c) => ({ ...c, region: id })));
+  // The joined map repeats the beach's things, so it is counted once, as the beach.
+  const all = REGION_IDS.filter((id) => id !== "pawsfield").flatMap((id) => regionMap(id).coast.collectibles.map((c) => ({ ...c, region: id })));
 
   it("has a way to pick up every one, an item that exists, and a different id each", () => {
     expect(new Set(all.map((c) => c.id)).size).toBe(all.length);
@@ -179,7 +180,7 @@ describe("the doors and the places inside", () => {
       const way = beach.interactables.find((i) => i.id === door)!;
       expect(way.travel?.map, door).toBe(region);
       const inside = regionMap(region);
-      expect(inside.interactables.some((i) => i.travel?.map === "meowshore-beach"), `${region} has a way out`).toBe(true);
+      expect(inside.interactables.some((i) => i.travel?.map === "pawsfield"), `${region} has a way out`).toBe(true);
       expect(["indoor", "cave"], region).toContain(inside.mood);
       expect(inside.ambience.room, region).not.toBe("none");
     }

@@ -30,7 +30,7 @@ export function LoadingScreen({ progress }: { progress: number }) {
       <div className="cg-loading">
         <PawPrint className="cg-loading-paw" size={34} aria-hidden="true" />
         <p className="cg-loading-title">Lighting the lamps…</p>
-        <div className="cg-progress" role="progressbar" aria-label="Loading the street" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+        <div className="cg-progress" role="progressbar" aria-label="Loading the world" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
           <i style={{ width: `${percent}%` }} />
         </div>
       </div>
@@ -43,16 +43,16 @@ export function BeginScreen({ onBegin }: { onBegin: () => void }) {
   return (
     <div className="cg-screen cg-screen--begin">
       <Card labelledBy={titleId}>
-        <p className="cg-eyebrow">Prototype street</p>
+        <p className="cg-eyebrow">Prototype world</p>
         <h1 id={titleId} className="cg-title">
-          Evening on Market Street
+          Evening in Pawsfield
         </h1>
         <p className="cg-body">A quiet corner to look around. Sound starts when you begin, and you can mute it whenever you like.</p>
         <button type="button" data-autofocus className="cg-btn cg-btn--primary" onClick={onBegin}>
           <Play size={18} aria-hidden="true" /> Begin
         </button>
         <p className="cg-controls-hint">Move with the arrow keys or WASD (Shift to run, Space to jump, E to interact, 1 to 6 or Q for emotes), a gamepad, or by dragging or tapping the screen.</p>
-        <p className="cg-fine">A placeholder street and cat, not the real campus yet.</p>
+        <p className="cg-fine">A placeholder world and cat, not the real campus yet.</p>
       </Card>
     </div>
   );
@@ -62,18 +62,18 @@ export type ProblemKind = "unsupported" | "error" | "lost";
 
 const PROBLEMS: Record<ProblemKind, { title: string; body: string; retry?: string }> = {
   unsupported: {
-    title: "This browser can't show the street",
+    title: "This browser can't show the world",
     body: "The game world needs WebGL 2, which this browser or device doesn't offer. Try a recent Chrome, Edge, Firefox or Safari, and check that hardware acceleration is on. The rest of Catopia works as usual.",
   },
   error: {
-    title: "The street didn't load",
+    title: "The world didn't load",
     body: "Something went wrong while setting it up.",
     retry: "Try again",
   },
   lost: {
     title: "The picture was interrupted",
     body: "The browser paused the graphics, which can happen when a device is busy or short on memory. Nothing was lost.",
-    retry: "Reload the street",
+    retry: "Reload the world",
   },
 };
 
@@ -110,7 +110,7 @@ export function RotateScreen({ onDismiss }: { onDismiss: () => void }) {
         <h2 id={titleId} className="cg-title">
           Turn your phone sideways
         </h2>
-        <p className="cg-body">The street is wider than it is tall, so it looks best in landscape.</p>
+        <p className="cg-body">The world is wider than it is tall, so it looks best in landscape.</p>
         <button type="button" data-autofocus className="cg-btn cg-btn--ghost" onClick={onDismiss}>
           Play anyway
         </button>

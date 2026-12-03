@@ -20,6 +20,8 @@ export interface SurfaceTextures {
   plaster: Texture;
   wood: Texture;
   roof: Texture;
+  /** Uv per world unit for these maps, when it is not the shared pixel-texture density (Gloomwhisk's finer, smoother maps). */
+  texelScale?: number;
   dispose(): void;
 }
 
@@ -139,7 +141,7 @@ export function createSurfaceMaterial({ profile, textures, tint, colormap = null
     if (tex.a) {
       shader.uniforms.uSurfA = { value: tex.a };
       shader.uniforms.uSurfStrength = surfaceUniforms.strength;
-      shader.uniforms.uSurfTexel = surfaceUniforms.texelScale;
+      shader.uniforms.uSurfTexel = textures.texelScale !== undefined ? { value: textures.texelScale } : surfaceUniforms.texelScale;
     }
     if (tex.b) {
       shader.uniforms.uSurfB = { value: tex.b };

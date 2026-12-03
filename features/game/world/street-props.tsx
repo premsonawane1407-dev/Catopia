@@ -3,12 +3,15 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { DoubleSide, type Group } from "three";
+import { Chunked } from "./chunked";
+import { createGloomGroundTextures } from "../render/gloom-textures";
 import { createGroundMaterial, createGroundTextures, createTerrainTexture } from "../render/ground-material";
 import { makePosterTexture, makeSignTexture, type SignKind } from "../render/pixel-textures";
+import { seeThroughCat } from "../render/see-through";
 import { createSurfaceMaterial, type SurfaceTextures } from "../render/surface-material";
 import { createWaterMaterial } from "../render/water-material";
 import type { GameAssets } from "./game-assets";
-import { SIGN_BOARD_SIZE, buildBuntingGeometry, buildPropGeometries, buildSignChains } from "./props-geometry";
+import { SIGN_BOARD_SIZE, buildBunting, buildPropGeometries, buildSignChains } from "./props-geometry";
 import type { PropSpecs } from "./map/load-map";
 import type { Vec3 } from "./stage-constants";
 import type { BuntingString, MapData, PosterSpec } from "./map/map-schema";
@@ -26,7 +29,8 @@ const WALL_TINT: Record<keyof typeof WALL_PROFILE, [number, number, number]> = {
  * stone walls wherever a square stands higher than its neighbour: terrace walls, quays, the risers of every stair.
  */
 export function Ground({ terrain, grid, surfaces }: { terrain: MapData["terrain"]; grid: TerrainGrid; surfaces: SurfaceTextures }) {
-  const textures = useMemo(() => createGroundTextures(), []);
+  const realistic = terrain.look === "realistic";
+  const textures = useMemo(() => (realistic ? createGloomGroundTextures(createGroundTextures()) : createGroundTextures()), [realistic]);
   const index = useMemo(() => createTerrainTexture(grid, terrain.sea), [grid, terrain.sea]);
   // The ground tile repeats `repeat` times across the terrain's width.
   const material = useMemo(() => createGroundMaterial({ textures, terrain: index, grid, tile: terrain.repeat / terrain.size[0], sea: terrain.sea }), [textures, index, grid, terrain.repeat, terrain.size, terrain.sea]);
@@ -37,7 +41,7 @@ export function Ground({ terrain, grid, surfaces }: { terrain: MapData["terrain"
   useEffect(() => () => textures.dispose(), [textures]);
   useEffect(() => () => index.dispose(), [index]);
   useEffect(() => () => material.dispose(), [material]);
-  useEffect(() => () => [geometry.tops, geometry.risers, geometry.caps].forEach((g) => g.dispose()), [geometry]);
+  useEffect(() => () => [geometry.tops, geometry.risers, geometry.slopes, geometry.caps].forEach((g) => g.dispose()), [geometry]);
   useEffect(() => () => wallMaterial.dispose(), [wallMaterial]);
   useEffect(() => () => capMaterial.dispose(), [capMaterial]);
   return (
@@ -45,9 +49,10 @@ export function Ground({ terrain, grid, surfaces }: { terrain: MapData["terrain"
       <mesh rotation-x={-Math.PI / 2} position={[terrain.center?.[0] ?? 0, 0, terrain.center?.[1] ?? 0]} receiveShadow material={material}>
         <planeGeometry args={terrain.size} />
       </mesh>
-      {geometry.topCount > 0 && <mesh geometry={geometry.tops} material={material} castShadow receiveShadow />}
-      {geometry.riserCount > 0 && <mesh geometry={geometry.risers} material={wallMaterial} castShadow receiveShadow />}
-      {geometry.riserCount > 0 && terrain.wall === "stone" && <mesh geometry={geometry.caps} material={capMaterial} receiveShadow />}
+      {geometry.topCount > 0 && <Chunked geometry={geometry.tops} material={material} castShadow receiveShadow />}
+      {geometry.slopes.getAttribute("position") && <Chunked geometry={geometry.slopes} material={material} receiveShadow />}
+      {geometry.riserCount > 0 && <Chunked geometry={geometry.risers} material={wallMaterial} castShadow receiveShadow />}
+      {geometry.riserCount > 0 && terrain.wall === "stone" && <Chunked geometry={geometry.caps} material={capMaterial} receiveShadow />}
     </group>
   );
 }
@@ -64,47 +69,55 @@ export function StaticStreet({ assets, textures, placements }: { assets: GameAss
   return (
     <group>
       {batches.map((b, i) => (
-        <mesh key={b.key} geometry={b.geometry} material={materials[i]} castShadow receiveShadow />
+        <Chunked key={b.key} geometry={b.geometry} material={materials[i]} castShadow receiveShadow />
       ))}
     </group>
   );
 }
 
-/** Crates, barrels, produce and flower pots built in code: two draw calls for the lot. */
-export function PropMeshes({ textures, specs }: { textures: SurfaceTextures; specs: PropSpecs }) {
+/** How the cut-away round the cat reaches through the leaves (see render/see-through.ts): a tree is far bigger than a frond, so it opens wider. */
+const TREE_SEE_THROUGH = { near: 0.9, far: 2.4, amount: 0.92, key: "tree-see-through-1" } as const;
+
+/**
+ * Crates, barrels, produce and flower pots built in code: two draw calls for the lot. Trees and bushes are in the plain mesh; when `focus`
+ * (the cat's centre, moved every frame) is given, whatever of it stands between the camera and the cat is thinned out round the cat, so
+ * the cat never disappears behind a tree. Props that ride with the camera (the framing layer) leave it out, they cannot hide the cat.
+ */
+export function PropMeshes({ textures, specs, focus }: { textures: SurfaceTextures; specs: PropSpecs; focus?: Vec3 }) {
   const geometries = useMemo(() => buildPropGeometries(specs), [specs]);
   const woodMaterial = useMemo(() => createSurfaceMaterial({ profile: "wood", textures, vertexColors: true }), [textures]);
-  const plainMaterial = useMemo(() => createSurfaceMaterial({ profile: "none", textures, vertexColors: true }), [textures]);
+  const plainMaterial = useMemo(() => {
+    const material = createSurfaceMaterial({ profile: "none", textures, vertexColors: true });
+    if (focus) seeThroughCat(material, focus, TREE_SEE_THROUGH);
+    return material;
+  }, [textures, focus]);
   const stoneMaterial = useMemo(() => createSurfaceMaterial({ profile: "stone", textures, vertexColors: true }), [textures]);
   useEffect(() => () => [geometries.wood, geometries.plain, geometries.stone].forEach((g) => g.dispose()), [geometries]);
   useEffect(() => () => [woodMaterial, plainMaterial, stoneMaterial].forEach((m) => m.dispose()), [woodMaterial, plainMaterial, stoneMaterial]);
   return (
     <group>
-      <mesh geometry={geometries.wood} material={woodMaterial} castShadow receiveShadow />
-      <mesh geometry={geometries.plain} material={plainMaterial} castShadow receiveShadow />
-      {geometries.stone.getAttribute("position") && <mesh geometry={geometries.stone} material={stoneMaterial} castShadow receiveShadow />}
+      <Chunked geometry={geometries.wood} material={woodMaterial} castShadow receiveShadow />
+      <Chunked geometry={geometries.plain} material={plainMaterial} castShadow receiveShadow />
+      {geometries.stone.getAttribute("position") && <Chunked geometry={geometries.stone} material={stoneMaterial} castShadow receiveShadow />}
     </group>
   );
 }
 
-/** Strings of flags across the market. They breathe in a light breeze unless motion is reduced. */
-export function Bunting({ strings, motion }: { strings: readonly BuntingString[]; motion: boolean }) {
-  const group = useRef<Group>(null);
-  const geometry = useMemo(() => buildBuntingGeometry(strings), [strings]);
+/**
+ * Strings of flags across the market, hanging from ropes. They hang perfectly still.
+ *
+ * They used to sway as one group, but a group turns about its own origin, which is the world's (0, 0, 0): a turn of
+ * 0.012 radians moves a string 79 units away by almost a whole unit, so once the village was joined to the beach
+ * (it now stands at x 62 to 103) the flags bobbed up and down by about 85 pixels. A sway has to turn about each
+ * string's own anchor; until that is worth a draw call per string, they stay put.
+ */
+export function Bunting({ strings }: { strings: readonly BuntingString[] }) {
+  const geometry = useMemo(() => buildBunting(strings), [strings]);
   useEffect(() => () => geometry.dispose(), [geometry]);
-  useFrame(({ clock }) => {
-    const g = group.current;
-    if (!g) return;
-    const t = motion ? clock.elapsedTime : 0;
-    g.rotation.z = Math.sin(t * 1.3) * 0.012;
-    g.position.y = Math.sin(t * 0.9) * 0.012;
-  });
   return (
-    <group ref={group}>
-      <mesh geometry={geometry} castShadow>
-        <meshBasicMaterial vertexColors side={DoubleSide} toneMapped={false} />
-      </mesh>
-    </group>
+    <mesh geometry={geometry} castShadow>
+      <meshBasicMaterial vertexColors side={DoubleSide} toneMapped={false} />
+    </mesh>
   );
 }
 

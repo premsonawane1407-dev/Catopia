@@ -152,10 +152,14 @@ describe("Go to", () => {
 
   it("offers every place but the one the cat is in, and each one is a real region", () => {
     for (const p of PLACES) {
-      expect(isRegionId(p.id), p.id).toBe(true);
-      expect(p.arrive.map).toBe(p.id);
-      expect(placesFrom(p.id).map((q) => q.id)).not.toContain(p.id);
-      expect(placesFrom(p.id)).toHaveLength(PLACES.length - 1);
+      expect(isRegionId(p.arrive.map), p.id).toBe(true);
+      // Somewhere else is on offer; where the cat is, in another region, is not. (The village and the beach are one world: both stay on offer there.)
+      if (p.arrive.map !== "pawsfield") {
+        expect(placesFrom(p.arrive.map).map((q) => q.id)).not.toContain(p.id);
+        expect(placesFrom(p.arrive.map)).toHaveLength(PLACES.length - 1);
+      } else {
+        expect(placesFrom("pawsfield").map((q) => q.id)).toContain(p.id);
+      }
     }
   });
 
@@ -167,7 +171,7 @@ describe("Go to", () => {
 describe("Go to: where the cat appears", () => {
   it("is on open ground in every place, not inside a wall or in the water", () => {
     for (const p of PLACES) {
-      const m = regionMap(p.id);
+      const m = regionMap(p.arrive.map);
       const floor = Math.max(heightAt(m.terrainGrid, p.arrive.x, p.arrive.z), supportHeight({ x: p.arrive.x, z: p.arrive.z }, 8 * 0.0155, m.colliders, heightAt(m.terrainGrid, p.arrive.x, p.arrive.z)));
       expect(isClear({ x: p.arrive.x, z: p.arrive.z }, 8 * 0.0155, m.colliders, m.walkBounds, floor), p.id).toBe(true);
       expect(surfaceAt(m.terrainGrid, p.arrive.x, p.arrive.z), p.id).not.toBe("water");

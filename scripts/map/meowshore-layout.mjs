@@ -579,10 +579,11 @@ j.interactables = [
   { id: "feed-gulls-east", x: 13.4, z: 1.6, radius: 2.0, label: "Scatter a few crumbs for the gulls", verb: "act", action: { kind: "feed" } },
   // things lying about to pick up
   ...collectibles.map((c) => ({ id: "collect-" + c.id, x: c.position[0], z: c.position[2], radius: 1.0, label: "Pick up: " + c.name, verb: "act", action: { kind: "collect", id: c.id } })),
-  // the doors and the cave mouth: three ways into closed places (see interiors-layout.mjs)
-  { id: "enter-shop", x: 9.5, z: 12.6, radius: 1.3, label: "Go inside Marlin's shop", verb: "travel", approach: { x: 9.5, z: 12.9 }, travel: { map: "fishing-shop", x: 0, z: 3.7, direction: 4 } },
-  { id: "enter-lighthouse", x: -29, z: -17.5, radius: 1.5, label: "Climb the lighthouse", verb: "travel", approach: { x: -29, z: -17.4 }, travel: { map: "lighthouse-tower", x: 0, z: 3.2, direction: 4 } },
-  { id: "enter-cave", x: -34.2, z: 14.9, radius: 1.5, label: "Peek into the sea cave", verb: "travel", approach: { x: -34.2, z: 15.0 }, travel: { map: "sea-cave", x: 0, z: 9.2, direction: 4 } },
+  // the doors and the cave mouth: three ways into closed places (see interiors-layout.mjs). Each is walked through: the cat steps into the
+  // doorway (`walk` is how close, in units; small, so walking past the door in the street does not take it in) and nothing has to be pressed.
+  { id: "enter-shop", x: 9.5, z: 12.6, radius: 1.3, label: "Go inside Marlin's shop", verb: "travel", approach: { x: 9.5, z: 12.9 }, travel: { map: "fishing-shop", x: 0, z: 3.7, direction: 4, walk: 0.55 } },
+  { id: "enter-lighthouse", x: -29, z: -17.5, radius: 1.5, label: "Climb the lighthouse", verb: "travel", approach: { x: -29, z: -17.4 }, travel: { map: "lighthouse-tower", x: 0, z: 3.2, direction: 4, walk: 0.6 } },
+  { id: "enter-cave", x: -34.2, z: 14.9, radius: 1.5, label: "Peek into the sea cave", verb: "travel", approach: { x: -34.2, z: 15.0 }, travel: { map: "sea-cave", x: 0, z: 9.2, direction: 4, walk: 0.6 } },
   { id: "waves", x: 0, z: -2.0, radius: 2.4, label: "Watch the waves", verb: "look", text: "The waves come in, hush, hush, and go out again. A shell glints in the foam. (Made up for this prototype beach.)" },
   { id: "lighthouse", x: -26.6, z: -16.2, radius: 2.4, label: "Look up at the lighthouse", verb: "look", text: "The lighthouse stands taller than anything for miles. At dusk its light sweeps the whole bay. (Made up for this prototype beach.)" },
   { id: "lookout", x: -35.5, z: 5.4, radius: 1.6, label: "Look out to sea", verb: "look", text: "From up here the sea goes on forever. Somewhere beyond the haze is the rest of Pawsfield." },

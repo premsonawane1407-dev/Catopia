@@ -56,10 +56,12 @@ j.terrain = {
   size: [104, 143],
   center: [0, -24.5],
   surface: "grass",
-  repeat: +(0.273 * 104).toFixed(2),
+  // smooth realistic textures: a 256-texel tile spans about five world units (see render/gloom-textures.ts)
+  repeat: +(0.195 * 104).toFixed(2),
+  look: "realistic",
   cell: 0.1,
   sea: false,
-  wall: "rock",
+  wall: "stone",
   paint: [],
 };
 const P = j.terrain.paint;
@@ -79,13 +81,14 @@ P.push({ surface: "dirt", height: L0, blob: { points: [[-26, -3], [-18, -5], [-1
 // the first stair: nine steps' worth, up from the village to the first terrace. The foot is at the east, the way on is west along the terrace.
 P.push({ surface: "rock", height: L1, rect: R(-52, 52, -50, -28) });
 P.push({ surface: "grass", height: L1, rect: R(-52, 52, -50, -28) });
-P.push({ surface: "paving", rect: R(8, 12, -28, -20), stairs: { axis: "z", from: L1, to: L0, tread: 0.5 } });
+// the climb is a smooth slope (treads of the finest size, a rise of 0.03 each), not steps
+P.push({ surface: "cobbles", rect: R(8, 12, -28, -20), stairs: { axis: "z", from: L1, to: L0, tread: 0.125 } });
 P.push({ surface: "dirt", height: L1, path: { points: [[10, -29.5, 3], [4, -32, 3], [-3, -35, 3], [-8, -38.5, 3], [-10, -41.5, 3]], wobble: 0.1 } });
 // the second stair, at the west end, up to the castle's plateau
 P.push({ surface: "rock", height: L2, rect: R(-52, 52, -96, -50) });
 // the outer ward: a paved way from the stair to the gate
 P.push({ surface: "grass", height: L2, rect: R(-52, 52, -55, -50) });
-P.push({ surface: "paving", rect: R(-12, -8, -50, -42), stairs: { axis: "z", from: L2, to: L1, tread: 0.5 } });
+P.push({ surface: "cobbles", rect: R(-12, -8, -50, -42), stairs: { axis: "z", from: L2, to: L1, tread: 0.125 } });
 P.push({ surface: "paving", height: L2, path: { points: [[-10, -51.8, 3.2], [-8, -52.6, 3.2], [-3, -53.4, 3.2], [0, -55, 3.6], [0, -58, 3.6]], wobble: 0.05 } });
 // the courtyard inside the walls: old flagstones, overgrown with grass and gone to garden beds along the walls
 P.push({ surface: "paving", height: L2, rect: R(-31, 31, -72, -57.4) });
@@ -261,7 +264,9 @@ j.pieces = [];
 j.colliders = [];
 j.coast = { docks: [], lighthouses: [], palms: [], decor: [], boats: [], creatures: [], npcs: [], collectibles: [] };
 j.interactables = [
-  { id: "from-forest", x: 0, z: 42.3, radius: 1.8, label: "Follow the forest road back to the village", verb: "travel", approach: { x: 0, z: 42.3 }, travel: { map: "market-street", x: 22.4, z: 1.2, direction: 2 } },
+  // The road's end is walked through: the cat walks down the forest road and out the far end, into the village's country (pawsfield's
+  // castle road, see join-pawsfield.mjs, ends at the matching spot), with nothing to press.
+  { id: "from-forest", x: 0, z: 42.3, radius: 1.8, label: "Follow the forest road back to the village", verb: "travel", approach: { x: 0, z: 42.3 }, travel: { map: "pawsfield", x: 86, z: 17.4, direction: 4, walk: 1.7 } },
   { id: "notice-board", x: 3.4, z: 38.5, radius: 1.3, label: "Read the weathered notice", verb: "look", text: "Carved into the board: \"Beyond the bridge lies Gloomwhisk. Mind the mist. Mind your whiskers. Mind the bell.\" Someone has added, in chalk, \"It is not as bad as it looks.\"", approach: { x: 3.4, z: 39.4 } },
   { id: "ravine", x: 4.3, z: 15.5, radius: 1.8, label: "Peer into the ravine", verb: "look", text: "Mist curls up from far below, purple at the edges, and somewhere down in it a stream is humming a tune you almost know.", approach: { x: 3.4, z: 15.8 } },
   { id: "old-village", x: -4.5, z: 0.6, radius: 1.8, label: "Look at the empty village", verb: "look", text: "Doors hang open and chimneys have gone cold. Every cottage has a little cat-sized door at the bottom, and every one of them is open, as if everyone just stepped out.", approach: { x: -3.6, z: 1.2 } },

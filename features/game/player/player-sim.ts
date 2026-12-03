@@ -24,14 +24,34 @@ export interface PlayerState {
   action: ActionRequest | null;
   /** The action the cat has settled down for (it stays until the cat gets up), so the button can be pressed again at it. */
   settled: ActionRequest | null;
+  /**
+   * The walked-through ways (by id) that are shut to the cat for now: the ones it arrived inside. A way opens again once the cat has
+   * stepped out of it, so arriving never sends the cat straight back.
+   */
+  disarmed: Set<string>;
 }
 
-export function createPlayer(x: number, z: number, direction = 0, y = 0): PlayerState {
+/** How fast the cat has to be going, in world units a second, to count as walking into a way (a standing cat is not leaving). */
+const WALK_IN_SPEED = 0.05;
+/** How far a cat that has just walked into a new place keeps walking, in world units: a few steps, so it looks like one walk. */
+export const WALK_IN_DISTANCE = 1.4;
+
+const isWalkThrough = (it: Interactable) => it.verb === "travel" && it.travel?.walk !== undefined;
+
+/**
+ * Creates the cat at a spot. `interactables` are the ways in the place it is entering: any walked-through way the cat starts inside stays
+ * shut until it has stepped out. With `walkIn`, the cat walks that far on in the direction it faces, as the end of the walk that brought it.
+ */
+export function createPlayer(x: number, z: number, direction = 0, y = 0, interactables: readonly Interactable[] = [], walkIn = 0): PlayerState {
   const anim = initialAnim(direction);
   // The cat starts standing on the floor under it, which may be raised ground.
   anim.air.y = y;
   anim.air.support = y;
-  return { motion: { x, z, vx: 0, vz: 0 }, anim, autoWalk: null, stuck: { time: 0 }, rest: null, pending: null, prompt: null, caption: null, travel: null, action: null, settled: null };
+  const disarmed = new Set<string>();
+  for (const it of interactables) if (isWalkThrough(it) && Math.hypot(it.x - x, it.z - z) <= (it.travel?.walk ?? 0)) disarmed.add(it.id);
+  const heading = directionHeading(direction);
+  const autoWalk = walkIn > 0 ? { x: x + Math.sin(heading) * walkIn, z: z + Math.cos(heading) * walkIn, arriveRadius: AUTO_WALK_ARRIVE, runBeyond: AUTO_WALK_RUN_BEYOND } : null;
+  return { motion: { x, z, vx: 0, vz: 0 }, anim, autoWalk, stuck: { time: 0 }, rest: null, pending: null, prompt: null, caption: null, travel: null, action: null, settled: null, disarmed };
 }
 
 export interface SimInput {
@@ -162,6 +182,17 @@ export function stepPlayer(s: PlayerState, input: SimInput, env: SimEnv): SimOut
   s.motion = { x: step.x, z: step.z, vx: step.vx, vz: step.vz };
   // The floor under the cat now (the ground, or the top of what it is over), for landing and for stepping off edges.
   const support = supportHeight(s.motion, env.params.radius, env.colliders, height);
+
+  // A way that is walked through takes the cat when it steps in heading toward it (a doorway, the end of a road). One the cat arrived
+  // inside stays shut until it has stepped out of it, so arriving never sends the cat straight back.
+  const going = Math.hypot(s.motion.vx, s.motion.vz) > WALK_IN_SPEED;
+  for (const it of env.interactables) {
+    if (!isWalkThrough(it)) continue;
+    const toX = it.x - s.motion.x;
+    const toZ = it.z - s.motion.z;
+    if (Math.hypot(toX, toZ) > (it.travel?.walk ?? 0)) s.disarmed.delete(it.id);
+    else if (!s.disarmed.has(it.id) && !s.travel && free && going && s.motion.vx * toX + s.motion.vz * toZ > 0) s.travel = it.travel ?? null;
+  }
 
   // A tap that leads into a wall is given up after a moment.
   if (s.autoWalk && updateStuck(s.stuck, intent !== null && free, step.blocked, dt) > STUCK_LIMIT) {

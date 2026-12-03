@@ -74,7 +74,8 @@ export interface LoadedMap {
   /** The ground as a grid of surfaces (what the ground shader draws and the water walls come from). */
   terrainGrid: TerrainGrid;
   walkBounds: Bounds;
-  spawn: { x: number; z: number; direction: number };
+  /** Where the cat starts. `walkIn` is set when it arrived through a way it walked, so it keeps walking a few steps into the new place. */
+  spawn: { x: number; z: number; direction: number; walkIn?: boolean };
   /** Every model piece, then the two halves of it. Framing pieces ride with the camera. */
   placements: Placement[];
   worldPlacements: Placement[];
