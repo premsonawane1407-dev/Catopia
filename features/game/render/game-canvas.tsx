@@ -5,6 +5,7 @@
 // quality governor, "first frames drawn" so the loading screen can lift, and graphics-context loss.
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { HalfFloatType, WebGLRenderTarget } from "three";
 import type { InputHub } from "../player/input-hub";
 import type { ActionRequest, Interactable, Travel } from "../player/interactions";
 import type { WorldFx } from "../world/world-fx";
@@ -73,6 +74,33 @@ export interface GameCanvasProps {
 /** Frames to draw before saying the scene is ready: the first ones include shader compiles and uploads. */
 const WARMUP_FRAMES = 4;
 
+/**
+ * Starts the compile of every material's program before the first frame draws. Left to itself the renderer builds each program the first time something using it is drawn, and
+ * waits for it before going on to the next, so a scene with sixty programs builds them one after another; asked up front it hands them all to the graphics driver at once, which
+ * builds them side by side. The post-processed tiers draw the scene into a render target (a different colour output from the canvas's), so the programs are made for one of those.
+ * Measured on the dev server at Full (2026-12-05, interleaved): loading the joined world took 31 to 33 s without it and 25 s with it, and the first frame after the cat arrived at
+ * the castle's forecourt (inside the hall) stalled 2.5 s (1.6 s) without it and 0.2 s (0.7 s) with it, because the castle's programs are no longer first built mid-walk.
+ */
+function PreLink({ post }: { post: boolean }) {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  useEffect(() => {
+    const previous = gl.getRenderTarget();
+    const target = post ? new WebGLRenderTarget(4, 4, { type: HalfFloatType }) : null;
+    try {
+      gl.setRenderTarget(target);
+      gl.compile(scene, camera);
+    } catch (error) {
+      console.warn("The shaders could not be compiled ahead of the first frame; they will compile as they are drawn.", error);
+    } finally {
+      gl.setRenderTarget(previous);
+      target?.dispose();
+    }
+  }, [gl, scene, camera, post]);
+  return null;
+}
+
 /** How far the cat is from the camera along the viewing direction; this is what sets its size per pixel. */
 function catDepth(map: LoadedMap): number {
   // The camera keeps the cat where the preset puts it (the approved framing), wherever in the map the cat starts.
@@ -84,17 +112,23 @@ function catDepth(map: LoadedMap): number {
 function FrameReporter({ tierName, onFrame, onFirstFrames }: { tierName: TierName; onFrame?: (ms: number) => void; onFirstFrames?: () => void }) {
   const gl = useThree((s) => s.gl);
   const advance = useThree((s) => s.advance);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
   const callbacks = useRef({ onFrame, onFirstFrames });
   const frames = useRef(0);
   useEffect(() => {
     callbacks.current = { onFrame, onFirstFrames };
   });
 
-  // Lets verification draw frames on demand and time them (see debug/bench.ts).
+  // Lets verification draw frames on demand and time them (see debug/bench.ts), and look at the live scene (a check can hide a part of it to see what it costs).
   useEffect(() => {
     setBenchTarget({ gl, advance });
-    return () => setBenchTarget(null);
-  }, [gl, advance]);
+    if (process.env.NODE_ENV !== "production") Object.assign(window, { __catopiaScene: { scene, gl, camera } });
+    return () => {
+      setBenchTarget(null);
+      if (process.env.NODE_ENV !== "production") Object.assign(window, { __catopiaScene: undefined });
+    };
+  }, [gl, advance, scene, camera]);
 
   // Draw calls are summed over every pass of a frame (scene, shadow, post effects), not just the last one.
   useFrame(() => {
@@ -182,8 +216,9 @@ export function GameCanvas({ map, assets, tier, time, clock, motion, paused, vie
       }}
     >
       <DayCycle clock={clock} look={preset} setting={time} mood={map.mood} />
-      <StageScene map={map} assets={assets} preset={preset} tier={spec} motion={motion} unitsPerPx={grid.unitsPerGamePx} deviceUnit={deviceUnit} hub={hub} visual={visual} focus={focus} onPrompt={onPrompt} onCaption={onCaption} onTravel={onTravel} onAction={onAction} fx={fx} collected={collected} debugRef={debugRef} greybox={greybox} footLock={footLock} fireflySize={5} />
+      <StageScene map={map} assets={assets} preset={preset} tier={spec} motion={motion} unitsPerPx={grid.unitsPerGamePx} deviceUnit={deviceUnit} deviceHeight={grid.deviceHeight} hub={hub} visual={visual} focus={focus} onPrompt={onPrompt} onCaption={onCaption} onTravel={onTravel} onAction={onAction} fx={fx} collected={collected} debugRef={debugRef} greybox={greybox} footLock={footLock} fireflySize={5} />
       {spec.post ? <PostStack tier={spec} preset={preset} focus={focus} /> : <PlainRender />}
+      <PreLink post={spec.post} />
       <FrameReporter tierName={tier} onFrame={onFrame} onFirstFrames={onFirstFrames} />
     </Canvas>
   );

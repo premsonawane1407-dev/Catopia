@@ -14,6 +14,7 @@ import type { Vec3 } from "../world/stage-constants";
 import { LOOK } from "./look";
 import type { TimePreset } from "./time-presets";
 import { TiltBokehEffect } from "./tilt-bokeh-effect";
+import { viewState } from "../world/view-state";
 
 /** Renders the scene directly, with the same tone mapping the post stack would have used. */
 export function PlainRender() {
@@ -41,6 +42,10 @@ function TiltBokeh({ target, samples }: { target: Vec3; samples: number }) {
     // How far in front of the camera, along its view direction, the cat is: that distance is the one kept in focus.
     point.set(target[0], target[1], target[2]).applyMatrix4(camera.matrixWorldInverse);
     effect.setFocusDistance(-point.z);
+    // in the third-person view the miniature blur gives way: the hall is meant to be seen, far and sharp
+    const c = viewState.chase;
+    const mix = (a: number, b: number) => a + (b - a) * c;
+    effect.setOptions({ sharpFar: mix(LOOK.blur.sharpFar, 90), featherFar: mix(LOOK.blur.featherFar, 60), sharpNear: mix(LOOK.blur.sharpNear, 9), featherNear: mix(LOOK.blur.featherNear, 5), maxRadius: mix(LOOK.blur.maxRadius, 5) });
   }, 0.5);
 
   useEffect(() => {

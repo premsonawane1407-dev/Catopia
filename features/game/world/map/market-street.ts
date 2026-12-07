@@ -2,4 +2,4 @@
 import { loadMap } from "./load-map";
 import street from "./maps/market-street.json";
 
-export const MARKET_STREET = loadMap(street);
+export const MARKET_STREET = loadMap(street, 1, true);

@@ -16,40 +16,42 @@
     "follow": {
       "minX": -33,
       "maxX": 98,
-      "minZ": -24,
-      "maxZ": 19.7
+      "minZ": -65.9,
+      "maxZ": 17
     },
+    "chase": [
+      {
+        "id": "castle-inside",
+        "rect": {
+          "minX": 57.8,
+          "maxX": 101,
+          "minZ": -71.1,
+          "maxZ": -30.5
+        },
+        "margin": 4.2,
+        "fov": 54,
+        "catScreen": 0.15,
+        "pitch": 7,
+        "catY": -0.5,
+        "interior": 1
+      }
+    ],
     "zones": [
       {
-        "id": "pier-end",
+        "id": "castle-front",
         "rect": {
-          "minX": 18.5,
-          "maxX": 25.5,
-          "minZ": -27,
-          "maxZ": -16
+          "minX": 66,
+          "maxX": 93,
+          "minZ": -33.2,
+          "maxZ": -23
         },
-        "margin": 2.5,
+        "margin": 3.5,
         "shot": {
-          "pitch": 2,
+          "pitch": 6,
+          "height": 0.8,
+          "ahead": 0,
           "bias": {
             "z": -0.9
-          }
-        }
-      },
-      {
-        "id": "lookout",
-        "rect": {
-          "minX": -38.5,
-          "maxX": -31.5,
-          "minZ": -1,
-          "maxZ": 9
-        },
-        "margin": 2.5,
-        "shot": {
-          "pitch": 3,
-          "height": 0.2,
-          "bias": {
-            "z": -0.5
           }
         }
       }
@@ -58,11 +60,11 @@
   "terrain": {
     "size": [
       168,
-      84
+      126
     ],
     "center": [
       32,
-      -2
+      -23
     ],
     "surface": "water",
     "repeat": 45.86,
@@ -1652,34 +1654,155 @@
         }
       },
       {
+        "surface": "bed",
+        "height": 0,
+        "blob": {
+          "points": [
+            [
+              50,
+              -84
+            ],
+            [
+              108,
+              -84
+            ],
+            [
+              108,
+              -40.5
+            ],
+            [
+              97,
+              -39
+            ],
+            [
+              97.5,
+              -29
+            ],
+            [
+              95,
+              -22.4
+            ],
+            [
+              86,
+              -21.6
+            ],
+            [
+              79.4,
+              -22.6
+            ],
+            [
+              72,
+              -21.8
+            ],
+            [
+              64,
+              -22.4
+            ],
+            [
+              56,
+              -24
+            ],
+            [
+              53,
+              -30
+            ],
+            [
+              50,
+              -41
+            ]
+          ],
+          "wobble": 0.5
+        }
+      },
+      {
+        "surface": "paving",
+        "height": 1,
+        "rect": {
+          "minX": 61.20000000000001,
+          "maxX": 97.60000000000001,
+          "minZ": -69.30000000000001,
+          "maxZ": -29.8
+        }
+      },
+      {
+        "surface": "paving",
+        "rect": {
+          "minX": 75.80000000000001,
+          "maxX": 83,
+          "minZ": -64.1,
+          "maxZ": -59.3
+        },
+        "stairs": {
+          "axis": "z",
+          "from": 2.2,
+          "to": 1,
+          "tread": 0.6
+        }
+      },
+      {
+        "surface": "paving",
+        "height": 2.2,
+        "rect": {
+          "minX": 71.4,
+          "maxX": 87.4,
+          "minZ": -65.3,
+          "maxZ": -64.1
+        }
+      },
+      {
+        "surface": "cobbles",
+        "height": 0,
+        "ellipse": {
+          "x": 79.4,
+          "z": -25.9,
+          "rx": 7.5,
+          "rz": 3
+        }
+      },
+      {
+        "surface": "paving",
+        "height": 0,
+        "rect": {
+          "minX": 77.10000000000001,
+          "maxX": 81.7,
+          "minZ": -29.8,
+          "maxZ": -26.3
+        }
+      },
+      {
+        "surface": "paving",
+        "rect": {
+          "minX": 77.10000000000001,
+          "maxX": 81.7,
+          "minZ": -29.8,
+          "maxZ": -26.5
+        },
+        "stairs": {
+          "axis": "z",
+          "from": 1,
+          "to": 0,
+          "tread": 0.55
+        }
+      },
+      {
         "surface": "dirt",
         "height": 0,
         "path": {
           "points": [
             [
-              80.3,
-              16.6,
-              2.2
+              79.4,
+              -18.2,
+              2.4
             ],
             [
-              83.4,
-              18,
-              2.2
+              79.10000000000001,
+              -22.4,
+              2.6
             ],
             [
-              86,
-              19.6,
-              2.2
-            ],
-            [
-              86.3,
-              23.5,
-              2.2
-            ],
-            [
-              86.6,
-              28,
-              2.2
+              79.7,
+              -25.1,
+              3.2
             ]
           ],
           "wobble": 0.12
@@ -1690,7 +1813,7 @@
   "walkBounds": {
     "minX": -37,
     "maxX": 102.6,
-    "minZ": -25.5,
+    "minZ": -66.10000000000001,
     "maxZ": 20.5
   },
   "spawn": {
@@ -2974,33 +3097,6 @@
     {
       "piece": "fence",
       "position": [
-        78.4,
-        0,
-        -19.35
-      ],
-      "rotationY": -1.5707963267948966
-    },
-    {
-      "piece": "fence",
-      "position": [
-        79.4,
-        0,
-        -19.35
-      ],
-      "rotationY": -1.5707963267948966
-    },
-    {
-      "piece": "fence",
-      "position": [
-        80.4,
-        0,
-        -19.35
-      ],
-      "rotationY": -1.5707963267948966
-    },
-    {
-      "piece": "fence",
-      "position": [
         102.5,
         0,
         -8.4
@@ -3320,15 +3416,6 @@
         97.5,
         1.95,
         -9.5
-      ],
-      "postScale": 1.35,
-      "glowSize": 1.7
-    },
-    {
-      "head": [
-        87.9,
-        1.95,
-        18.4
       ],
       "postScale": 1.35,
       "glowSize": 1.7
@@ -8761,36 +8848,6 @@
       },
       {
         "position": [
-          76.82,
-          0,
-          -19.28
-        ],
-        "kind": "fir",
-        "scale": 1.46,
-        "seed": 644
-      },
-      {
-        "position": [
-          77.9,
-          0,
-          -19.619999999999997
-        ],
-        "kind": "wood",
-        "scale": 1.16,
-        "seed": 645
-      },
-      {
-        "position": [
-          82.32,
-          0,
-          -20.369999999999997
-        ],
-        "kind": "wood",
-        "scale": 1.43,
-        "seed": 646
-      },
-      {
-        "position": [
           83.88,
           0,
           -20.21
@@ -9211,66 +9268,6 @@
       },
       {
         "position": [
-          75.75,
-          0,
-          -21.89
-        ],
-        "kind": "fir",
-        "scale": 1.62,
-        "seed": 700
-      },
-      {
-        "position": [
-          78.02,
-          0,
-          -21.869999999999997
-        ],
-        "kind": "wood",
-        "scale": 1.51,
-        "seed": 701
-      },
-      {
-        "position": [
-          82.59,
-          0,
-          -22.26
-        ],
-        "kind": "wood",
-        "scale": 1.44,
-        "seed": 702
-      },
-      {
-        "position": [
-          84.98,
-          0,
-          -22.36
-        ],
-        "kind": "fir",
-        "scale": 1.56,
-        "seed": 703
-      },
-      {
-        "position": [
-          86.59,
-          0,
-          -22.31
-        ],
-        "kind": "wood",
-        "scale": 1.29,
-        "seed": 704
-      },
-      {
-        "position": [
-          89.44,
-          0,
-          -21.4
-        ],
-        "kind": "wood",
-        "scale": 1.61,
-        "seed": 705
-      },
-      {
-        "position": [
           91.39,
           0,
           -20.95
@@ -9461,6 +9458,26 @@
       },
       {
         "position": [
+          87.87,
+          0,
+          20.84
+        ],
+        "kind": "wood",
+        "scale": 1.71,
+        "seed": 725
+      },
+      {
+        "position": [
+          86.22,
+          0,
+          20.45
+        ],
+        "kind": "fir",
+        "scale": 1.33,
+        "seed": 726
+      },
+      {
+        "position": [
           56.05,
           0,
           7.529999999999999
@@ -9608,96 +9625,6 @@
         "kind": "wood",
         "scale": 1.52,
         "seed": 752
-      },
-      {
-        "position": [
-          67.38,
-          0,
-          -21.740000000000002
-        ],
-        "kind": "fir",
-        "scale": 1.8,
-        "seed": 753
-      },
-      {
-        "position": [
-          68.83,
-          0,
-          -22.8
-        ],
-        "kind": "fir",
-        "scale": 1.62,
-        "seed": 754
-      },
-      {
-        "position": [
-          72.81,
-          0,
-          -24
-        ],
-        "kind": "fir",
-        "scale": 1.67,
-        "seed": 755
-      },
-      {
-        "position": [
-          73.62,
-          0,
-          -24.36
-        ],
-        "kind": "fir",
-        "scale": 1.32,
-        "seed": 756
-      },
-      {
-        "position": [
-          77.18,
-          0,
-          -24.54
-        ],
-        "kind": "wood",
-        "scale": 1.65,
-        "seed": 757
-      },
-      {
-        "position": [
-          79.83,
-          0,
-          -24.84
-        ],
-        "kind": "wood",
-        "scale": 1.47,
-        "seed": 758
-      },
-      {
-        "position": [
-          84.44,
-          0,
-          -24.93
-        ],
-        "kind": "wood",
-        "scale": 1.79,
-        "seed": 759
-      },
-      {
-        "position": [
-          88.01,
-          0,
-          -24.81
-        ],
-        "kind": "wood",
-        "scale": 1.31,
-        "seed": 760
-      },
-      {
-        "position": [
-          90.42,
-          0,
-          -23.68
-        ],
-        "kind": "wood",
-        "scale": 1.74,
-        "seed": 761
       },
       {
         "position": [
@@ -9851,6 +9778,26 @@
       },
       {
         "position": [
+          86.77,
+          0,
+          23.77
+        ],
+        "kind": "wood",
+        "scale": 1.83,
+        "seed": 5005
+      },
+      {
+        "position": [
+          83.63,
+          0,
+          24.35
+        ],
+        "kind": "wood",
+        "scale": 1.86,
+        "seed": 5006
+      },
+      {
+        "position": [
           80.15,
           0,
           23.98
@@ -9928,86 +9875,6 @@
         "kind": "wood",
         "scale": 1.72,
         "seed": 5025
-      },
-      {
-        "position": [
-          66.93,
-          0,
-          -25.36
-        ],
-        "kind": "fir",
-        "scale": 1.77,
-        "seed": 5026
-      },
-      {
-        "position": [
-          71.02,
-          0,
-          -27.16
-        ],
-        "kind": "wood",
-        "scale": 1.85,
-        "seed": 5027
-      },
-      {
-        "position": [
-          74.27,
-          0,
-          -27.2
-        ],
-        "kind": "fir",
-        "scale": 1.53,
-        "seed": 5028
-      },
-      {
-        "position": [
-          77.09,
-          0,
-          -28.32
-        ],
-        "kind": "wood",
-        "scale": 1.81,
-        "seed": 5029
-      },
-      {
-        "position": [
-          81.66,
-          0,
-          -28.04
-        ],
-        "kind": "wood",
-        "scale": 1.56,
-        "seed": 5030
-      },
-      {
-        "position": [
-          82.99,
-          0,
-          -28.37
-        ],
-        "kind": "wood",
-        "scale": 1.77,
-        "seed": 5031
-      },
-      {
-        "position": [
-          88.86,
-          0,
-          -27.46
-        ],
-        "kind": "wood",
-        "scale": 1.72,
-        "seed": 5032
-      },
-      {
-        "position": [
-          92.09,
-          0,
-          -27.27
-        ],
-        "kind": "fir",
-        "scale": 1.43,
-        "seed": 5033
       },
       {
         "position": [
@@ -10191,86 +10058,6 @@
       },
       {
         "position": [
-          70.81,
-          0,
-          -30.77
-        ],
-        "kind": "wood",
-        "scale": 1.6,
-        "seed": 5056
-      },
-      {
-        "position": [
-          74.09,
-          0,
-          -31.2
-        ],
-        "kind": "wood",
-        "scale": 1.56,
-        "seed": 5057
-      },
-      {
-        "position": [
-          76.36,
-          0,
-          -32.09
-        ],
-        "kind": "fir",
-        "scale": 1.54,
-        "seed": 5058
-      },
-      {
-        "position": [
-          80.52,
-          0,
-          -31.86
-        ],
-        "kind": "wood",
-        "scale": 1.85,
-        "seed": 5059
-      },
-      {
-        "position": [
-          84.09,
-          0,
-          -32.010000000000005
-        ],
-        "kind": "wood",
-        "scale": 1.79,
-        "seed": 5060
-      },
-      {
-        "position": [
-          88.98,
-          0,
-          -31.71
-        ],
-        "kind": "wood",
-        "scale": 1.73,
-        "seed": 5061
-      },
-      {
-        "position": [
-          92.03,
-          0,
-          -30.52
-        ],
-        "kind": "wood",
-        "scale": 1.6,
-        "seed": 5062
-      },
-      {
-        "position": [
-          96.19,
-          0,
-          -30.05
-        ],
-        "kind": "fir",
-        "scale": 1.62,
-        "seed": 5063
-      },
-      {
-        "position": [
           102.22,
           0,
           -26.7
@@ -10368,16 +10155,6 @@
         "kind": "wood",
         "scale": 1.68,
         "seed": 5073
-      },
-      {
-        "position": [
-          63,
-          0,
-          -33.14
-        ],
-        "kind": "wood",
-        "scale": 1.87,
-        "seed": 5074
       },
       {
         "position": [
@@ -10608,16 +10385,6 @@
         "kind": "bush",
         "scale": 1.39,
         "seed": 929
-      },
-      {
-        "position": [
-          77.6,
-          0,
-          -18.5
-        ],
-        "kind": "bush",
-        "scale": 1.37,
-        "seed": 930
       },
       {
         "position": [
@@ -11018,6 +10785,2816 @@
         "kind": "bush",
         "scale": 1.6,
         "seed": 9031
+      },
+      {
+        "position": [
+          94.29,
+          0,
+          -83.07
+        ],
+        "kind": "round",
+        "scale": 1.23,
+        "seed": 9032
+      },
+      {
+        "position": [
+          56.04,
+          0,
+          -32.41
+        ],
+        "kind": "fir",
+        "scale": 1.02,
+        "seed": 9033
+      },
+      {
+        "position": [
+          51.82,
+          0,
+          -44.53
+        ],
+        "kind": "bush",
+        "scale": 1.54,
+        "seed": 9034
+      },
+      {
+        "position": [
+          61.83,
+          0,
+          -72.59
+        ],
+        "kind": "flowering",
+        "scale": 1.08,
+        "seed": 9035
+      },
+      {
+        "position": [
+          64.19,
+          0,
+          -24.04
+        ],
+        "kind": "fir",
+        "scale": 1.65,
+        "seed": 9036
+      },
+      {
+        "position": [
+          61.92,
+          0,
+          -26.21
+        ],
+        "kind": "fir",
+        "scale": 1.94,
+        "seed": 9037
+      },
+      {
+        "position": [
+          56.9,
+          0,
+          -34.33
+        ],
+        "kind": "bush",
+        "scale": 1.86,
+        "seed": 9038
+      },
+      {
+        "position": [
+          56.16,
+          0,
+          -40.15
+        ],
+        "kind": "wood",
+        "scale": 1,
+        "seed": 9039
+      },
+      {
+        "position": [
+          58.55,
+          0,
+          -24.02
+        ],
+        "kind": "flowering",
+        "scale": 0.9,
+        "seed": 9040
+      },
+      {
+        "position": [
+          56.83,
+          0,
+          -25.6
+        ],
+        "kind": "wood",
+        "scale": 0.97,
+        "seed": 9041
+      },
+      {
+        "position": [
+          92.77,
+          0,
+          -27.56
+        ],
+        "kind": "round",
+        "scale": 1.47,
+        "seed": 9042
+      },
+      {
+        "position": [
+          101.72,
+          0,
+          -72.27
+        ],
+        "kind": "round",
+        "scale": 1.82,
+        "seed": 9043
+      },
+      {
+        "position": [
+          63.91,
+          0,
+          -75.36
+        ],
+        "kind": "wood",
+        "scale": 1.53,
+        "seed": 9044
+      },
+      {
+        "position": [
+          59.03,
+          0,
+          -52.14
+        ],
+        "kind": "wood",
+        "scale": 0.96,
+        "seed": 9045
+      },
+      {
+        "position": [
+          54.21,
+          0,
+          -46.04
+        ],
+        "kind": "wood",
+        "scale": 1.67,
+        "seed": 9046
+      },
+      {
+        "position": [
+          94.87,
+          0,
+          -27.04
+        ],
+        "kind": "bush",
+        "scale": 1.52,
+        "seed": 9047
+      },
+      {
+        "position": [
+          51.51,
+          0,
+          -67.44
+        ],
+        "kind": "bush",
+        "scale": 1.75,
+        "seed": 9048
+      },
+      {
+        "position": [
+          50.29,
+          0,
+          -78.63
+        ],
+        "kind": "bush",
+        "scale": 1.26,
+        "seed": 9049
+      },
+      {
+        "position": [
+          93.05,
+          0,
+          -70.52
+        ],
+        "kind": "wood",
+        "scale": 1.46,
+        "seed": 9050
+      },
+      {
+        "position": [
+          66.34,
+          0,
+          -74.14
+        ],
+        "kind": "wood",
+        "scale": 1.23,
+        "seed": 9051
+      },
+      {
+        "position": [
+          61.14,
+          0,
+          -55.35
+        ],
+        "kind": "wood",
+        "scale": 1.12,
+        "seed": 9052
+      },
+      {
+        "position": [
+          51.78,
+          0,
+          -56.25
+        ],
+        "kind": "round",
+        "scale": 1.88,
+        "seed": 9053
+      },
+      {
+        "position": [
+          52.21,
+          0,
+          -63.66
+        ],
+        "kind": "round",
+        "scale": 1.86,
+        "seed": 9054
+      },
+      {
+        "position": [
+          60.71,
+          0,
+          -40.78
+        ],
+        "kind": "bush",
+        "scale": 1.13,
+        "seed": 9055
+      },
+      {
+        "position": [
+          63.79,
+          0,
+          -26.05
+        ],
+        "kind": "oak",
+        "scale": 1,
+        "seed": 9056
+      },
+      {
+        "position": [
+          52.84,
+          0,
+          -37.91
+        ],
+        "kind": "flowering",
+        "scale": 1.93,
+        "seed": 9057
+      },
+      {
+        "position": [
+          50.64,
+          0,
+          -23.15
+        ],
+        "kind": "bush",
+        "scale": 1.8,
+        "seed": 9058
+      },
+      {
+        "position": [
+          91.25,
+          0,
+          -70.71
+        ],
+        "kind": "oak",
+        "scale": 0.95,
+        "seed": 9059
+      },
+      {
+        "position": [
+          50.74,
+          0,
+          -52.81
+        ],
+        "kind": "oak",
+        "scale": 1.94,
+        "seed": 9060
+      },
+      {
+        "position": [
+          54.04,
+          0,
+          -38.31
+        ],
+        "kind": "wood",
+        "scale": 1.2,
+        "seed": 9061
+      },
+      {
+        "position": [
+          97.31,
+          0,
+          -53.4
+        ],
+        "kind": "wood",
+        "scale": 1.03,
+        "seed": 9062
+      },
+      {
+        "position": [
+          98.18,
+          0,
+          -50.75
+        ],
+        "kind": "fir",
+        "scale": 1.74,
+        "seed": 9063
+      },
+      {
+        "position": [
+          98.57,
+          0,
+          -81.46
+        ],
+        "kind": "fir",
+        "scale": 1.41,
+        "seed": 9064
+      },
+      {
+        "position": [
+          53.03,
+          0,
+          -44.61
+        ],
+        "kind": "flowering",
+        "scale": 1.1,
+        "seed": 9065
+      },
+      {
+        "position": [
+          71.11,
+          0,
+          -73.93
+        ],
+        "kind": "bush",
+        "scale": 1.96,
+        "seed": 9066
+      },
+      {
+        "position": [
+          78.46,
+          0,
+          -76.21
+        ],
+        "kind": "round",
+        "scale": 1.84,
+        "seed": 9067
+      },
+      {
+        "position": [
+          97.83,
+          0,
+          -74.74
+        ],
+        "kind": "bush",
+        "scale": 1.49,
+        "seed": 9068
+      },
+      {
+        "position": [
+          102.77,
+          0,
+          -60.43
+        ],
+        "kind": "wood",
+        "scale": 0.99,
+        "seed": 9069
+      },
+      {
+        "position": [
+          57.29,
+          0,
+          -37.7
+        ],
+        "kind": "wood",
+        "scale": 1.04,
+        "seed": 9070
+      },
+      {
+        "position": [
+          106.86,
+          0,
+          -63.78
+        ],
+        "kind": "wood",
+        "scale": 2,
+        "seed": 9071
+      },
+      {
+        "position": [
+          55.16,
+          0,
+          -24.24
+        ],
+        "kind": "wood",
+        "scale": 1.03,
+        "seed": 9072
+      },
+      {
+        "position": [
+          64.17,
+          0,
+          -74.23
+        ],
+        "kind": "wood",
+        "scale": 1.21,
+        "seed": 9073
+      },
+      {
+        "position": [
+          61.48,
+          0,
+          -49.79
+        ],
+        "kind": "wood",
+        "scale": 1.75,
+        "seed": 9074
+      },
+      {
+        "position": [
+          54.6,
+          0,
+          -54.82
+        ],
+        "kind": "bush",
+        "scale": 1.42,
+        "seed": 9075
+      },
+      {
+        "position": [
+          98.98,
+          0,
+          -66.62
+        ],
+        "kind": "flowering",
+        "scale": 1.6,
+        "seed": 9076
+      },
+      {
+        "position": [
+          53.94,
+          0,
+          -50.47
+        ],
+        "kind": "bush",
+        "scale": 1.22,
+        "seed": 9077
+      },
+      {
+        "position": [
+          50.73,
+          0,
+          -57.23
+        ],
+        "kind": "flowering",
+        "scale": 1.28,
+        "seed": 9078
+      },
+      {
+        "position": [
+          52.35,
+          0,
+          -22.92
+        ],
+        "kind": "wood",
+        "scale": 1.48,
+        "seed": 9079
+      },
+      {
+        "position": [
+          102.69,
+          0,
+          -41.44
+        ],
+        "kind": "bush",
+        "scale": 1.27,
+        "seed": 9080
+      },
+      {
+        "position": [
+          60,
+          0,
+          -43.74
+        ],
+        "kind": "fir",
+        "scale": 0.98,
+        "seed": 9081
+      },
+      {
+        "position": [
+          54.66,
+          0,
+          -60.72
+        ],
+        "kind": "bush",
+        "scale": 1.6,
+        "seed": 9082
+      },
+      {
+        "position": [
+          58.47,
+          0,
+          -52.84
+        ],
+        "kind": "round",
+        "scale": 1.9,
+        "seed": 9083
+      },
+      {
+        "position": [
+          82.52,
+          0,
+          -80.5
+        ],
+        "kind": "bush",
+        "scale": 1.55,
+        "seed": 9084
+      },
+      {
+        "position": [
+          103.93,
+          0,
+          -59.66
+        ],
+        "kind": "fir",
+        "scale": 1.19,
+        "seed": 9085
+      },
+      {
+        "position": [
+          77.87,
+          0,
+          -80.35
+        ],
+        "kind": "round",
+        "scale": 0.96,
+        "seed": 9086
+      },
+      {
+        "position": [
+          57.06,
+          0,
+          -44.61
+        ],
+        "kind": "flowering",
+        "scale": 1.07,
+        "seed": 9087
+      },
+      {
+        "position": [
+          102.81,
+          0,
+          -61.12
+        ],
+        "kind": "round",
+        "scale": 1.46,
+        "seed": 9088
+      },
+      {
+        "position": [
+          52.53,
+          0,
+          -24.35
+        ],
+        "kind": "bush",
+        "scale": 1.13,
+        "seed": 9089
+      },
+      {
+        "position": [
+          50.38,
+          0,
+          -53.39
+        ],
+        "kind": "flowering",
+        "scale": 1.75,
+        "seed": 9090
+      },
+      {
+        "position": [
+          55.37,
+          0,
+          -36.91
+        ],
+        "kind": "fir",
+        "scale": 1.91,
+        "seed": 9091
+      },
+      {
+        "position": [
+          103.72,
+          0,
+          -47.14
+        ],
+        "kind": "wood",
+        "scale": 0.91,
+        "seed": 9092
+      },
+      {
+        "position": [
+          71.48,
+          0,
+          -73.13
+        ],
+        "kind": "wood",
+        "scale": 1.48,
+        "seed": 9093
+      },
+      {
+        "position": [
+          53.63,
+          0,
+          -32.37
+        ],
+        "kind": "bush",
+        "scale": 1.83,
+        "seed": 9094
+      },
+      {
+        "position": [
+          101.95,
+          0,
+          -59.09
+        ],
+        "kind": "wood",
+        "scale": 1.91,
+        "seed": 9095
+      },
+      {
+        "position": [
+          93.68,
+          0,
+          -81.81
+        ],
+        "kind": "round",
+        "scale": 1.2,
+        "seed": 9096
+      },
+      {
+        "position": [
+          66.99,
+          0,
+          -81.95
+        ],
+        "kind": "oak",
+        "scale": 1.35,
+        "seed": 9097
+      },
+      {
+        "position": [
+          60.47,
+          0,
+          -61.94
+        ],
+        "kind": "oak",
+        "scale": 0.96,
+        "seed": 9098
+      },
+      {
+        "position": [
+          53.82,
+          0,
+          -66.07
+        ],
+        "kind": "fir",
+        "scale": 1.15,
+        "seed": 9099
+      },
+      {
+        "position": [
+          53.4,
+          0,
+          -73.19
+        ],
+        "kind": "round",
+        "scale": 1.26,
+        "seed": 9100
+      },
+      {
+        "position": [
+          103.84,
+          0,
+          -80.68
+        ],
+        "kind": "fir",
+        "scale": 0.96,
+        "seed": 9101
+      },
+      {
+        "position": [
+          69.85,
+          0,
+          -69.96
+        ],
+        "kind": "wood",
+        "scale": 1.17,
+        "seed": 9102
+      },
+      {
+        "position": [
+          55.83,
+          0,
+          -33.36
+        ],
+        "kind": "wood",
+        "scale": 1.95,
+        "seed": 9103
+      },
+      {
+        "position": [
+          73.17,
+          0,
+          -69.24
+        ],
+        "kind": "bush",
+        "scale": 1.55,
+        "seed": 9104
+      },
+      {
+        "position": [
+          99.15,
+          0,
+          -67.62
+        ],
+        "kind": "oak",
+        "scale": 1.46,
+        "seed": 9105
+      },
+      {
+        "position": [
+          86.44,
+          0,
+          -75.09
+        ],
+        "kind": "wood",
+        "scale": 1.57,
+        "seed": 9106
+      },
+      {
+        "position": [
+          55.37,
+          0,
+          -39.68
+        ],
+        "kind": "bush",
+        "scale": 1.74,
+        "seed": 9107
+      },
+      {
+        "position": [
+          99.02,
+          0,
+          -42.97
+        ],
+        "kind": "round",
+        "scale": 1.3,
+        "seed": 9108
+      },
+      {
+        "position": [
+          101.07,
+          0,
+          -41.94
+        ],
+        "kind": "bush",
+        "scale": 1.6,
+        "seed": 9109
+      },
+      {
+        "position": [
+          51.83,
+          0,
+          -34.21
+        ],
+        "kind": "bush",
+        "scale": 1.89,
+        "seed": 9110
+      },
+      {
+        "position": [
+          105.68,
+          0,
+          -44.72
+        ],
+        "kind": "oak",
+        "scale": 1.59,
+        "seed": 9111
+      },
+      {
+        "position": [
+          53.74,
+          0,
+          -82.36
+        ],
+        "kind": "bush",
+        "scale": 1.42,
+        "seed": 9112
+      },
+      {
+        "position": [
+          54.89,
+          0,
+          -27.18
+        ],
+        "kind": "wood",
+        "scale": 1.44,
+        "seed": 9113
+      },
+      {
+        "position": [
+          57.29,
+          0,
+          -63.86
+        ],
+        "kind": "fir",
+        "scale": 1.06,
+        "seed": 9114
+      },
+      {
+        "position": [
+          102.96,
+          0,
+          -44.91
+        ],
+        "kind": "round",
+        "scale": 1.59,
+        "seed": 9115
+      },
+      {
+        "position": [
+          107.94,
+          0,
+          -80.99
+        ],
+        "kind": "wood",
+        "scale": 1.65,
+        "seed": 9116
+      },
+      {
+        "position": [
+          54.79,
+          0,
+          -35.78
+        ],
+        "kind": "fir",
+        "scale": 1.56,
+        "seed": 9117
+      },
+      {
+        "position": [
+          105.18,
+          0,
+          -48.09
+        ],
+        "kind": "fir",
+        "scale": 1.27,
+        "seed": 9118
+      },
+      {
+        "position": [
+          92.37,
+          0,
+          -83.73
+        ],
+        "kind": "oak",
+        "scale": 1.57,
+        "seed": 9119
+      },
+      {
+        "position": [
+          66.89,
+          0,
+          -74.59
+        ],
+        "kind": "wood",
+        "scale": 1.68,
+        "seed": 9120
+      },
+      {
+        "position": [
+          54.89,
+          0,
+          -36.43
+        ],
+        "kind": "bush",
+        "scale": 1.27,
+        "seed": 9121
+      },
+      {
+        "position": [
+          50.98,
+          0,
+          -72.73
+        ],
+        "kind": "wood",
+        "scale": 1.71,
+        "seed": 9122
+      },
+      {
+        "position": [
+          94.73,
+          0,
+          -68.7
+        ],
+        "kind": "bush",
+        "scale": 1.78,
+        "seed": 9123
+      },
+      {
+        "position": [
+          74.8,
+          0,
+          -72.04
+        ],
+        "kind": "bush",
+        "scale": 1.16,
+        "seed": 9124
+      },
+      {
+        "position": [
+          56.33,
+          0,
+          -81.87
+        ],
+        "kind": "wood",
+        "scale": 0.96,
+        "seed": 9125
+      },
+      {
+        "position": [
+          60.34,
+          0,
+          -58.75
+        ],
+        "kind": "wood",
+        "scale": 1.36,
+        "seed": 9126
+      },
+      {
+        "position": [
+          103.25,
+          0,
+          -42.79
+        ],
+        "kind": "wood",
+        "scale": 1.44,
+        "seed": 9127
+      },
+      {
+        "position": [
+          102.45,
+          0,
+          -80.8
+        ],
+        "kind": "wood",
+        "scale": 1.83,
+        "seed": 9128
+      },
+      {
+        "position": [
+          59.61,
+          0,
+          -42.6
+        ],
+        "kind": "flowering",
+        "scale": 1.68,
+        "seed": 9129
+      },
+      {
+        "position": [
+          53.52,
+          0,
+          -62.04
+        ],
+        "kind": "bush",
+        "scale": 1.7,
+        "seed": 9130
+      },
+      {
+        "position": [
+          107.27,
+          0,
+          -62.03
+        ],
+        "kind": "fir",
+        "scale": 1.45,
+        "seed": 9131
+      },
+      {
+        "position": [
+          56,
+          0,
+          -31.75
+        ],
+        "kind": "fir",
+        "scale": 1.03,
+        "seed": 9132
+      },
+      {
+        "position": [
+          100,
+          0,
+          -52.93
+        ],
+        "kind": "fir",
+        "scale": 1.24,
+        "seed": 9133
+      },
+      {
+        "position": [
+          104.47,
+          0,
+          -80.9
+        ],
+        "kind": "oak",
+        "scale": 1.84,
+        "seed": 9134
+      },
+      {
+        "position": [
+          72.3,
+          0,
+          -76.35
+        ],
+        "kind": "wood",
+        "scale": 1.02,
+        "seed": 9135
+      },
+      {
+        "position": [
+          50.85,
+          0,
+          -57.33
+        ],
+        "kind": "round",
+        "scale": 1.54,
+        "seed": 9136
+      },
+      {
+        "position": [
+          52.53,
+          0,
+          -79.06
+        ],
+        "kind": "wood",
+        "scale": 1.95,
+        "seed": 9137
+      },
+      {
+        "position": [
+          96.78,
+          0,
+          -68.57
+        ],
+        "kind": "wood",
+        "scale": 1.36,
+        "seed": 9138
+      },
+      {
+        "position": [
+          56.15,
+          0,
+          -29.7
+        ],
+        "kind": "oak",
+        "scale": 1.49,
+        "seed": 9139
+      },
+      {
+        "position": [
+          102.41,
+          0,
+          -54.86
+        ],
+        "kind": "wood",
+        "scale": 1.34,
+        "seed": 9140
+      },
+      {
+        "position": [
+          52.7,
+          0,
+          -79.71
+        ],
+        "kind": "wood",
+        "scale": 1.86,
+        "seed": 9141
+      },
+      {
+        "position": [
+          57.87,
+          0,
+          -51.36
+        ],
+        "kind": "fir",
+        "scale": 1.35,
+        "seed": 9142
+      },
+      {
+        "position": [
+          50.6,
+          0,
+          -30.73
+        ],
+        "kind": "flowering",
+        "scale": 1.96,
+        "seed": 9143
+      },
+      {
+        "position": [
+          54.01,
+          0,
+          -62.92
+        ],
+        "kind": "bush",
+        "scale": 1.03,
+        "seed": 9144
+      },
+      {
+        "position": [
+          54.1,
+          0,
+          -69.6
+        ],
+        "kind": "bush",
+        "scale": 1.23,
+        "seed": 9145
+      },
+      {
+        "position": [
+          59.74,
+          0,
+          -23.01
+        ],
+        "kind": "bush",
+        "scale": 1.31,
+        "seed": 9146
+      },
+      {
+        "position": [
+          103.63,
+          0,
+          -45.81
+        ],
+        "kind": "oak",
+        "scale": 1.63,
+        "seed": 9147
+      },
+      {
+        "position": [
+          64.15,
+          0,
+          -82.61
+        ],
+        "kind": "wood",
+        "scale": 1.94,
+        "seed": 9148
+      },
+      {
+        "position": [
+          101.01,
+          0,
+          -21.8
+        ],
+        "kind": "oak",
+        "scale": 0.97,
+        "seed": 9149
+      },
+      {
+        "position": [
+          101.64,
+          0,
+          -66.27
+        ],
+        "kind": "oak",
+        "scale": 1.64,
+        "seed": 9150
+      },
+      {
+        "position": [
+          100.22,
+          0,
+          -80.55
+        ],
+        "kind": "bush",
+        "scale": 2,
+        "seed": 9151
+      },
+      {
+        "position": [
+          103.3,
+          0,
+          -62.38
+        ],
+        "kind": "bush",
+        "scale": 1.98,
+        "seed": 9152
+      },
+      {
+        "position": [
+          72.16,
+          0,
+          -67.92
+        ],
+        "kind": "wood",
+        "scale": 1.04,
+        "seed": 9153
+      },
+      {
+        "position": [
+          87.25,
+          0,
+          -69.52
+        ],
+        "kind": "flowering",
+        "scale": 1.43,
+        "seed": 9154
+      },
+      {
+        "position": [
+          107.27,
+          0,
+          -58.54
+        ],
+        "kind": "fir",
+        "scale": 1.14,
+        "seed": 9155
+      },
+      {
+        "position": [
+          77.71,
+          0,
+          -68.6
+        ],
+        "kind": "wood",
+        "scale": 1.31,
+        "seed": 9156
+      },
+      {
+        "position": [
+          91.4,
+          0,
+          -67.42
+        ],
+        "kind": "round",
+        "scale": 1.65,
+        "seed": 9157
+      },
+      {
+        "position": [
+          83.67,
+          0,
+          -82.17
+        ],
+        "kind": "fir",
+        "scale": 1.01,
+        "seed": 9158
+      },
+      {
+        "position": [
+          55.94,
+          0,
+          -63.17
+        ],
+        "kind": "oak",
+        "scale": 1.49,
+        "seed": 9159
+      },
+      {
+        "position": [
+          104.34,
+          0,
+          -46.06
+        ],
+        "kind": "bush",
+        "scale": 1.69,
+        "seed": 9160
+      },
+      {
+        "position": [
+          104.38,
+          0,
+          -59.65
+        ],
+        "kind": "fir",
+        "scale": 1.75,
+        "seed": 9161
+      },
+      {
+        "position": [
+          102.45,
+          0,
+          -60.95
+        ],
+        "kind": "bush",
+        "scale": 1.93,
+        "seed": 9162
+      },
+      {
+        "position": [
+          57.39,
+          0,
+          -36.22
+        ],
+        "kind": "bush",
+        "scale": 1.77,
+        "seed": 9163
+      },
+      {
+        "position": [
+          106.34,
+          0,
+          -66.79
+        ],
+        "kind": "fir",
+        "scale": 1.32,
+        "seed": 9164
+      },
+      {
+        "position": [
+          96.98,
+          0,
+          -73.83
+        ],
+        "kind": "fir",
+        "scale": 1.9,
+        "seed": 9165
+      },
+      {
+        "position": [
+          59.7,
+          0,
+          -39.02
+        ],
+        "kind": "oak",
+        "scale": 1.62,
+        "seed": 9166
+      },
+      {
+        "position": [
+          93.08,
+          0,
+          -26.33
+        ],
+        "kind": "bush",
+        "scale": 1.46,
+        "seed": 9167
+      },
+      {
+        "position": [
+          83.35,
+          0,
+          -83.3
+        ],
+        "kind": "oak",
+        "scale": 1,
+        "seed": 9168
+      },
+      {
+        "position": [
+          99.28,
+          0,
+          -68.06
+        ],
+        "kind": "round",
+        "scale": 1.1,
+        "seed": 9169
+      },
+      {
+        "position": [
+          55.29,
+          0,
+          -22.63
+        ],
+        "kind": "wood",
+        "scale": 1.15,
+        "seed": 9170
+      },
+      {
+        "position": [
+          104.48,
+          0,
+          -60.02
+        ],
+        "kind": "flowering",
+        "scale": 0.98,
+        "seed": 9171
+      },
+      {
+        "position": [
+          106,
+          0,
+          -44.7
+        ],
+        "kind": "bush",
+        "scale": 1.02,
+        "seed": 9172
+      },
+      {
+        "position": [
+          53.95,
+          0,
+          -61.72
+        ],
+        "kind": "wood",
+        "scale": 1.94,
+        "seed": 9173
+      },
+      {
+        "position": [
+          75.81,
+          0,
+          -77
+        ],
+        "kind": "fir",
+        "scale": 1.06,
+        "seed": 9174
+      },
+      {
+        "position": [
+          101.94,
+          0,
+          -56.12
+        ],
+        "kind": "oak",
+        "scale": 1.37,
+        "seed": 9175
+      },
+      {
+        "position": [
+          89.51,
+          0,
+          -68.17
+        ],
+        "kind": "bush",
+        "scale": 1.99,
+        "seed": 9176
+      },
+      {
+        "position": [
+          60.9,
+          0,
+          -32.82
+        ],
+        "kind": "wood",
+        "scale": 1.09,
+        "seed": 9177
+      },
+      {
+        "position": [
+          86.41,
+          0,
+          -77.35
+        ],
+        "kind": "wood",
+        "scale": 1.92,
+        "seed": 9178
+      },
+      {
+        "position": [
+          61.31,
+          0,
+          -75.13
+        ],
+        "kind": "flowering",
+        "scale": 1.13,
+        "seed": 9179
+      },
+      {
+        "position": [
+          104,
+          0,
+          -64.32
+        ],
+        "kind": "flowering",
+        "scale": 2,
+        "seed": 9180
+      },
+      {
+        "position": [
+          60.13,
+          0,
+          -28.19
+        ],
+        "kind": "bush",
+        "scale": 1.53,
+        "seed": 9181
+      },
+      {
+        "position": [
+          54.75,
+          0,
+          -23.31
+        ],
+        "kind": "flowering",
+        "scale": 1.67,
+        "seed": 9182
+      },
+      {
+        "position": [
+          99.75,
+          0,
+          -70.51
+        ],
+        "kind": "bush",
+        "scale": 1.16,
+        "seed": 9183
+      },
+      {
+        "position": [
+          97.4,
+          0,
+          -64.44
+        ],
+        "kind": "fir",
+        "scale": 1.76,
+        "seed": 9184
+      },
+      {
+        "position": [
+          58.38,
+          0,
+          -79.99
+        ],
+        "kind": "wood",
+        "scale": 0.91,
+        "seed": 9185
+      },
+      {
+        "position": [
+          69.93,
+          0,
+          -75.42
+        ],
+        "kind": "oak",
+        "scale": 1.56,
+        "seed": 9186
+      },
+      {
+        "position": [
+          50.45,
+          0,
+          -45.67
+        ],
+        "kind": "flowering",
+        "scale": 1.86,
+        "seed": 9187
+      },
+      {
+        "position": [
+          53.85,
+          0,
+          -69.29
+        ],
+        "kind": "flowering",
+        "scale": 1.31,
+        "seed": 9188
+      },
+      {
+        "position": [
+          85.93,
+          0,
+          -68.54
+        ],
+        "kind": "round",
+        "scale": 1.4,
+        "seed": 9189
+      },
+      {
+        "position": [
+          104.71,
+          0,
+          -66.02
+        ],
+        "kind": "wood",
+        "scale": 1.43,
+        "seed": 9190
+      },
+      {
+        "position": [
+          98.82,
+          0,
+          -52.01
+        ],
+        "kind": "fir",
+        "scale": 1.67,
+        "seed": 9191
+      },
+      {
+        "position": [
+          97.75,
+          0,
+          -50.38
+        ],
+        "kind": "fir",
+        "scale": 1.6,
+        "seed": 9192
+      },
+      {
+        "position": [
+          107.64,
+          0,
+          -49.43
+        ],
+        "kind": "fir",
+        "scale": 1.18,
+        "seed": 9193
+      },
+      {
+        "position": [
+          58.11,
+          0,
+          -31.14
+        ],
+        "kind": "wood",
+        "scale": 1.06,
+        "seed": 9194
+      },
+      {
+        "position": [
+          61.02,
+          0,
+          -47.82
+        ],
+        "kind": "bush",
+        "scale": 1.85,
+        "seed": 9195
+      },
+      {
+        "position": [
+          51.38,
+          0,
+          -22.4
+        ],
+        "kind": "fir",
+        "scale": 1.45,
+        "seed": 9196
+      },
+      {
+        "position": [
+          52.86,
+          0,
+          -39.62
+        ],
+        "kind": "wood",
+        "scale": 1.03,
+        "seed": 9197
+      },
+      {
+        "position": [
+          51.07,
+          0,
+          -34.33
+        ],
+        "kind": "bush",
+        "scale": 1.17,
+        "seed": 9198
+      },
+      {
+        "position": [
+          59.41,
+          0,
+          -77.86
+        ],
+        "kind": "oak",
+        "scale": 1.67,
+        "seed": 9199
+      },
+      {
+        "position": [
+          50.44,
+          0,
+          -39.62
+        ],
+        "kind": "wood",
+        "scale": 1.37,
+        "seed": 9200
+      },
+      {
+        "position": [
+          106.09,
+          0,
+          -50.79
+        ],
+        "kind": "bush",
+        "scale": 1.21,
+        "seed": 9201
+      },
+      {
+        "position": [
+          56.77,
+          0,
+          -65.07
+        ],
+        "kind": "flowering",
+        "scale": 1.19,
+        "seed": 9202
+      },
+      {
+        "position": [
+          85.99,
+          0,
+          -72.83
+        ],
+        "kind": "wood",
+        "scale": 1.3,
+        "seed": 9203
+      },
+      {
+        "position": [
+          60.4,
+          0,
+          -45.05
+        ],
+        "kind": "bush",
+        "scale": 1.37,
+        "seed": 9204
+      },
+      {
+        "position": [
+          55.15,
+          0,
+          -32.54
+        ],
+        "kind": "oak",
+        "scale": 1.72,
+        "seed": 9205
+      },
+      {
+        "position": [
+          95.86,
+          0,
+          -77.74
+        ],
+        "kind": "flowering",
+        "scale": 1.89,
+        "seed": 9206
+      },
+      {
+        "position": [
+          94.14,
+          0,
+          -23.6
+        ],
+        "kind": "bush",
+        "scale": 0.92,
+        "seed": 9207
+      },
+      {
+        "position": [
+          52.29,
+          0,
+          -68.43
+        ],
+        "kind": "round",
+        "scale": 1.25,
+        "seed": 9208
+      },
+      {
+        "position": [
+          59.27,
+          0,
+          -58.23
+        ],
+        "kind": "wood",
+        "scale": 1.29,
+        "seed": 9209
+      },
+      {
+        "position": [
+          51.76,
+          0,
+          -62.53
+        ],
+        "kind": "round",
+        "scale": 1.29,
+        "seed": 9210
+      },
+      {
+        "position": [
+          55.25,
+          0,
+          -41.83
+        ],
+        "kind": "wood",
+        "scale": 1.89,
+        "seed": 9211
+      },
+      {
+        "position": [
+          57.22,
+          0,
+          -77.69
+        ],
+        "kind": "bush",
+        "scale": 1.56,
+        "seed": 9212
+      },
+      {
+        "position": [
+          61.01,
+          0,
+          -62.13
+        ],
+        "kind": "fir",
+        "scale": 1.26,
+        "seed": 9213
+      },
+      {
+        "position": [
+          106.82,
+          0,
+          -61.42
+        ],
+        "kind": "wood",
+        "scale": 1.78,
+        "seed": 9214
+      },
+      {
+        "position": [
+          103.05,
+          0,
+          -41.1
+        ],
+        "kind": "wood",
+        "scale": 1.49,
+        "seed": 9215
+      },
+      {
+        "position": [
+          102.17,
+          0,
+          -44.11
+        ],
+        "kind": "flowering",
+        "scale": 1.78,
+        "seed": 9216
+      },
+      {
+        "position": [
+          103.11,
+          0,
+          -43.41
+        ],
+        "kind": "bush",
+        "scale": 1.32,
+        "seed": 9217
+      },
+      {
+        "position": [
+          85.26,
+          0,
+          -78.35
+        ],
+        "kind": "wood",
+        "scale": 0.99,
+        "seed": 9218
+      },
+      {
+        "position": [
+          61.17,
+          0,
+          -61.28
+        ],
+        "kind": "bush",
+        "scale": 0.95,
+        "seed": 9219
+      },
+      {
+        "position": [
+          53.69,
+          0,
+          -57.9
+        ],
+        "kind": "flowering",
+        "scale": 1.83,
+        "seed": 9220
+      },
+      {
+        "position": [
+          56.14,
+          0,
+          -72.89
+        ],
+        "kind": "bush",
+        "scale": 1.01,
+        "seed": 9221
+      },
+      {
+        "position": [
+          57.96,
+          0,
+          -33.67
+        ],
+        "kind": "oak",
+        "scale": 1.95,
+        "seed": 9222
+      },
+      {
+        "position": [
+          103.35,
+          0,
+          -68.26
+        ],
+        "kind": "wood",
+        "scale": 1.45,
+        "seed": 9223
+      },
+      {
+        "position": [
+          89.92,
+          0,
+          -74.43
+        ],
+        "kind": "wood",
+        "scale": 1.96,
+        "seed": 9224
+      },
+      {
+        "position": [
+          100.33,
+          0,
+          -48.42
+        ],
+        "kind": "wood",
+        "scale": 0.96,
+        "seed": 9225
+      },
+      {
+        "position": [
+          104.5,
+          0,
+          -41.31
+        ],
+        "kind": "round",
+        "scale": 0.97,
+        "seed": 9226
+      },
+      {
+        "position": [
+          82.14,
+          0,
+          -76.94
+        ],
+        "kind": "round",
+        "scale": 1.56,
+        "seed": 9227
+      },
+      {
+        "position": [
+          87.16,
+          0,
+          -76.86
+        ],
+        "kind": "wood",
+        "scale": 1.05,
+        "seed": 9228
+      },
+      {
+        "position": [
+          60.95,
+          0,
+          -67.07
+        ],
+        "kind": "fir",
+        "scale": 1.95,
+        "seed": 9229
+      },
+      {
+        "position": [
+          100.48,
+          0,
+          -44.54
+        ],
+        "kind": "bush",
+        "scale": 1.91,
+        "seed": 9230
+      },
+      {
+        "position": [
+          60.23,
+          0,
+          -69.29
+        ],
+        "kind": "wood",
+        "scale": 0.95,
+        "seed": 9231
+      },
+      {
+        "position": [
+          53.65,
+          0,
+          -58.3
+        ],
+        "kind": "oak",
+        "scale": 1.1,
+        "seed": 9232
+      },
+      {
+        "position": [
+          58.62,
+          0,
+          -49.92
+        ],
+        "kind": "bush",
+        "scale": 1.83,
+        "seed": 9233
+      },
+      {
+        "position": [
+          106.17,
+          0,
+          -81
+        ],
+        "kind": "flowering",
+        "scale": 1.26,
+        "seed": 9234
+      },
+      {
+        "position": [
+          93.96,
+          0,
+          -24.54
+        ],
+        "kind": "round",
+        "scale": 1.44,
+        "seed": 9235
+      },
+      {
+        "position": [
+          58.18,
+          0,
+          -73.23
+        ],
+        "kind": "round",
+        "scale": 1.54,
+        "seed": 9236
+      },
+      {
+        "position": [
+          52.24,
+          0,
+          -26.11
+        ],
+        "kind": "round",
+        "scale": 1.46,
+        "seed": 9237
+      },
+      {
+        "position": [
+          103.51,
+          0,
+          -64.01
+        ],
+        "kind": "oak",
+        "scale": 1.43,
+        "seed": 9238
+      },
+      {
+        "position": [
+          104.33,
+          0,
+          -51.83
+        ],
+        "kind": "flowering",
+        "scale": 1.55,
+        "seed": 9239
+      },
+      {
+        "position": [
+          59.18,
+          0,
+          -53.08
+        ],
+        "kind": "wood",
+        "scale": 1.16,
+        "seed": 9240
+      },
+      {
+        "position": [
+          101.08,
+          0,
+          -66.1
+        ],
+        "kind": "bush",
+        "scale": 1.12,
+        "seed": 9241
+      },
+      {
+        "position": [
+          50.76,
+          0,
+          -22.83
+        ],
+        "kind": "fir",
+        "scale": 1.2,
+        "seed": 9242
+      },
+      {
+        "position": [
+          59.26,
+          0,
+          -21.44
+        ],
+        "kind": "round",
+        "scale": 1.85,
+        "seed": 9243
+      },
+      {
+        "position": [
+          57.19,
+          0,
+          -22.46
+        ],
+        "kind": "bush",
+        "scale": 1.07,
+        "seed": 9244
+      },
+      {
+        "position": [
+          101.76,
+          0,
+          -56.19
+        ],
+        "kind": "fir",
+        "scale": 1.14,
+        "seed": 9245
+      },
+      {
+        "position": [
+          85.41,
+          0,
+          -75.22
+        ],
+        "kind": "oak",
+        "scale": 1.42,
+        "seed": 9246
+      },
+      {
+        "position": [
+          102.17,
+          0,
+          -46.75
+        ],
+        "kind": "wood",
+        "scale": 1.56,
+        "seed": 9247
+      },
+      {
+        "position": [
+          105.33,
+          0,
+          -81.77
+        ],
+        "kind": "round",
+        "scale": 0.98,
+        "seed": 9248
+      },
+      {
+        "position": [
+          65.52,
+          0,
+          -77.05
+        ],
+        "kind": "flowering",
+        "scale": 1.74,
+        "seed": 9249
+      },
+      {
+        "position": [
+          51.84,
+          0,
+          -70.93
+        ],
+        "kind": "bush",
+        "scale": 1.85,
+        "seed": 9250
+      },
+      {
+        "position": [
+          58.03,
+          0,
+          -28.55
+        ],
+        "kind": "bush",
+        "scale": 1.25,
+        "seed": 9251
+      },
+      {
+        "position": [
+          94.6,
+          0,
+          -67.84
+        ],
+        "kind": "bush",
+        "scale": 1.36,
+        "seed": 9252
+      },
+      {
+        "position": [
+          55.71,
+          0,
+          -45.62
+        ],
+        "kind": "flowering",
+        "scale": 1.43,
+        "seed": 9253
+      },
+      {
+        "position": [
+          102.09,
+          0,
+          -64.1
+        ],
+        "kind": "flowering",
+        "scale": 1.49,
+        "seed": 9254
+      },
+      {
+        "position": [
+          86.19,
+          0,
+          -74.08
+        ],
+        "kind": "oak",
+        "scale": 1.2,
+        "seed": 9255
+      },
+      {
+        "position": [
+          99.84,
+          0,
+          -74.08
+        ],
+        "kind": "oak",
+        "scale": 0.99,
+        "seed": 9256
+      },
+      {
+        "position": [
+          56.69,
+          0,
+          -36.36
+        ],
+        "kind": "wood",
+        "scale": 1.52,
+        "seed": 9257
+      },
+      {
+        "position": [
+          51.77,
+          0,
+          -81.92
+        ],
+        "kind": "wood",
+        "scale": 1.56,
+        "seed": 9258
+      },
+      {
+        "position": [
+          54.51,
+          0,
+          -79.76
+        ],
+        "kind": "oak",
+        "scale": 1.68,
+        "seed": 9259
+      },
+      {
+        "position": [
+          98.13,
+          0,
+          -72.11
+        ],
+        "kind": "fir",
+        "scale": 0.94,
+        "seed": 9260
+      },
+      {
+        "position": [
+          102.29,
+          0,
+          -51.73
+        ],
+        "kind": "flowering",
+        "scale": 1.58,
+        "seed": 9261
+      },
+      {
+        "position": [
+          52.46,
+          0,
+          -65.72
+        ],
+        "kind": "fir",
+        "scale": 1.58,
+        "seed": 9262
+      },
+      {
+        "position": [
+          60.88,
+          0,
+          -63.4
+        ],
+        "kind": "round",
+        "scale": 1.73,
+        "seed": 9263
+      },
+      {
+        "position": [
+          98.29,
+          0,
+          -77.65
+        ],
+        "kind": "round",
+        "scale": 1.32,
+        "seed": 9264
+      },
+      {
+        "position": [
+          50.94,
+          0,
+          -61.35
+        ],
+        "kind": "wood",
+        "scale": 1.7,
+        "seed": 9265
+      },
+      {
+        "position": [
+          53.65,
+          0,
+          -61.47
+        ],
+        "kind": "wood",
+        "scale": 1.68,
+        "seed": 9266
+      },
+      {
+        "position": [
+          64.18,
+          0,
+          -25.27
+        ],
+        "kind": "bush",
+        "scale": 1.76,
+        "seed": 9267
+      },
+      {
+        "position": [
+          52.02,
+          0,
+          -44.49
+        ],
+        "kind": "bush",
+        "scale": 1.02,
+        "seed": 9268
+      },
+      {
+        "position": [
+          98.03,
+          0,
+          -46.02
+        ],
+        "kind": "fir",
+        "scale": 1.47,
+        "seed": 9269
+      },
+      {
+        "position": [
+          84.01,
+          0,
+          -80.47
+        ],
+        "kind": "bush",
+        "scale": 1.42,
+        "seed": 9270
+      },
+      {
+        "position": [
+          53.03,
+          0,
+          -26.72
+        ],
+        "kind": "wood",
+        "scale": 1.07,
+        "seed": 9271
+      },
+      {
+        "position": [
+          102.78,
+          0,
+          -77.27
+        ],
+        "kind": "wood",
+        "scale": 1.91,
+        "seed": 9272
+      },
+      {
+        "position": [
+          55.36,
+          0,
+          -57.67
+        ],
+        "kind": "fir",
+        "scale": 0.93,
+        "seed": 9273
+      },
+      {
+        "position": [
+          91.75,
+          0,
+          -83.15
+        ],
+        "kind": "flowering",
+        "scale": 1.96,
+        "seed": 9274
+      },
+      {
+        "position": [
+          80.93,
+          0,
+          -79.97
+        ],
+        "kind": "flowering",
+        "scale": 1.46,
+        "seed": 9275
+      },
+      {
+        "position": [
+          98.08,
+          0,
+          -60.35
+        ],
+        "kind": "wood",
+        "scale": 1.33,
+        "seed": 9276
+      },
+      {
+        "position": [
+          80.58,
+          0,
+          -79.93
+        ],
+        "kind": "bush",
+        "scale": 1.8,
+        "seed": 9277
+      },
+      {
+        "position": [
+          57.03,
+          0,
+          -53.73
+        ],
+        "kind": "bush",
+        "scale": 1.68,
+        "seed": 9278
+      },
+      {
+        "position": [
+          63.7,
+          0,
+          -81.48
+        ],
+        "kind": "round",
+        "scale": 0.99,
+        "seed": 9279
+      },
+      {
+        "position": [
+          56.81,
+          0,
+          -67.98
+        ],
+        "kind": "round",
+        "scale": 1.97,
+        "seed": 9280
+      },
+      {
+        "position": [
+          50.51,
+          0,
+          -59.44
+        ],
+        "kind": "wood",
+        "scale": 1.17,
+        "seed": 9281
+      },
+      {
+        "position": [
+          92.01,
+          0,
+          -70.67
+        ],
+        "kind": "bush",
+        "scale": 1.2,
+        "seed": 9282
+      },
+      {
+        "position": [
+          51.57,
+          0,
+          -42.34
+        ],
+        "kind": "wood",
+        "scale": 1.61,
+        "seed": 9283
+      },
+      {
+        "position": [
+          86.87,
+          0,
+          -71.77
+        ],
+        "kind": "wood",
+        "scale": 1.13,
+        "seed": 9284
+      },
+      {
+        "position": [
+          50.21,
+          0,
+          -37.51
+        ],
+        "kind": "fir",
+        "scale": 1.85,
+        "seed": 9285
+      },
+      {
+        "position": [
+          51.81,
+          0,
+          -35.59
+        ],
+        "kind": "fir",
+        "scale": 1.52,
+        "seed": 9286
+      },
+      {
+        "position": [
+          60.96,
+          0,
+          -52.34
+        ],
+        "kind": "wood",
+        "scale": 1.77,
+        "seed": 9287
+      },
+      {
+        "position": [
+          107.85,
+          0,
+          -54.9
+        ],
+        "kind": "fir",
+        "scale": 1.22,
+        "seed": 9288
+      },
+      {
+        "position": [
+          107.89,
+          0,
+          -21.85
+        ],
+        "kind": "round",
+        "scale": 1.16,
+        "seed": 9289
+      },
+      {
+        "position": [
+          55.12,
+          0,
+          -60.24
+        ],
+        "kind": "wood",
+        "scale": 1.01,
+        "seed": 9290
+      },
+      {
+        "position": [
+          52.69,
+          0,
+          -51.68
+        ],
+        "kind": "oak",
+        "scale": 1.52,
+        "seed": 9291
+      },
+      {
+        "position": [
+          65.35,
+          0,
+          -71.88
+        ],
+        "kind": "bush",
+        "scale": 0.97,
+        "seed": 9292
+      },
+      {
+        "position": [
+          105.08,
+          0,
+          -55.18
+        ],
+        "kind": "round",
+        "scale": 1.05,
+        "seed": 9293
+      },
+      {
+        "position": [
+          66.61,
+          0,
+          -70.13
+        ],
+        "kind": "bush",
+        "scale": 1.9,
+        "seed": 9294
+      },
+      {
+        "position": [
+          64.51,
+          0,
+          -30.28
+        ],
+        "kind": "flowering",
+        "scale": 1.02,
+        "seed": 9295
+      },
+      {
+        "position": [
+          65.21,
+          0,
+          -29.18
+        ],
+        "kind": "flowering",
+        "scale": 1.34,
+        "seed": 9296
+      },
+      {
+        "position": [
+          65.17,
+          0,
+          -28.18
+        ],
+        "kind": "bush",
+        "scale": 1.67,
+        "seed": 9297
+      },
+      {
+        "position": [
+          65.09,
+          0,
+          -27.16
+        ],
+        "kind": "flowering",
+        "scale": 1.35,
+        "seed": 9298
+      },
+      {
+        "position": [
+          64.88,
+          0,
+          -26.02
+        ],
+        "kind": "bush",
+        "scale": 1.09,
+        "seed": 9299
+      },
+      {
+        "position": [
+          65.31,
+          0,
+          -25.08
+        ],
+        "kind": "bush",
+        "scale": 1.19,
+        "seed": 9300
+      },
+      {
+        "position": [
+          65.21,
+          0,
+          -23.59
+        ],
+        "kind": "flowering",
+        "scale": 1.66,
+        "seed": 9301
+      },
+      {
+        "position": [
+          65.24,
+          0,
+          -22.73
+        ],
+        "kind": "flowering",
+        "scale": 1.09,
+        "seed": 9302
+      },
+      {
+        "position": [
+          65.67,
+          0,
+          -21.49
+        ],
+        "kind": "flowering",
+        "scale": 1.03,
+        "seed": 9303
+      },
+      {
+        "position": [
+          94.12,
+          0,
+          -30.35
+        ],
+        "kind": "flowering",
+        "scale": 1.02,
+        "seed": 9304
+      },
+      {
+        "position": [
+          93.55,
+          0,
+          -29.05
+        ],
+        "kind": "bush",
+        "scale": 1.17,
+        "seed": 9305
+      },
+      {
+        "position": [
+          93.58,
+          0,
+          -28.18
+        ],
+        "kind": "bush",
+        "scale": 1.51,
+        "seed": 9306
+      },
+      {
+        "position": [
+          92.92,
+          0,
+          -27.17
+        ],
+        "kind": "bush",
+        "scale": 1.17,
+        "seed": 9307
+      },
+      {
+        "position": [
+          93.55,
+          0,
+          -25.94
+        ],
+        "kind": "bush",
+        "scale": 1.6,
+        "seed": 9308
+      },
+      {
+        "position": [
+          93.07,
+          0,
+          -25.08
+        ],
+        "kind": "bush",
+        "scale": 1.41,
+        "seed": 9309
+      },
+      {
+        "position": [
+          94.27,
+          0,
+          -23.52
+        ],
+        "kind": "flowering",
+        "scale": 1.07,
+        "seed": 9310
+      },
+      {
+        "position": [
+          94.24,
+          0,
+          -22.5
+        ],
+        "kind": "flowering",
+        "scale": 1.45,
+        "seed": 9311
+      },
+      {
+        "position": [
+          94.08,
+          0,
+          -21.46
+        ],
+        "kind": "flowering",
+        "scale": 1.34,
+        "seed": 9312
       }
     ],
     "noticeBoards": [
@@ -11463,6 +14040,168 @@
         ],
         "scale": 0.84,
         "seed": 28
+      },
+      {
+        "position": [
+          91.53,
+          0,
+          -77.78
+        ],
+        "scale": 0.93,
+        "seed": 9335
+      },
+      {
+        "position": [
+          59.67,
+          0,
+          -60.56
+        ],
+        "scale": 1.51,
+        "seed": 9336
+      },
+      {
+        "position": [
+          64.89,
+          0,
+          -71.3
+        ],
+        "scale": 1.42,
+        "seed": 9337
+      },
+      {
+        "position": [
+          57.86,
+          0,
+          -68.3
+        ],
+        "scale": 1.77,
+        "seed": 9338
+      },
+      {
+        "position": [
+          62.27,
+          0,
+          -76.68
+        ],
+        "scale": 1.12,
+        "seed": 9339
+      },
+      {
+        "position": [
+          92.64,
+          0,
+          -69.71
+        ],
+        "scale": 1.21,
+        "seed": 9340
+      },
+      {
+        "position": [
+          97.43,
+          0,
+          -67.65
+        ],
+        "scale": 1.29,
+        "seed": 9341
+      },
+      {
+        "position": [
+          55.85,
+          0,
+          -76.7
+        ],
+        "scale": 0.94,
+        "seed": 9342
+      },
+      {
+        "position": [
+          99.42,
+          0,
+          -54
+        ],
+        "scale": 1.38,
+        "seed": 9343
+      },
+      {
+        "position": [
+          55.69,
+          0,
+          -46.57
+        ],
+        "scale": 1.64,
+        "seed": 9344
+      },
+      {
+        "position": [
+          59.13,
+          0,
+          -69.41
+        ],
+        "scale": 1.48,
+        "seed": 9345
+      },
+      {
+        "position": [
+          54.09,
+          0,
+          -37.02
+        ],
+        "scale": 1.66,
+        "seed": 9346
+      },
+      {
+        "position": [
+          89.2,
+          0,
+          -69.59
+        ],
+        "scale": 0.9,
+        "seed": 9347
+      },
+      {
+        "position": [
+          80.04,
+          0,
+          -74.87
+        ],
+        "scale": 0.91,
+        "seed": 9348
+      },
+      {
+        "position": [
+          98.27,
+          0,
+          -69.63
+        ],
+        "scale": 1.56,
+        "seed": 9349
+      },
+      {
+        "position": [
+          97.88,
+          0,
+          -72.42
+        ],
+        "scale": 1.76,
+        "seed": 9350
+      },
+      {
+        "position": [
+          98.85,
+          0,
+          -41.74
+        ],
+        "scale": 1.08,
+        "seed": 9351
+      },
+      {
+        "position": [
+          60.49,
+          0,
+          -58.6
+        ],
+        "scale": 1.37,
+        "seed": 9352
       }
     ],
     "lilies": [
@@ -11669,19 +14408,97 @@
     ]
   },
   "mood": "outdoor",
-  "castle": {
-    "towers": [],
-    "walls": [],
-    "keeps": [],
-    "gates": [],
-    "chapels": [],
-    "gravestones": [],
-    "gargoyles": [],
-    "deadTrees": [],
-    "braziers": [],
-    "cottages": [],
-    "balustrades": [],
-    "scatter": []
+  "kingdom": {
+    "gate": {
+      "position": [
+        79.4,
+        -26.5
+      ],
+      "seed": 7
+    },
+    "hall": {
+      "seed": 4107,
+      "position": [
+        79.4,
+        -47.3
+      ]
+    },
+    "scatter": [
+      {
+        "center": [
+          79.4,
+          -27.5
+        ],
+        "radius": 7,
+        "count": 110,
+        "kinds": [
+          "leaf",
+          "stone",
+          "tuft",
+          "crack",
+          "scrap"
+        ],
+        "seed": 31
+      },
+      {
+        "center": [
+          79.4,
+          -31.5
+        ],
+        "radius": 9,
+        "count": 90,
+        "kinds": [
+          "leaf",
+          "crack",
+          "moss",
+          "stone",
+          "scrap"
+        ],
+        "seed": 32
+      },
+      {
+        "center": [
+          67.4,
+          -31.5
+        ],
+        "radius": 5,
+        "count": 50,
+        "kinds": [
+          "leaf",
+          "stone",
+          "moss"
+        ],
+        "seed": 33
+      },
+      {
+        "center": [
+          91.4,
+          -31.5
+        ],
+        "radius": 5,
+        "count": 50,
+        "kinds": [
+          "leaf",
+          "stone",
+          "moss"
+        ],
+        "seed": 34
+      },
+      {
+        "center": [
+          79.4,
+          -46.3
+        ],
+        "radius": 10,
+        "count": 70,
+        "kinds": [
+          "crack",
+          "scrap",
+          "leaf"
+        ],
+        "seed": 77
+      }
+    ]
   },
   "ambience": {
     "sea": 1,
@@ -12022,6 +14839,226 @@
         "scale": 1.12,
         "lean": 0.24,
         "seed": 26
+      },
+      {
+        "position": [
+          103.94,
+          0,
+          -59.27
+        ],
+        "scale": 1.08,
+        "lean": 0.39,
+        "seed": 9313
+      },
+      {
+        "position": [
+          55.25,
+          0,
+          -65.49
+        ],
+        "scale": 1.22,
+        "lean": 0.11,
+        "seed": 9314
+      },
+      {
+        "position": [
+          97.8,
+          0,
+          -73.5
+        ],
+        "scale": 1.3,
+        "lean": 0.01,
+        "seed": 9315
+      },
+      {
+        "position": [
+          55.96,
+          0,
+          -57.83
+        ],
+        "scale": 1.38,
+        "lean": 0.1,
+        "seed": 9316
+      },
+      {
+        "position": [
+          54.55,
+          0,
+          -66.64
+        ],
+        "scale": 1.2,
+        "lean": 0.21,
+        "seed": 9317
+      },
+      {
+        "position": [
+          100.07,
+          0,
+          -54.26
+        ],
+        "scale": 1.3,
+        "lean": 0.23,
+        "seed": 9318
+      },
+      {
+        "position": [
+          58.97,
+          0,
+          -71.04
+        ],
+        "scale": 1.18,
+        "lean": 0.52,
+        "seed": 9319
+      },
+      {
+        "position": [
+          92.8,
+          0,
+          -77.31
+        ],
+        "scale": 1.4,
+        "lean": 0.56,
+        "seed": 9320
+      },
+      {
+        "position": [
+          61.5,
+          0,
+          -60.95
+        ],
+        "scale": 1.02,
+        "lean": 0.55,
+        "seed": 9321
+      },
+      {
+        "position": [
+          55.85,
+          0,
+          -30.44
+        ],
+        "scale": 1.29,
+        "lean": 0.35,
+        "seed": 9322
+      },
+      {
+        "position": [
+          59.34,
+          0,
+          -51.39
+        ],
+        "scale": 1.07,
+        "lean": 0.45,
+        "seed": 9323
+      },
+      {
+        "position": [
+          97.38,
+          0,
+          -75.43
+        ],
+        "scale": 1.19,
+        "lean": 0.03,
+        "seed": 9324
+      },
+      {
+        "position": [
+          57.08,
+          0,
+          -59.21
+        ],
+        "scale": 1.1,
+        "lean": 0.54,
+        "seed": 9325
+      },
+      {
+        "position": [
+          101.82,
+          0,
+          -69.72
+        ],
+        "scale": 1.23,
+        "lean": 0.23,
+        "seed": 9326
+      },
+      {
+        "position": [
+          60.56,
+          0,
+          -46.19
+        ],
+        "scale": 1.17,
+        "lean": 0.15,
+        "seed": 9327
+      },
+      {
+        "position": [
+          100.89,
+          0,
+          -52.22
+        ],
+        "scale": 1.08,
+        "lean": 0.46,
+        "seed": 9328
+      },
+      {
+        "position": [
+          83.89,
+          0,
+          -68.36
+        ],
+        "scale": 1.08,
+        "lean": 0.34,
+        "seed": 9329
+      },
+      {
+        "position": [
+          57.93,
+          0,
+          -56.34
+        ],
+        "scale": 1,
+        "lean": 0.41,
+        "seed": 9330
+      },
+      {
+        "position": [
+          95.56,
+          0,
+          -69.93
+        ],
+        "scale": 1.46,
+        "lean": 0.5,
+        "seed": 9331
+      },
+      {
+        "position": [
+          59.99,
+          0,
+          -39.92
+        ],
+        "scale": 1.19,
+        "lean": 0.36,
+        "seed": 9332
+      },
+      {
+        "position": [
+          63.1,
+          0,
+          -70.58
+        ],
+        "scale": 1.15,
+        "lean": 0.07,
+        "seed": 9333
+      },
+      {
+        "position": [
+          100.72,
+          0,
+          -50.23
+        ],
+        "scale": 1.12,
+        "lean": 0.25,
+        "seed": 9334
       }
     ],
     "decor": [
@@ -13920,6 +16957,19 @@
         "direction": 6,
         "pose": "sit",
         "scale": 1
+      },
+      {
+        "id": "library-cat",
+        "name": "Biscuit",
+        "position": [
+          66.8,
+          1.99,
+          -37.5
+        ],
+        "coat": "biscuit",
+        "direction": 2,
+        "pose": "sit",
+        "scale": 0.85
       }
     ],
     "collectibles": [
@@ -14040,6 +17090,20 @@
         ],
         "rotationY": 10.4,
         "seed": 9
+      },
+      {
+        "id": "vault-collar",
+        "name": "royal collar",
+        "item": "royal-collar",
+        "kind": "chest",
+        "position": [
+          66.5,
+          2.4,
+          -64.3
+        ],
+        "rotationY": 0.3,
+        "coins": 25,
+        "seed": 91
       }
     ]
   },
@@ -14537,34 +17601,6 @@
     },
     {
       "kind": "circle",
-      "id": "rim-68",
-      "x": 77.41,
-      "z": -19.1,
-      "r": 0.85
-    },
-    {
-      "kind": "circle",
-      "id": "rim-69",
-      "x": 78.81,
-      "z": -19.310000000000002,
-      "r": 0.85
-    },
-    {
-      "kind": "circle",
-      "id": "rim-70",
-      "x": 80.22,
-      "z": -19.439999999999998,
-      "r": 0.85
-    },
-    {
-      "kind": "circle",
-      "id": "rim-71",
-      "x": 81.64,
-      "z": -19.5,
-      "r": 0.85
-    },
-    {
-      "kind": "circle",
       "id": "rim-72",
       "x": 83.07,
       "z": -19.48,
@@ -14730,6 +17766,70 @@
       "x": 92.05,
       "z": 3.5,
       "r": 0.13
+    },
+    {
+      "kind": "box",
+      "id": "jungle-w",
+      "x": 65.4,
+      "z": -25.5,
+      "hx": 0.7,
+      "hz": 5.7
+    },
+    {
+      "kind": "box",
+      "id": "jungle-e",
+      "x": 93.4,
+      "z": -25.5,
+      "hx": 0.7,
+      "hz": 5.7
+    },
+    {
+      "kind": "box",
+      "id": "jungle-flank-w",
+      "x": 53.2,
+      "z": -52,
+      "hx": 8.7,
+      "hz": 20.4
+    },
+    {
+      "kind": "box",
+      "id": "jungle-flank-e",
+      "x": 104.6,
+      "z": -52,
+      "hx": 7.7,
+      "hz": 20.4
+    },
+    {
+      "kind": "box",
+      "id": "jungle-wn",
+      "x": 66,
+      "z": -31,
+      "hx": 4,
+      "hz": 0.6
+    },
+    {
+      "kind": "box",
+      "id": "jungle-en",
+      "x": 92.6,
+      "z": -31,
+      "hx": 4,
+      "hz": 0.6
+    },
+    {
+      "kind": "box",
+      "id": "landing-w",
+      "x": 72.6,
+      "z": -31,
+      "hx": 0.5,
+      "hz": 1.6
+    },
+    {
+      "kind": "box",
+      "id": "landing-e",
+      "x": 86.2,
+      "z": -31,
+      "hx": 0.5,
+      "hz": 1.6
     }
   ],
   "interactables": [
@@ -15449,22 +18549,147 @@
       "facing": 0
     },
     {
-      "id": "to-gloomwhisk",
-      "x": 86,
-      "z": 19.7,
-      "radius": 1.8,
-      "label": "Follow the old forest road to Gloomwhisk Castle",
-      "verb": "travel",
-      "travel": {
-        "map": "gloomwhisk-castle",
-        "x": 0,
-        "z": 41,
-        "direction": 4,
-        "walk": 1.5
+      "id": "look-castle-doors",
+      "x": 79.4,
+      "z": -30.099999999999998,
+      "radius": 2.4,
+      "label": "Look at the great doors",
+      "verb": "look",
+      "text": "The great doors of the Forgotten Castle stand open, and warm light spills over the steps. Somebody has left every candle burning. (Made up for this prototype world.)"
+    },
+    {
+      "id": "look-knights",
+      "x": 79.4,
+      "z": -35.9,
+      "radius": 2.6,
+      "label": "Look at the knights",
+      "verb": "look",
+      "text": "Two old knights in rust and bronze stand guard at the great doors, hands folded on their swords. They have not moved in a hundred years. Probably.",
+      "approach": {
+        "x": 79.4,
+        "z": -36.7
+      },
+      "facing": 4
+    },
+    {
+      "id": "look-throne",
+      "x": 79.4,
+      "z": -56.7,
+      "radius": 2.6,
+      "label": "Look at the throne",
+      "verb": "look",
+      "text": "A throne of black iron and horn, all spikes and wings, far too big for anyone. On its dark red cushion a tiny white kitten sleeps, a pink bow in her fur.",
+      "approach": {
+        "x": 79.4,
+        "z": -56.1
+      },
+      "facing": 4
+    },
+    {
+      "id": "wake-kitten",
+      "x": 79.4,
+      "z": -60.2,
+      "radius": 1.7,
+      "label": "Whisper hello to the kitten",
+      "verb": "act",
+      "action": {
+        "kind": "talk",
+        "dialogue": [
+          {
+            "when": {
+              "notFlags": [
+                "kitten-awake"
+              ]
+            },
+            "text": "You tiptoe up to the foot of the steps and whisper hello. The kitten's ears twitch. One big dark eye opens, then the other. \"Mrrp? ...Oh. A visitor.\" She stretches, yawns, and sits up very straight on her cushion, as if she had been awake all along.",
+            "effect": {
+              "setFlags": [
+                "kitten-awake"
+              ]
+            }
+          },
+          {
+            "text": "\"The throne is much too big,\" says the kitten, \"but the cushion is warm. Do look around. Mind the candles, and do not wake the knights.\""
+          }
+        ]
       },
       "approach": {
-        "x": 86,
-        "z": 19.3
+        "x": 79.4,
+        "z": -59.8
+      },
+      "facing": 4
+    },
+    {
+      "id": "look-library",
+      "x": 65.2,
+      "z": -39.3,
+      "radius": 3.2,
+      "label": "Look at the library",
+      "verb": "look",
+      "text": "Bookshelves climb to the rafters, and the air smells of dust and candle wax. A reading table, an open book, a globe nobody has turned in years."
+    },
+    {
+      "id": "look-relics",
+      "x": 91,
+      "z": -37.5,
+      "radius": 3.2,
+      "label": "Look at the relics",
+      "verb": "look",
+      "text": "Glass cases on stone plinths: a crown, a scepter, a golden cat, a velvet collar and a little blue orb that glows when nobody is looking. A card says, in tiny writing: 'Please do not touch. Paws especially.'"
+    },
+    {
+      "id": "look-storeroom",
+      "x": 66.5,
+      "z": -59.1,
+      "radius": 3,
+      "label": "Look round the storeroom",
+      "verb": "look",
+      "text": "Barrels, casks, crates and sacks of something that was grain. Odd: of all the old hangings in here, only the tapestry on the north wall stirs, though the air is quite still."
+    },
+    {
+      "id": "look-chapel",
+      "x": 92.4,
+      "z": -59.1,
+      "radius": 3,
+      "label": "Look at the chapel",
+      "verb": "look",
+      "text": "Rows of old pews face a small altar, and on it a golden cat sits with its eyes closed. The candles here have never gone out. Nobody remembers who lights them."
+    },
+    {
+      "id": "look-vault",
+      "x": 65,
+      "z": -63.5,
+      "radius": 2.2,
+      "label": "Look round the hidden vault",
+      "verb": "look",
+      "text": "You slipped behind the tapestry, and here is a secret: two old chests, a pedestal, and a royal collar on it, studded with tiny rubies. The air is cool and very still."
+    },
+    {
+      "id": "talk-biscuit",
+      "x": 67.7,
+      "z": -37.5,
+      "radius": 1.6,
+      "label": "Talk to the library cat",
+      "verb": "act",
+      "action": {
+        "kind": "talk",
+        "dialogue": [
+          {
+            "text": "\"Shh,\" says Biscuit, without opening her eyes. \"I am reading. Well, I am sitting on the book, which is the same thing. Try the storeroom: the draught there comes from somewhere it should not.\""
+          }
+        ]
+      }
+    },
+    {
+      "id": "collect-vault-collar",
+      "x": 66.5,
+      "z": -63.3,
+      "radius": 1.3,
+      "label": "Take the royal collar",
+      "verb": "act",
+      "action": {
+        "kind": "collect",
+        "id": "vault-collar"
       }
     }
   ]

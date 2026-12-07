@@ -12,7 +12,7 @@ import { BARREL, BICYCLE, BUSH, CHAIR, CHALKBOARD, NOTICE_BOARD, SIGNPOST, TREE_
 import { heightAt, heightColliders, rasterizeTerrain, shoreDistances, surfaceAt, waterColliders, type TerrainGrid } from "./terrain";
 import { deckHeight } from "../stone-geometry";
 import { isItemId } from "../../progress/items";
-import { castleColliders, placeCastle, type CastleSpecs } from "./castle";
+import { kingdomColliders, placeKingdom, type KingdomSpecs } from "./kingdom";
 import { coastColliders, dockFootprint, placeCoast, type CoastSpecs } from "./coast";
 import { mapSchema, type AwningSpec, type BarrelSpec, type BuntingString, type BalconySpec, type BicycleSpec, type BoatSpec, type ReedSpec, type RockSpec, type LilySpec, type PostSpec, type NoticeBoardSpec, type SignpostSpec, type BridgeSpec, type DormerSpec, type IvySpec, type SignSpec, type TreeSpec, type ChairSpec, type ChalkboardSpec, type CrateSpec, type FlowerClusterSpec, type StatueSpec, type TableSpec, type UmbrellaSpec, type MapCamera, type MapData, type PlanterSpec, type PosterSpec, type PotSpec, type ProduceSpec } from "./map-schema";
 
@@ -97,8 +97,8 @@ export interface LoadedMap {
   interactables: Interactable[];
   /** Piers, lighthouses, palms, seaside decorations, boats and animals. */
   coast: CoastSpecs;
-  /** The castle (Gloomwhisk): towers, walls, halls, a gate, a chapel, gravestones, gargoyles and dead trees. */
-  castle: CastleSpecs;
+  /** The Forgotten Kingdom: the castle's outside and the throne hall, laid out and placed on the ground. */
+  kingdom: KingdomSpecs;
   /** How far a spot is from the other side of the shore (water to land, land to water), in world units, up to ten; for the sound of the sea. */
   shoreAt: (x: number, z: number) => number;
   /** How the place is lit and what it sounds like. */
@@ -275,7 +275,7 @@ export function checkMap(data: MapData, colliders: readonly Collider[], windows:
  * Builds a map from its data. `coarseness` (1 or more) makes the ground grid that much coarser, for a device that cannot afford the
  * fine one: the same map, with its shores and walls a little blockier and a fraction of the squares to build and to draw.
  */
-export function loadMap(raw: unknown, coarseness = 1): LoadedMap {
+export function loadMap(raw: unknown, coarseness = 1, ensureWayfinder = false): LoadedMap {
   const parsed = mapSchema.safeParse(raw);
   if (!parsed.success) {
     const id = typeof (raw as { id?: unknown } | null)?.id === "string" ? (raw as { id: string }).id : "unknown";
@@ -284,7 +284,19 @@ export function loadMap(raw: unknown, coarseness = 1): LoadedMap {
       parsed.error.issues.map((i) => `${i.path.join(".") || "(map)"}: ${i.message}`),
     );
   }
-  const data = coarseness > 1 ? { ...parsed.data, terrain: { ...parsed.data.terrain, cell: +Math.min(2, parsed.data.terrain.cell * coarseness).toFixed(4) } } : parsed.data;
+  const coarseData = coarseness > 1 ? { ...parsed.data, terrain: { ...parsed.data.terrain, cell: +Math.min(2, parsed.data.terrain.cell * coarseness).toFixed(4) } } : parsed.data;
+  const generatedWayfinder = ensureWayfinder && coarseData.props.signposts.length === 0;
+  // Every area has a visible wayfinder, including compact interiors that do not have one authored in their map data.
+  const signposts: SignpostSpec[] = !ensureWayfinder || coarseData.props.signposts.length ? coarseData.props.signposts : [{
+    position: [
+      Math.max(coarseData.walkBounds.minX + 0.65, Math.min(coarseData.walkBounds.maxX - 0.65, coarseData.spawn.x + 1.25)),
+      0,
+      Math.max(coarseData.walkBounds.minZ + 0.65, Math.min(coarseData.walkBounds.maxZ - 0.65, coarseData.spawn.z)),
+    ],
+    rotationY: 0,
+    seed: 9701,
+  }];
+  const data = ensureWayfinder ? { ...coarseData, props: { ...coarseData.props, signposts } } : coarseData;
 
   const terrainGrid = rasterizeTerrain(data.terrain);
   // Heights in a map are above the ground at that spot: a house, a lamp or a crate is placed at floor level and stands on
@@ -369,14 +381,14 @@ export function loadMap(raw: unknown, coarseness = 1): LoadedMap {
   };
 
   const coast = placeCoast(data.coast, baseAt);
-  const castle = placeCastle(data.castle, (x, z) => heightAt(terrainGrid, x, z), (x, z) => surfaceAt(terrainGrid, x, z));
+  const kingdom = placeKingdom(data.kingdom, (x, z) => heightAt(terrainGrid, x, z), (x, z) => surfaceAt(terrainGrid, x, z));
   const colliders = [
     ...buildColliders(data, terrainGrid),
     ...waterColliders(terrainGrid, [...props.bridges.map(bridgeWalkway), ...data.coast.docks.map(dockFootprint)]),
     ...heightColliders(terrainGrid),
     ...props.bridges.flatMap((b, i) => bridgeColliders(b, i, b.position[1])),
     ...coastColliders(coast),
-    ...castleColliders(castle),
+    ...kingdomColliders(kingdom),
   ];
   const problems = checkMap(data, colliders, windows, terrainGrid);
   if (problems.length) throw new MapError(data.id, problems);
@@ -416,9 +428,12 @@ export function loadMap(raw: unknown, coarseness = 1): LoadedMap {
         return field[r * terrainGrid.cols + c] / 25;
       };
     })(),
-    castle,
+    kingdom,
     mood: data.mood,
     ambience: data.ambience,
-    interactables: data.interactables.map<Interactable>((i) => ({ ...i, approach: i.approach ?? { x: i.x, z: i.z }, facing: i.facing ?? 0 })),
+    interactables: [
+      ...data.interactables.map<Interactable>((i) => ({ ...i, approach: i.approach ?? { x: i.x, z: i.z }, facing: i.facing ?? 0 })),
+      ...(ensureWayfinder ? props.signposts.map<Interactable>((s, i) => ({ id: `signpost-destination-${i}`, x: s.position[0], z: s.position[2], radius: 2.35, label: "Choose a destination", verb: "look", text: "Press the action button to choose a destination.", approach: generatedWayfinder ? { x: coarseData.spawn.x, z: coarseData.spawn.z } : { x: s.position[0] + 0.65, z: s.position[2] + 0.45 }, facing: 5 })) : []),
+    ],
   };
 }

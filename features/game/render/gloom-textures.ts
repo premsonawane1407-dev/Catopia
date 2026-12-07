@@ -1,4 +1,4 @@
-// The look of Gloomwhisk Castle: its own set of surface textures, drawn in code, smooth and realistic where the village's are chunky pixel
+// The look of the Forgotten Kingdom (first drawn for the Gloomwhisk Castle it replaced): its own set of surface textures, drawn in code, smooth and realistic where the village's are chunky pixel
 // art. Each one is built the way a texture artist builds one: a height map (blocks, slabs, pebbles, strata, grain), lit from the top left to
 // give it relief, then coloured from a palette with large, medium and fine variation, stains, lichen, moss, chips and cracks. They are 256
 // texels square, seamless, and filtered smoothly (no nearest-neighbour blocks), so they hold up close.
@@ -567,7 +567,7 @@ export function makeCliff(seed = 117): DataTexture {
   });
 }
 
-/** The ground textures of Gloomwhisk, in the slots the ground shader reads: cobbles, road (gravel), paving (flagstone), grass (forest floor), dirt, bed (loam), sand and planks (reused earth and gravel as they are not used here), rock (cliff). */
+/** The ground textures of the Forgotten Kingdom, in the slots the ground shader reads: cobbles, road (gravel), paving (flagstone), grass (forest floor), dirt, bed (loam), sand and planks (reused earth and gravel as they are not used here), rock (cliff). */
 export function createGloomGroundTextures(old: GroundTextures): GroundTextures {
   const cobbles = makeCobbles();
   const road = makeGravel();
@@ -588,7 +588,7 @@ export function createGloomGroundTextures(old: GroundTextures): GroundTextures {
   };
 }
 
-/** The surface detail maps of Gloomwhisk's buildings: ashlar for stone and brick, slate for roofs, smooth plaster, old oak. */
+/** The surface detail maps of the castle's buildings: ashlar for stone and brick, slate for roofs, smooth plaster, old oak. */
 export function createGloomSurfaceTextures(): SurfaceTextures {
   const stone = makeAshlar();
   const brick = stone;

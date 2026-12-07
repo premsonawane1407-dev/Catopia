@@ -269,18 +269,7 @@
     "posts": []
   },
   "mood": "indoor",
-  "castle": {
-    "towers": [],
-    "walls": [],
-    "keeps": [],
-    "gates": [],
-    "chapels": [],
-    "gravestones": [],
-    "gargoyles": [],
-    "deadTrees": [],
-    "braziers": [],
-    "cottages": [],
-    "balustrades": [],
+  "kingdom": {
     "scatter": []
   },
   "ambience": {

@@ -395,18 +395,7 @@
     "posts": []
   },
   "mood": "cave",
-  "castle": {
-    "towers": [],
-    "walls": [],
-    "keeps": [],
-    "gates": [],
-    "chapels": [],
-    "gravestones": [],
-    "gargoyles": [],
-    "deadTrees": [],
-    "braziers": [],
-    "cottages": [],
-    "balustrades": [],
+  "kingdom": {
     "scatter": []
   },
   "ambience": {

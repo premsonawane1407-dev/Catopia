@@ -6012,20 +6012,6 @@
     ]
   },
   "mood": "outdoor",
-  "castle": {
-    "towers": [],
-    "walls": [],
-    "keeps": [],
-    "gates": [],
-    "chapels": [],
-    "gravestones": [],
-    "gargoyles": [],
-    "deadTrees": [],
-    "braziers": [],
-    "cottages": [],
-    "balustrades": [],
-    "scatter": []
-  },
   "ambience": {
     "sea": 1,
     "wind": 0.5,

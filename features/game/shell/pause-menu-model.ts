@@ -45,11 +45,13 @@ export interface Place {
 
 export const PLACES: readonly Place[] = [
   { id: "village", label: "Little Errand", arrive: { map: "pawsfield", x: 77.8, z: -2.3, direction: 0 } },
+  { id: "market-street", label: "Market Street", arrive: { map: "market-street", x: -1.2, z: 3.7, direction: 0 } },
   { id: "meowshore-beach", label: "Meowshore Beach", arrive: { map: "pawsfield", x: 37.4, z: 13.4, direction: 6 } },
   { id: "fishing-shop", label: "Marlin's shop", arrive: { map: "fishing-shop", x: 0, z: 3.7, direction: 4 } },
   { id: "lighthouse-tower", label: "The lighthouse", arrive: { map: "lighthouse-tower", x: 0, z: 3.2, direction: 4 } },
   { id: "sea-cave", label: "The sea cave", arrive: { map: "sea-cave", x: 0, z: 9.2, direction: 4 } },
-  { id: "gloomwhisk-castle", label: "Gloomwhisk Castle", arrive: { map: "gloomwhisk-castle", x: 0, z: 41, direction: 4 } },
+  { id: "forgotten-castle", label: "The Forgotten Castle", arrive: { map: "pawsfield", x: 79.4, z: -24, direction: 4 } },
+  { id: "throne-hall", label: "The throne hall", arrive: { map: "pawsfield", x: 79.4, z: -36.4, direction: 4 } },
 ];
 
 /** The places to choose from while the cat is in `region`: every place that is somewhere else. The village and the beach are one world now (both in "pawsfield"), so both stay on the list there. */

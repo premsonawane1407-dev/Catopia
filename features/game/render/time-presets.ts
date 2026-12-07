@@ -155,7 +155,7 @@ export function isTimeOfDay(value: string | null | undefined): value is TimeOfDa
   return TIMES_OF_DAY.includes(value as TimeOfDay);
 }
 
-/** How a place is lit apart from the sky: out in the open (the time of day, untouched), indoors, or in a cave. */
+/** How a place is lit apart from the sky: out in the open (the time of day, untouched), indoors, in a cave, or under the castle's moon. */
 export type Mood = "outdoor" | "indoor" | "cave" | "moonlit";
 
 /**
@@ -165,7 +165,7 @@ export type Mood = "outdoor" | "indoor" | "cave" | "moonlit";
 export function applyMood(look: TimePreset, mood: Mood): void {
   if (mood === "outdoor") return;
   if (mood === "moonlit") {
-    // Gloomwhisk's outside: blue moonlight and a purple mist whatever the clock says, bright enough to see the way, with the windows aglow.
+    // the castle's outside: blue moonlight and a purple mist whatever the clock says, bright enough to see the way, with the windows aglow.
     Object.assign(look, {
       background: "#2a2250",
       fogColor: "#3a2f66",
@@ -237,4 +237,44 @@ export function applyMood(look: TimePreset, mood: Mood): void {
     contrast: 0.1,
     fireflies: 1,
   });
+}
+
+/**
+ * The steepest the sun is allowed to stand over the castle's windows: a sun high overhead would put its patches of coloured light where nobody could see them, at
+ * the foot of the walls. At 40° a window five metres up throws its picture some six metres across the floor, to the edge of the carpet, as a low sun in a real
+ * cathedral does; the mornings and evenings are lower still, so the hours still differ.
+ */
+export const INTERIOR_SUN_MAX_ELEVATION = 40;
+
+/**
+ * The look inside the Forgotten Castle, made from the day's look at that moment: thick stone walls and a vaulted roof keep the sky out, so the hemisphere's fill
+ * is dim, cool and blue-brown, the fog thin and dark, and the lamps and flames do the lighting. The sun or the moon keeps its direction and colour, because
+ * its light still falls through the tall windows, as beams and coloured patches (the roof and walls cast the shadow that makes it so). The castle blends toward this
+ * as the cat walks in (see player/chase-camera.ts and DayCycle).
+ */
+export function interiorLook(day: TimePreset): TimePreset {
+  const [sx, sy, sz] = day.sunPosition;
+  const run = Math.hypot(sx, sz) || 1;
+  const flattened = Math.min(sy, run * Math.tan((INTERIOR_SUN_MAX_ELEVATION * Math.PI) / 180));
+  return {
+    ...day,
+    sunPosition: [sx, flattened, sz],
+    label: "Inside the castle",
+    background: "#06050a",
+    fogColor: "#0a0912",
+    fogDensity: 0.004,
+    hemiSky: "#6a78b8",
+    hemiGround: "#3a2218",
+    hemiIntensity: 0.62,
+    sunIntensity: day.sunIntensity * 0.9 + 0.5,
+    lanternColor: "#ff9a3c",
+    lanternIntensity: 14,
+    catGlow: 0.4,
+    bloomIntensity: 1.0,
+    bloomThreshold: 0.7,
+    vignette: 0.55,
+    saturation: 0.14,
+    contrast: 0.12,
+    fireflies: 0,
+  };
 }

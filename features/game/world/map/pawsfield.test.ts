@@ -1,5 +1,6 @@
 // The village and the beach joined into one world: one coordinate space, a road between them, nothing to press and no fade.
 import { describe, expect, it } from "vitest";
+import { chaseAt, type ChaseZone } from "../../player/chase-camera";
 import { STEP_UP, isClear, supportHeight } from "../../player/colliders";
 import { regionMap } from "./regions";
 import { heightAt, surfaceAt } from "./terrain";
@@ -42,17 +43,25 @@ describe("the joined world", () => {
   });
 
   it("has everything from both: every house, piece, lamp, interaction, tree, pier, boat and cat, with the village moved and the beach where it was", () => {
-    expect(world.interactables.length).toBe(beach.interactables.length - 1 + village.interactables.length - 1);
+    // (and the castle's: the great doors to look at, the knights, the throne, the kitten, the four chambers, the vault, the library cat and the royal collar)
+    const castle = ["look-castle-doors", "look-knights", "look-throne", "wake-kitten", "look-library", "look-relics", "look-storeroom", "look-chapel", "look-vault", "talk-biscuit", "collect-vault-collar"];
+    expect(castle.every((id) => world.interactables.some((i) => i.id === id))).toBe(true);
+    expect(world.interactables.length).toBe(beach.interactables.length - 1 + village.interactables.length - 1 + castle.length);
     expect(world.coast.docks).toHaveLength(beach.coast.docks.length);
     expect(world.coast.boats).toHaveLength(beach.coast.boats.length);
-    expect(world.coast.npcs).toHaveLength(beach.coast.npcs.length);
-    expect(world.coast.collectibles).toHaveLength(beach.coast.collectibles.length);
+    // (the beach's characters and finds, and the castle's: the library cat Biscuit and the royal collar in the hidden vault)
+    expect(world.coast.npcs).toHaveLength(beach.coast.npcs.length + 1);
+    expect(world.coast.collectibles).toHaveLength(beach.coast.collectibles.length + 1);
     // the trees on the road are cleared and the country is planted, so the count is near the sum, not exactly it
     const trees = beach.worldProps.trees.length + village.worldProps.trees.length;
-    expect(world.worldProps.trees.length).toBeGreaterThan(trees * 0.85);
-    expect(world.worldProps.trees.length).toBeLessThan(trees * 1.15);
-    // (and the lamp that marks the end of the castle road)
-    expect(world.lamps.length).toBe(beach.lamps.length + village.lamps.length + 1);
+    // (the jungle round the castle, behind and beside it, is new: it is counted on its own)
+    const jungle = world.worldProps.trees.filter((p) => p.position[0] > 49 && p.position[2] < -21.4);
+    const country = world.worldProps.trees.length - jungle.length;
+    expect(country).toBeGreaterThan(trees * 0.85);
+    expect(country).toBeLessThan(trees * 1.15);
+    expect(jungle.length).toBeGreaterThan(200);
+    // (the castle's own light is its torches, braziers and windows, not a lamp)
+    expect(world.lamps.length).toBe(beach.lamps.length + village.lamps.length);
     const fountain = village.interactables.find((i) => i.id === "fountain")!;
     const moved = world.interactables.find((i) => i.id === "fountain")!;
     expect(moved.x).toBeCloseTo(fountain.x + DX, 6);
@@ -66,8 +75,8 @@ describe("the joined world", () => {
     for (const i of world.interactables.filter((w) => w.verb === "travel")) {
       expect(["market-street", "meowshore-beach"], i.id).not.toContain(i.travel?.map);
     }
-    // The ways that remain lead into the shop, the lighthouse and the cave, and out to Gloomwhisk.
-    expect(world.interactables.filter((w) => w.verb === "travel").map((w) => w.travel?.map).sort()).toEqual(["fishing-shop", "gloomwhisk-castle", "lighthouse-tower", "sea-cave"]);
+    // The ways that remain lead into the shop, the lighthouse and the cave (the castle's great doors are walked through, not taken: they lead nowhere else).
+    expect(world.interactables.filter((w) => w.verb === "travel").map((w) => w.travel?.map).sort()).toEqual(["fishing-shop", "lighthouse-tower", "sea-cave"]);
   });
 
   it("can be walked from the village's start across the road to the beach, and to every door, pier and place on it", () => {
@@ -75,6 +84,46 @@ describe("the joined world", () => {
     const places: [string, number, number][] = [["the village fountain", 79 + 1.2, -6 + 3.7], ["the village's gate", 1 + DX, 18.6 + DZ], ["the road", 60, 16.5], ["the beach lane", 40.2, 13.4], ["the shop door", 9.5, 12.6], ["the pier's end", 22, -20.6], ["the lighthouse door", -29, -17.5], ["the cave", -34.2, 14.9]];
     for (const [name, x, z] of places) expect(has(x, z), name).toBe(true);
     for (const i of world.interactables) expect(has(i.approach?.x ?? i.x, i.approach?.z ?? i.z), i.id).toBe(true);
+  });
+
+  it("shows the castle from behind the cat everywhere inside it, blending in only through the great doors", () => {
+    const zones = world.camera.chase ?? [];
+    expect(zones.map((z) => z.id)).toEqual(["castle-inside"]);
+    const weight = (x: number, z: number) => chaseAt(zones as ChaseZone[], x, z).weight;
+    const doors = world.interactables.find((i) => i.id === "look-castle-doors")!;
+    // the forecourt and the steps are the diorama's: the third-person view has not begun
+    expect(weight(doors.approach?.x ?? doors.x, doors.approach?.z ?? doors.z)).toBe(0);
+    expect(weight(79.4, -23)).toBe(0);
+    // walking in through the middle of the doors it comes in smoothly and never goes back: no jump bigger than a few per cent between two spots a tenth of a unit apart
+    let last = 0;
+    let steepest = 0;
+    for (let z = -29; z > -42; z -= 0.1) {
+      const w = weight(79.4, z);
+      expect(w, `z ${z.toFixed(1)}`).toBeGreaterThanOrEqual(last - 1e-9);
+      steepest = Math.max(steepest, w - last);
+      last = w;
+    }
+    expect(last).toBe(1);
+    expect(steepest).toBeLessThan(0.05);
+    // every spot the cat can stand on more than a few units inside the doors, the far ends of the library, the relic gallery, the chapel, the storeroom, the vault and
+    // the throne hall too, has the whole view (the doorway and the rooms' ends nearest the doors the most of it that the blend has reached); nothing in the castle
+    // is left half in the diorama's
+    const has = reach(0.3);
+    let spots = 0;
+    for (let x = 62.4; x < 96.4; x += 0.3) {
+      for (let z = -66.5; z < -32; z += 0.3) {
+        if (!has(x, z)) continue;
+        spots++;
+        const w = weight(x, z);
+        expect(w, `${x.toFixed(1)},${z.toFixed(1)}`).toBeGreaterThanOrEqual(z <= -34.8 ? 0.999 : 0.25);
+      }
+    }
+    expect(spots).toBeGreaterThan(1000);
+    // and the places the castle's own interactions are at
+    for (const id of ["look-knights", "look-throne", "wake-kitten", "look-library", "look-relics", "look-storeroom", "look-chapel", "look-vault", "talk-biscuit", "collect-vault-collar"]) {
+      const i = world.interactables.find((w) => w.id === id)!;
+      expect(weight(i.approach?.x ?? i.x, i.approach?.z ?? i.z), id).toBeGreaterThanOrEqual(0.8);
+    }
   });
 
   it("lays the road over land, with grass and earth between the lane and the village, never in the water", () => {
