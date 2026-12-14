@@ -68,6 +68,8 @@ export type MenuKey =
   | { kind: "move"; delta: 1 | -1 }
   | { kind: "step"; direction: 1 | -1 }
   | { kind: "back" }
+  /** M flips the sound, on any screen (the same key the game uses while playing). */
+  | { kind: "sound" }
   | { kind: "none" };
 
 /** What a key does on a screen. Enter and Space are left to the focused button itself (they click it), so they are not here. */
@@ -89,6 +91,9 @@ export function interpretMenuKey(key: string, screen: MenuScreen): MenuKey {
     case "d":
     case "D":
       return screen === "options" ? { kind: "step", direction: 1 } : { kind: "none" };
+    case "m":
+    case "M":
+      return { kind: "sound" };
     case "Escape":
     case "Backspace":
       return screen === "main" ? { kind: "none" } : { kind: "back" };
