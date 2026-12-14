@@ -73,3 +73,35 @@ describe("phase helpers", () => {
     expect(loopRunning("ready")).toBe(true);
   });
 });
+
+describe("shellReducer encounters", () => {
+  const playing = run([{ type: "supported" }, { type: "loaded" }, { type: "start" }]);
+
+  it("a story encounter takes the screen from play and gives it back", () => {
+    const inside = shellReducer(playing, { type: "encounter" });
+    expect(inside.phase).toBe("encounter");
+    expect(shellReducer(inside, { type: "encounterDone" }).phase).toBe("playing");
+  });
+
+  it("only play can begin one, and only an encounter can end one", () => {
+    const ready = run([{ type: "supported" }, { type: "loaded" }]);
+    const paused = shellReducer(playing, { type: "pause" });
+    for (const s of [initialShellState, ready, paused]) {
+      expect(shellReducer(s, { type: "encounter" })).toBe(s);
+      expect(shellReducer(s, { type: "encounterDone" })).toBe(s);
+    }
+    // a second ask while one is running changes nothing, and the pause key cannot interrupt it
+    const inside = shellReducer(playing, { type: "encounter" });
+    expect(shellReducer(inside, { type: "encounter" })).toBe(inside);
+    expect(shellReducer(inside, { type: "pause" })).toBe(inside);
+    expect(shellReducer(inside, { type: "resume" })).toBe(inside);
+  });
+
+  it("keeps the world built but still while an encounter has the screen, and can still fail and recover", () => {
+    const inside = shellReducer(playing, { type: "encounter" });
+    expect(hasCanvas(inside.phase)).toBe(true);
+    expect(loopRunning(inside.phase)).toBe(false);
+    expect(shellReducer(inside, { type: "contextLost" }).phase).toBe("lost");
+    expect(shellReducer(inside, { type: "error", message: "x" }).phase).toBe("error");
+  });
+});

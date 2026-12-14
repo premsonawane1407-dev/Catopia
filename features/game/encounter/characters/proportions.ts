@@ -1,0 +1,51 @@
+// How big each fighter is, in the game's world units (the ordinary cat is about 0.7 long, so the knight stands two and a half cats tall). The knight is
+// four heads of compact, armoured cat; the sovereign is a head taller and slender, built to loom.
+import type { Proportions } from "./humanoid";
+
+export const KNIGHT: Proportions = {
+  name: "forgotten-knight",
+  ankle: 0.09,
+  shin: 0.32,
+  thigh: 0.32,
+  hipHalf: 0.105,
+  hipsToSpine: 0.09,
+  spine: 0.17,
+  chest: 0.26,
+  neck: 0.06,
+  shoulderHalf: 0.19,
+  shoulderUp: 0.2,
+  upperArm: 0.25,
+  forearm: 0.23,
+  hand: 0.1,
+  earHalf: 0.13,
+  earUp: 0.27,
+  earBack: 0.01,
+  tailSegments: 7,
+  tailSegment: 0.13,
+  tailRootUp: -0.02,
+  tailRootBack: 0.1,
+};
+
+export const SOVEREIGN: Proportions = {
+  name: "fallen-sovereign",
+  ankle: 0.1,
+  shin: 0.42,
+  thigh: 0.4,
+  hipHalf: 0.09,
+  hipsToSpine: 0.09,
+  spine: 0.2,
+  chest: 0.28,
+  neck: 0.08,
+  shoulderHalf: 0.16,
+  shoulderUp: 0.2,
+  upperArm: 0.3,
+  forearm: 0.27,
+  hand: 0.1,
+  earHalf: 0.11,
+  earUp: 0.25,
+  earBack: 0.01,
+  tailSegments: 9,
+  tailSegment: 0.14,
+  tailRootUp: 0,
+  tailRootBack: 0.1,
+};

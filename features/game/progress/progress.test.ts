@@ -254,3 +254,44 @@ describe("fishing", () => {
     expect(pickCatch("nowhere", rand)).toBe("old-boot");
   });
 });
+
+describe("the store keeps what did not change as the very same objects", () => {
+  const memory = (): KeyValueStorage => {
+    const data = new Map<string, string>();
+    return { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v) };
+  };
+
+  it("an unrelated change leaves the parts the world is keyed on untouched (so the world is not rebuilt for a coin or a story flag)", () => {
+    const store = createProgressStore(memory());
+    store.update((p) => collect(p, "shell-1", "shell-scallop"));
+    const before = store.get();
+    store.update((p) => setFlag(p, "kitten-awake"));
+    const after = store.get();
+    expect(after).not.toBe(before);
+    expect(after.flags).toEqual({ "kitten-awake": true });
+    expect(after.collected).toBe(before.collected);
+    expect(after.found).toBe(before.found);
+    expect(after.items).toBe(before.items);
+    store.update((p) => earn(p, 5));
+    expect(store.get().collected).toBe(before.collected);
+    expect(store.get().flags).toBe(after.flags);
+  });
+
+  it("a part that did change is a new object, with the right contents", () => {
+    const store = createProgressStore(memory());
+    const first = store.get();
+    store.update((p) => collect(p, "shell-1", "shell-scallop"));
+    expect(store.get().collected).not.toBe(first.collected);
+    expect(store.get().collected).toEqual(["shell-1"]);
+    store.update((p) => collect(p, "shell-2", "shell-scallop"));
+    expect(store.get().collected).toEqual(["shell-1", "shell-2"]);
+  });
+
+  it("a change that changes nothing does nothing at all", () => {
+    const store = createProgressStore(memory());
+    store.update((p) => setFlag(p, "x"));
+    const before = store.get();
+    store.update((p) => setFlag(p, "x"));
+    expect(store.get()).toBe(before);
+  });
+});

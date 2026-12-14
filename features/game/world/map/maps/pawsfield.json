@@ -18574,14 +18574,19 @@
     {
       "id": "look-throne",
       "x": 79.4,
-      "z": -56.7,
-      "radius": 2.6,
+      "z": -54.2,
+      "radius": 1.9,
       "label": "Look at the throne",
       "verb": "look",
+      "when": {
+        "notFlags": [
+          "act1-rebirth-complete"
+        ]
+      },
       "text": "A throne of black iron and horn, all spikes and wings, far too big for anyone. On its dark red cushion a tiny white kitten sleeps, a pink bow in her fur.",
       "approach": {
         "x": 79.4,
-        "z": -56.1
+        "z": -53.6
       },
       "facing": 4
     },
@@ -18613,9 +18618,55 @@
           }
         ]
       },
+      "when": {
+        "notFlags": [
+          "act1-rebirth-complete"
+        ]
+      },
       "approach": {
         "x": 79.4,
         "z": -59.8
+      },
+      "facing": 4
+    },
+    {
+      "id": "awaken-throne",
+      "x": 79.4,
+      "z": -57,
+      "radius": 2.2,
+      "label": "Awaken the throne",
+      "verb": "act",
+      "action": {
+        "kind": "encounter",
+        "id": "act1-rebirth"
+      },
+      "when": {
+        "notFlags": [
+          "act1-rebirth-complete"
+        ]
+      },
+      "approach": {
+        "x": 79.4,
+        "z": -56.6
+      },
+      "facing": 4
+    },
+    {
+      "id": "look-throne-empty",
+      "x": 79.4,
+      "z": -56.7,
+      "radius": 2.6,
+      "label": "Look at the throne",
+      "verb": "look",
+      "when": {
+        "flags": [
+          "act1-rebirth-complete"
+        ]
+      },
+      "text": "The throne stands empty and quiet. The old iron has stopped humming, the red glow is gone, and the cushion is only a cushion again. Somewhere, you feel, a very long night has ended.",
+      "approach": {
+        "x": 79.4,
+        "z": -56.1
       },
       "facing": 4
     },

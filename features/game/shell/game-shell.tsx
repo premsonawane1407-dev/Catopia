@@ -3,6 +3,7 @@
 // The game shell: decides what is on screen (loading, "press to begin", playing, paused, or a friendly
 // problem screen), owns the settings, the quality governor and the audio, and mounts the 3D canvas only
 // while it is needed. The screen-by-screen rules live in shell-state.ts; this file wires them to the world.
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { createAudioBus } from "../audio/audio-bus";
@@ -44,6 +45,12 @@ import { CoinChip, PackPanel, ShopPanel, tradeMessage } from "./world-panels";
 import { usePrefersReducedMotion } from "./use-reduced-motion";
 import { useViewport } from "./use-viewport";
 import { DestinationDialog, StartMenu } from "./start-menu";
+import { setFlag } from "../progress/progress";
+
+// Act I: Rebirth is a whole second scene (its own hall, the void, the fight), so it is fetched only when the throne is used.
+const Act1Experience = dynamic(() => import("../encounter/scene/act1/act1-lab").then((m) => m.Act1Experience), { ssr: false });
+/** The encounters the map can start, and the flag each sets when it has been played to its end. */
+const ENCOUNTER_COMPLETE_FLAG: Record<string, string> = { "act1-rebirth": "act1-rebirth-complete" };
 import "./game.css";
 
 /** A first guess at quality before any frame has been measured; the governor corrects it from there. */
@@ -105,6 +112,8 @@ export default function GameShell() {
   const [panel, setPanel] = useState<{ kind: "shop"; shop: string; message: string | null } | { kind: "pack" } | null>(null);
   // Things already picked up are no longer offered (the scene stops drawing them too).
   const collected = inventory.collected;
+  // a visit with anything already found or carried is a return (the menu reads "Continue" rather than "New Game")
+  const returning = inventory.coins > 0 || Object.keys(inventory.items).length > 0 || inventory.collected.length > 0 || inventory.found.length > 0 || Object.keys(inventory.flags).length > 0;
   const map = useMemo(() => {
     const base = regionMap(place.region, coarseness);
     // A cat that came through a way it walked keeps walking a few steps into the new place, so the crossing reads as one walk.
@@ -175,7 +184,49 @@ export default function GameShell() {
     setPanel({ kind: "shop", shop, message: null });
     dispatch({ type: "pause" });
   }, []);
-  const { onAction } = useWorldActions({ store, map, fx, bus, say, toast: setToast, openShop, running: phase === "playing" });
+  // A story encounter takes the screen: the screen dims, the act is mounted over the held world, and the world comes back when it ends.
+  const [encounter, setEncounter] = useState<string | null>(null);
+  const encounterTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(encounterTimer.current), []);
+  const openEncounter = useCallback(
+    (id: string) => {
+      if (encounterTimer.current !== undefined) return;
+      // the fight needs a keyboard for now (no touch or gamepad controls for it yet)
+      if (touchUi && device !== "keyboard" && device !== "gamepad") {
+        setCaption("The throne will not wake for a touch screen yet. Come back with a keyboard.");
+        return;
+      }
+      setFading(true);
+      encounterTimer.current = window.setTimeout(() => {
+        setEncounter(id);
+        setPrompt(null);
+        setCaption(null);
+        dispatch({ type: "encounter" });
+        setFading(false);
+        encounterTimer.current = undefined;
+      }, 420);
+    },
+    [touchUi, device],
+  );
+  /** The act ended (completed: the flag is set) or was left part-way (Escape: nothing is saved, it starts again next time). */
+  const leaveEncounter = useCallback(
+    (completed: boolean) => {
+      if (encounterTimer.current !== undefined) return;
+      setFading(true);
+      encounterTimer.current = window.setTimeout(() => {
+        const flagName = encounter ? ENCOUNTER_COMPLETE_FLAG[encounter] : undefined;
+        if (completed && flagName) store.update((p) => setFlag(p, flagName));
+        setEncounter(null);
+        dispatch({ type: "encounterDone" });
+        window.setTimeout(() => {
+          setFading(false);
+          encounterTimer.current = undefined;
+        }, 250);
+      }, 420);
+    },
+    [encounter, store],
+  );
+  const { onAction } = useWorldActions({ store, map, fx, bus, say, toast: setToast, openShop, openEncounter, running: phase === "playing" });
   const closePanel = useCallback(() => {
     bus.playUi("close");
     if (panel?.kind === "shop") dispatch({ type: "resume" });
@@ -363,7 +414,8 @@ export default function GameShell() {
     bus.setMuted(settings.muted);
   }, [bus, settings.muted]);
   useEffect(() => {
-    bus.setPaused(phase === "paused");
+    // (the world's own sound is held while the paused menu or a story encounter has the screen)
+    bus.setPaused(phase === "paused" || phase === "encounter");
   }, [bus, phase]);
   useEffect(
     () => () => {
@@ -579,7 +631,8 @@ export default function GameShell() {
       {phase === "error" && <ProblemScreen kind="error" detail={shell.message} onRetry={() => dispatch({ type: "retry" })} />}
       {phase === "lost" && <ProblemScreen kind="lost" onRetry={() => dispatch({ type: "retry" })} />}
       {showRotate && <RotateScreen onDismiss={() => setRotateDismissed(true)} />}
-      {phase === "ready" && !showRotate && <StartMenu settings={settings} onChange={updateSettings} onStart={startAt} />}
+      {phase === "encounter" && encounter && <Act1Experience autoBegin onComplete={() => leaveEncounter(true)} onExit={() => leaveEncounter(false)} />}
+      {phase === "ready" && !showRotate && <StartMenu settings={settings} onChange={updateSettings} onStart={startAt} onMove={(step) => bus.playUi("move", { step })} returning={returning} />}
       {phase === "playing" && !showRotate && (
         <>
           <TouchLayer hub={hub} />

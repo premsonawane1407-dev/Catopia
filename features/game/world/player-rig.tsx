@@ -11,6 +11,7 @@ import { followTarget, stepFollow, type Follow } from "../player/follow-camera";
 import { resolveCollisions } from "../player/colliders";
 import type { InputHub } from "../player/input-hub";
 import type { ActionRequest, Interactable, Travel } from "../player/interactions";
+import { offeredInteractables } from "../player/offered";
 import { directionFromVector } from "../cat/clips";
 import { ROWBOAT, nearMooring, stepBoat, type BoatState, type Passable } from "./boat-motion";
 import { boatPassable } from "./boat-water";
@@ -133,7 +134,8 @@ export function PlayerRig(props: PlayerRigProps) {
       params: { walkSpeed: WALK_SPEED_PX * upp, runSpeed: RUN_SPEED_PX * upp, radius: CAT_RADIUS_PX * upp },
       colliders: map.colliders,
       bounds: map.walkBounds,
-      interactables: map.interactables,
+      // (the story decides which are offered; the map itself is never rebuilt for it)
+      interactables: p.fx ? offeredInteractables(map.interactables, p.fx.flags) : map.interactables,
     };
 
     // A tap or click: find the spot on the cobbles under it, and the nearest free place to stand there.

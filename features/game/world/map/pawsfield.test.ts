@@ -44,7 +44,7 @@ describe("the joined world", () => {
 
   it("has everything from both: every house, piece, lamp, interaction, tree, pier, boat and cat, with the village moved and the beach where it was", () => {
     // (and the castle's: the great doors to look at, the knights, the throne, the kitten, the four chambers, the vault, the library cat and the royal collar)
-    const castle = ["look-castle-doors", "look-knights", "look-throne", "wake-kitten", "look-library", "look-relics", "look-storeroom", "look-chapel", "look-vault", "talk-biscuit", "collect-vault-collar"];
+    const castle = ["look-castle-doors", "look-knights", "look-throne", "wake-kitten", "awaken-throne", "look-throne-empty", "look-library", "look-relics", "look-storeroom", "look-chapel", "look-vault", "talk-biscuit", "collect-vault-collar"];
     expect(castle.every((id) => world.interactables.some((i) => i.id === id))).toBe(true);
     expect(world.interactables.length).toBe(beach.interactables.length - 1 + village.interactables.length - 1 + castle.length);
     expect(world.coast.docks).toHaveLength(beach.coast.docks.length);
@@ -120,10 +120,32 @@ describe("the joined world", () => {
     }
     expect(spots).toBeGreaterThan(1000);
     // and the places the castle's own interactions are at
-    for (const id of ["look-knights", "look-throne", "wake-kitten", "look-library", "look-relics", "look-storeroom", "look-chapel", "look-vault", "talk-biscuit", "collect-vault-collar"]) {
+    for (const id of ["look-knights", "look-throne", "wake-kitten", "awaken-throne", "look-throne-empty", "look-library", "look-relics", "look-storeroom", "look-chapel", "look-vault", "talk-biscuit", "collect-vault-collar"]) {
       const i = world.interactables.find((w) => w.id === id)!;
       expect(weight(i.approach?.x ?? i.x, i.approach?.z ?? i.z), id).toBeGreaterThanOrEqual(0.8);
     }
+  });
+
+  it("offers the awakening until the act is played, then the empty throne instead", async () => {
+    const { holds } = await import("../../progress/dialogue");
+    const { newProgress, setFlag } = await import("../../progress/progress");
+    const offered = (flags: string[]) => {
+      const p = flags.reduce(setFlag, newProgress());
+      return world.interactables.filter((i) => holds(p, i.when)).map((i) => i.id);
+    };
+    const fresh = offered([]);
+    expect(fresh).toContain("awaken-throne");
+    expect(fresh).toContain("look-throne");
+    expect(fresh).toContain("wake-kitten");
+    expect(fresh).not.toContain("look-throne-empty");
+    const done = offered(["act1-rebirth-complete"]);
+    expect(done).not.toContain("awaken-throne");
+    expect(done).not.toContain("look-throne");
+    expect(done).not.toContain("wake-kitten");
+    expect(done).toContain("look-throne-empty");
+    // the awakening starts the act the shell knows how to host, and the shell sets the flag that ends the offer
+    const awaken = world.interactables.find((i) => i.id === "awaken-throne")!;
+    expect(awaken.action).toEqual({ kind: "encounter", id: "act1-rebirth" });
   });
 
   it("lays the road over land, with grass and earth between the lane and the village, never in the water", () => {

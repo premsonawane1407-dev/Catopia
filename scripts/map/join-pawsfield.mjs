@@ -223,9 +223,10 @@ const j = {
     { id: "look-castle-doors", x: DOORSTEP.x, z: DOORSTEP.z + 1.6, radius: 2.4, label: "Look at the great doors", verb: "look", text: "The great doors of the Forgotten Castle stand open, and warm light spills over the steps. Somebody has left every candle burning. (Made up for this prototype world.)" },
     // ---- the throne hall and its chambers (hall frame -> world with H)
     { id: "look-knights", x: H(0, 11.4)[0], z: H(0, 11.4)[1], radius: 2.6, label: "Look at the knights", verb: "look", text: "Two old knights in rust and bronze stand guard at the great doors, hands folded on their swords. They have not moved in a hundred years. Probably.", approach: { x: H(0, 10.6)[0], z: H(0, 10.6)[1] }, facing: 4 },
-    { id: "look-throne", x: H(0, -9.4)[0], z: H(0, -9.4)[1], radius: 2.6, label: "Look at the throne", verb: "look", text: "A throne of black iron and horn, all spikes and wings, far too big for anyone. On its dark red cushion a tiny white kitten sleeps, a pink bow in her fur.", approach: { x: H(0, -8.8)[0], z: H(0, -8.8)[1] }, facing: 4 },
+    { id: "look-throne", x: H(0, -6.9)[0], z: H(0, -6.9)[1], radius: 1.9, label: "Look at the throne", verb: "look", when: { notFlags: ["act1-rebirth-complete"] }, text: "A throne of black iron and horn, all spikes and wings, far too big for anyone. On its dark red cushion a tiny white kitten sleeps, a pink bow in her fur.", approach: { x: H(0, -6.3)[0], z: H(0, -6.3)[1] }, facing: 4 },
     {
       id: "wake-kitten",
+      when: { notFlags: ["act1-rebirth-complete"] },
       x: H(0, -12.9)[0],
       z: H(0, -12.9)[1],
       radius: 1.7,
@@ -241,6 +242,9 @@ const j = {
         ],
       },
     },
+    // Act I: Rebirth begins here (the shell hosts it; its id is the flag `act1-rebirth-complete` once it has been played to the end)
+    { id: "awaken-throne", x: H(0, -9.7)[0], z: H(0, -9.7)[1], radius: 2.2, label: "Awaken the throne", verb: "act", when: { notFlags: ["act1-rebirth-complete"] }, approach: { x: H(0, -9.3)[0], z: H(0, -9.3)[1] }, facing: 4, action: { kind: "encounter", id: "act1-rebirth" } },
+    { id: "look-throne-empty", x: H(0, -9.4)[0], z: H(0, -9.4)[1], radius: 2.6, label: "Look at the throne", verb: "look", when: { flags: ["act1-rebirth-complete"] }, text: "The throne stands empty and quiet. The old iron has stopped humming, the red glow is gone, and the cushion is only a cushion again. Somewhere, you feel, a very long night has ended.", approach: { x: H(0, -8.8)[0], z: H(0, -8.8)[1] }, facing: 4 },
     { id: "look-library", x: H(-14.2, 8.0)[0], z: H(-14.2, 8.0)[1], radius: 3.2, label: "Look at the library", verb: "look", text: "Bookshelves climb to the rafters, and the air smells of dust and candle wax. A reading table, an open book, a globe nobody has turned in years." },
     { id: "look-relics", x: H(11.6, 9.8)[0], z: H(11.6, 9.8)[1], radius: 3.2, label: "Look at the relics", verb: "look", text: "Glass cases on stone plinths: a crown, a scepter, a golden cat, a velvet collar and a little blue orb that glows when nobody is looking. A card says, in tiny writing: 'Please do not touch. Paws especially.'" },
     { id: "look-storeroom", x: H(-12.9, -11.8)[0], z: H(-12.9, -11.8)[1], radius: 3.0, label: "Look round the storeroom", verb: "look", text: "Barrels, casks, crates and sacks of something that was grain. Odd: of all the old hangings in here, only the tapestry on the north wall stirs, though the air is quite still." },

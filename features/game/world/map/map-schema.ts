@@ -332,6 +332,8 @@ export const actionSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("fish"), spot: z.string().min(1), cast: z.strictObject({ x: num, z: num }) }),
   z.strictObject({ kind: z.literal("ride"), boat: z.string().min(1), bounds: boundsSchema }),
   z.strictObject({ kind: z.literal("feed") }),
+  /** Starts a story encounter (Act I: the throne wakes); the shell hosts it, and its id is the flag that marks it played (`<id>-complete`). */
+  z.strictObject({ kind: z.literal("encounter"), id: z.string().regex(/^[a-z0-9-]+$/) }),
 ]);
 
 export const interactableSchema = z.strictObject({
@@ -343,6 +345,8 @@ export const interactableSchema = z.strictObject({
   verb: z.enum(["sit", "sleep", "look", "travel", "act"]),
   /** For "act": what happens, and whether the cat first walks to its spot and sits there (fishing, a boat ride) or acts where it stands. */
   action: actionSchema.optional(),
+  /** Offered only while these story flags are (not) set: the same conditions a line of speech can have (flags / notFlags). */
+  when: z.strictObject({ flags: z.array(z.string().min(1)).optional(), notFlags: z.array(z.string().min(1)).optional() }).optional(),
   settle: z.boolean().optional(),
   /**
    * For "travel": the map the way leads to, and where the cat arrives in it. With `walk`, the way is walked through: stepping within

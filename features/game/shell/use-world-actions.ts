@@ -17,14 +17,15 @@ export interface WorldActionsArgs {
   say: (text: string) => void;
   toast: (text: string) => void;
   openShop: (shop: string) => void;
+  openEncounter: (id: string) => void;
   /** Whether the game is running (a paused game holds the fishing line still). */
   running: boolean;
 }
 
-export function useWorldActions({ store, map, fx, bus, say, toast, openShop, running }: WorldActionsArgs): { onAction: (request: ActionRequest) => void } {
-  const live = useRef({ map, bus, say, toast, openShop, running });
+export function useWorldActions({ store, map, fx, bus, say, toast, openShop, openEncounter, running }: WorldActionsArgs): { onAction: (request: ActionRequest) => void } {
+  const live = useRef({ map, bus, say, toast, openShop, openEncounter, running });
   useEffect(() => {
-    live.current = { map, bus, say, toast, openShop, running };
+    live.current = { map, bus, say, toast, openShop, openEncounter, running };
   });
   const runner = useMemo(
     () =>
@@ -36,6 +37,7 @@ export function useWorldActions({ store, map, fx, bus, say, toast, openShop, run
         say: (text) => live.current.say(text),
         toast: (text) => live.current.toast(text),
         openShop: (shop) => live.current.openShop(shop),
+        openEncounter: (id) => live.current.openEncounter(id),
         isRunning: () => live.current.running,
       }),
     [store, fx],

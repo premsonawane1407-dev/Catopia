@@ -500,6 +500,8 @@ function makeKittenTexture(draw: (ctx: Ctx) => void): CanvasTexture {
 export const KITTEN_HEIGHT = 1.4;
 /** The flag that is set when she has been woken (see the interaction in the map's data). */
 export const KITTEN_AWAKE_FLAG = "kitten-awake";
+/** Set when Act I: Rebirth has been played to its end: the throne is empty from then on, so the kitten is gone. */
+export const ACT1_COMPLETE_FLAG = "act1-rebirth-complete";
 
 export interface KittenProps {
   /** Where her feet rest: the middle of the cushion's top. */
@@ -558,6 +560,13 @@ export function Kitten({ position, motion, fx }: KittenProps) {
   useFrame(({ clock }, delta) => {
     const m = mesh.current;
     if (!m) return;
+    // after the act the throne is empty (the kitten was the Sovereign, and the Sovereign is gone)
+    const gone = fx.flags.has(ACT1_COMPLETE_FLAG);
+    m.visible = !gone;
+    if (gone) {
+      for (const z of zs.current) if (z) z.visible = false;
+      return;
+    }
     const s = sim.current;
     const t = motion ? clock.elapsedTime : 0;
     const dt = Math.min(delta, 0.05);
