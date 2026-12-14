@@ -566,6 +566,17 @@ export default function GameShell() {
     dispatch({ type: "start" });
   }, [bus]);
 
+  // The menu's sound toggle: the audio is unlocked first (this is a key press or a click), so the click that confirms it is heard.
+  const menuSound = useCallback(
+    (on: boolean) => {
+      void bus
+        .unlock()
+        .catch(() => undefined)
+        .then(() => setSound(on));
+    },
+    [bus, setSound],
+  );
+
   const startAt = useCallback((arrive: Travel) => {
     setPlace({ region: arrive.map, arrival: arrive });
     begin();
@@ -632,7 +643,7 @@ export default function GameShell() {
       {phase === "lost" && <ProblemScreen kind="lost" onRetry={() => dispatch({ type: "retry" })} />}
       {showRotate && <RotateScreen onDismiss={() => setRotateDismissed(true)} />}
       {phase === "encounter" && encounter && <Act1Experience autoBegin onComplete={() => leaveEncounter(true)} onExit={() => leaveEncounter(false)} />}
-      {phase === "ready" && !showRotate && <StartMenu settings={settings} onChange={updateSettings} onStart={startAt} onMove={(step) => bus.playUi("move", { step })} returning={returning} />}
+      {phase === "ready" && !showRotate && <StartMenu settings={settings} onChange={updateSettings} onStart={startAt} onMove={(step) => bus.playUi("move", { step })} onSound={menuSound} returning={returning} />}
       {phase === "playing" && !showRotate && (
         <>
           <TouchLayer hub={hub} />

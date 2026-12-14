@@ -1,6 +1,6 @@
 "use client";
 
-import { PawPrint } from "lucide-react";
+import { PawPrint, Volume2, VolumeX } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import type { Travel } from "../player/interactions";
 import { PLACES } from "./pause-menu-model";
@@ -15,7 +15,7 @@ const MOTES = Array.from({ length: 14 }, (_, i) => ({ left: (i * 37 + 11) % 100,
  * W and S) choose, Enter or Space takes it, Left and Right change a setting, Escape goes back; the mouse and a touch work too. Focus is the selection, so a screen reader
  * hears each line as it is chosen.
  */
-export function StartMenu({ settings, onChange, onStart, onMove, returning }: { settings: GameSettings; onChange: (patch: Partial<GameSettings>) => void; onStart: (place: Travel) => void; onMove?: (step: 1 | -1) => void; returning: boolean }) {
+export function StartMenu({ settings, onChange, onStart, onMove, onSound, returning }: { settings: GameSettings; onChange: (patch: Partial<GameSettings>) => void; onStart: (place: Travel) => void; onMove?: (step: 1 | -1) => void; /** Turns the sound on or off (the shell unlocks the audio first, so the click is heard). Without it the setting is simply changed. */ onSound?: (on: boolean) => void; returning: boolean }) {
   const [screen, setScreen] = useState<MenuScreen>("main");
   const [index, setIndex] = useState(0);
   const [remembered, setRemembered] = useState(0);
@@ -48,13 +48,20 @@ export function StartMenu({ settings, onChange, onStart, onMove, returning }: { 
     if (!quiet && i !== index) onMove?.(i > index ? 1 : -1);
   };
 
+  const toggleSound = () => {
+    const on = settings.muted;
+    if (onSound) onSound(on);
+    else onChange({ muted: !on });
+  };
+
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const action = interpretMenuKey(event.key, screen);
     if (action.kind === "none") return;
     event.preventDefault();
     event.stopPropagation();
-    if (action.kind === "move") {
+    if (action.kind === "sound") toggleSound();
+    else if (action.kind === "move") {
       const next = nextLine(index, action.delta, count);
       choose(next);
       focusLine(next);
@@ -83,46 +90,51 @@ export function StartMenu({ settings, onChange, onStart, onMove, returning }: { 
   const note = highlighted ? placeNote(highlighted.id) : null;
 
   return (
-    <div className="cg-menu" role="dialog" aria-modal="true" aria-label="Catopia main menu" data-screen={screen} onKeyDown={onKeyDown}>
-      <div className="cg-menu-shade" aria-hidden="true" />
-      <div className="cg-menu-motes" aria-hidden="true">
+    <div className="cg-front" role="dialog" aria-modal="true" aria-label="Catopia main menu" data-screen={screen} onKeyDown={onKeyDown}>
+      <div className="cg-front-shade" aria-hidden="true" />
+      <div className="cg-front-motes" aria-hidden="true">
         {MOTES.map((m, i) => (
           <i key={i} style={{ left: `${m.left}%`, width: m.size, height: m.size, animationDelay: `${m.delay}s`, animationDuration: `${m.duration}s` }} />
         ))}
       </div>
 
-      <header className="cg-menu-title">
-        <span className="cg-menu-crest" aria-hidden="true">
+      <header className="cg-front-title">
+        <span className="cg-front-crest" aria-hidden="true">
           <PawPrint size={26} strokeWidth={1.5} />
         </span>
-        <h1 className="cg-menu-wordmark">Catopia</h1>
-        <p className="cg-menu-tagline">
+        <h1 className="cg-front-wordmark">Catopia</h1>
+        <p className="cg-front-tagline">
           <i aria-hidden="true" />
           <span>A little world to wander</span>
           <i aria-hidden="true" />
         </p>
       </header>
 
-      <nav ref={list} className="cg-menu-list" aria-label={screen === "main" ? "Main menu" : screen === "journey" ? "Choose where to begin" : "Options"} key={screen}>
+      <button type="button" className="cg-front-sound" data-on={!settings.muted} aria-pressed={!settings.muted} aria-label={settings.muted ? "Sound is off. Turn it on." : "Sound is on. Turn it off."} onClick={toggleSound}>
+        {settings.muted ? <VolumeX size={20} strokeWidth={1.6} aria-hidden="true" /> : <Volume2 size={20} strokeWidth={1.6} aria-hidden="true" />}
+        <span className="cg-front-sound-text">Sound <b>{settings.muted ? "Off" : "On"}</b></span>
+      </button>
+
+      <nav ref={list} className="cg-front-list" aria-label={screen === "main" ? "Main menu" : screen === "journey" ? "Choose where to begin" : "Options"} key={screen}>
         {screen === "main" &&
           entries.map((entry, i) => (
-            <button key={entry.id} type="button" className="cg-menu-line" {...focusProps(i)} onClick={() => (entry.id === "play" ? onStart(PLACES[0].arrive) : go(entry.id))}>
-              <span className="cg-menu-mark" aria-hidden="true" />
-              <span className="cg-menu-label">{entry.label}</span>
+            <button key={entry.id} type="button" className="cg-front-line" {...focusProps(i)} onClick={() => (entry.id === "play" ? onStart(PLACES[0].arrive) : go(entry.id))}>
+              <span className="cg-front-mark" aria-hidden="true" />
+              <span className="cg-front-label">{entry.label}</span>
             </button>
           ))}
         {screen === "journey" && (
           <>
             {JOURNEY.map((place, i) => (
-              <button key={place.id} type="button" className="cg-menu-line" {...focusProps(i)} onClick={() => onStart(place.arrive)}>
-                <span className="cg-menu-mark" aria-hidden="true" />
-                <span className="cg-menu-label">{place.label}</span>
-                <small className="cg-menu-note">{placeNote(place.id).kind}</small>
+              <button key={place.id} type="button" className="cg-front-line" {...focusProps(i)} onClick={() => onStart(place.arrive)}>
+                <span className="cg-front-mark" aria-hidden="true" />
+                <span className="cg-front-label">{place.label}</span>
+                <small className="cg-front-note">{placeNote(place.id).kind}</small>
               </button>
             ))}
-            <button type="button" className="cg-menu-line cg-menu-back" {...focusProps(JOURNEY.length)} onClick={back}>
-              <span className="cg-menu-mark" aria-hidden="true" />
-              <span className="cg-menu-label">Back</span>
+            <button type="button" className="cg-front-line cg-front-back" {...focusProps(JOURNEY.length)} onClick={back}>
+              <span className="cg-front-mark" aria-hidden="true" />
+              <span className="cg-front-label">Back</span>
             </button>
           </>
         )}
@@ -132,7 +144,7 @@ export function StartMenu({ settings, onChange, onStart, onMove, returning }: { 
               <button
                 key={row.id}
                 type="button"
-                className="cg-menu-line cg-menu-option"
+                className="cg-front-line cg-front-option"
                 {...focusProps(i)}
                 onClick={() => {
                   const patch = optionStep(settings, i, 1);
@@ -143,40 +155,41 @@ export function StartMenu({ settings, onChange, onStart, onMove, returning }: { 
                 }}
                 aria-label={`${row.label}: ${row.value}. Left and right change it.`}
               >
-                <span className="cg-menu-mark" aria-hidden="true" />
-                <span className="cg-menu-label">{row.label}</span>
-                <span className="cg-menu-value">
+                <span className="cg-front-mark" aria-hidden="true" />
+                <span className="cg-front-label">{row.label}</span>
+                <span className="cg-front-value">
                   <b aria-hidden="true">‹</b>
                   <em>{row.value}</em>
                   <b aria-hidden="true">›</b>
                 </span>
               </button>
             ))}
-            <button type="button" className="cg-menu-line cg-menu-back" {...focusProps(optionRows(settings).length)} onClick={back}>
-              <span className="cg-menu-mark" aria-hidden="true" />
-              <span className="cg-menu-label">Back</span>
+            <button type="button" className="cg-front-line cg-front-back" {...focusProps(optionRows(settings).length)} onClick={back}>
+              <span className="cg-front-mark" aria-hidden="true" />
+              <span className="cg-front-label">Back</span>
             </button>
           </>
         )}
       </nav>
 
       {screen === "main" && entries[index] && (
-        <p className="cg-menu-blurb" key={entries[index].id} aria-hidden="true">
+        <p className="cg-front-blurb" key={entries[index].id} aria-hidden="true">
           {entries[index].note}
         </p>
       )}
       {screen === "journey" && highlighted && note && (
-        <aside className="cg-menu-detail" key={highlighted.id} aria-live="polite">
-          <p className="cg-menu-detail-kind">{note.kind}</p>
-          <h2 className="cg-menu-detail-name">{highlighted.label}</h2>
-          <p className="cg-menu-detail-note">{note.note}</p>
-          <p className="cg-menu-detail-go">Enter to begin here</p>
+        <aside className="cg-front-detail" key={highlighted.id} aria-live="polite">
+          <p className="cg-front-detail-kind">{note.kind}</p>
+          <h2 className="cg-front-detail-name">{highlighted.label}</h2>
+          <p className="cg-front-detail-note">{note.note}</p>
+          <p className="cg-front-detail-go">Enter to begin here</p>
         </aside>
       )}
 
-      <footer className="cg-menu-hints" aria-hidden="true">
+      <footer className="cg-front-hints" aria-hidden="true">
         <span><kbd>↑</kbd><kbd>↓</kbd> Choose</span>
         <span><kbd>Enter</kbd> Select</span>
+        <span><kbd>M</kbd> Sound</span>
         {screen === "options" && <span><kbd>←</kbd><kbd>→</kbd> Change</span>}
         {screen !== "main" && <span><kbd>Esc</kbd> Back</span>}
       </footer>

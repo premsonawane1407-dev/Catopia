@@ -86,6 +86,10 @@ describe("keys", () => {
     expect(interpretMenuKey("Escape", "main")).toEqual({ kind: "none" });
   });
 
+  it("flip the sound with M on every screen", () => {
+    for (const screen of ["main", "journey", "options"] as const) for (const k of ["m", "M"]) expect(interpretMenuKey(k, screen)).toEqual({ kind: "sound" });
+  });
+
   it("leave Enter, Space and everything else to the focused button", () => {
     for (const k of ["Enter", " ", "Tab", "x", "F5"]) expect(interpretMenuKey(k, "main")).toEqual({ kind: "none" });
   });
