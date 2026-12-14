@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { DoubleSide, type Group } from "three";
 import { Chunked } from "./chunked";
 import { createGloomGroundTextures } from "../render/gloom-textures";
+import { withFlameLights } from "../render/flame-lights";
 import { createGroundMaterial, createGroundTextures, createTerrainTexture } from "../render/ground-material";
 import { makePosterTexture, makeSignTexture, type SignKind } from "../render/pixel-textures";
 import { seeThroughCat } from "../render/see-through";
@@ -33,7 +34,12 @@ export function Ground({ terrain, grid, surfaces }: { terrain: MapData["terrain"
   const textures = useMemo(() => (realistic ? createGloomGroundTextures(createGroundTextures()) : createGroundTextures()), [realistic]);
   const index = useMemo(() => createTerrainTexture(grid, terrain.sea), [grid, terrain.sea]);
   // The ground tile repeats `repeat` times across the terrain's width.
-  const material = useMemo(() => createGroundMaterial({ textures, terrain: index, grid, tile: terrain.repeat / terrain.size[0], sea: terrain.sea }), [textures, index, grid, terrain.repeat, terrain.size, terrain.sea]);
+  const material = useMemo(() => {
+    const m = createGroundMaterial({ textures, terrain: index, grid, tile: terrain.repeat / terrain.size[0], sea: terrain.sea });
+    // a castle's flames light the stair and the forecourt: the ground takes their light too (it costs nothing where there are none)
+    withFlameLights(m);
+    return m;
+  }, [textures, index, grid, terrain.repeat, terrain.size, terrain.sea]);
   const geometry = useMemo(() => buildTerrainGeometry(grid), [grid]);
   const wallMaterial = useMemo(() => createSurfaceMaterial({ profile: WALL_PROFILE[terrain.wall], textures: surfaces, tint: WALL_TINT[terrain.wall] }), [surfaces, terrain.wall]);
   // The coping along the top of every wall is a little lighter, like freshly cut stone.

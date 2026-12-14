@@ -32,6 +32,19 @@ export interface ProgressStore {
   saved(): boolean;
 }
 
+/**
+ * The new progress, but with every part that did not change being the very same object as before. Progress is validated by a round trip through JSON, which makes fresh arrays and
+ * objects for everything; anything keyed on those (the world's map is rebuilt when `collected` changes) would then rebuild on every unrelated change, a coin or a story flag, and stall the
+ * game for seconds each time.
+ */
+export function shareUnchanged(before: Progress, after: Progress): Progress {
+  const next = { ...after };
+  for (const key of ["items", "collected", "found", "caught", "flags"] as const) {
+    if (JSON.stringify(before[key]) === JSON.stringify(after[key])) (next as Record<string, unknown>)[key] = before[key];
+  }
+  return next;
+}
+
 export function createProgressStore(storage: KeyValueStorage | null = browserStorage()): ProgressStore {
   let current: Progress = newProgress();
   try {
@@ -57,7 +70,7 @@ export function createProgressStore(storage: KeyValueStorage | null = browserSto
     set(next) {
       const valid = parseProgress(JSON.parse(JSON.stringify(next)));
       if (JSON.stringify(valid) === JSON.stringify(current)) return;
-      current = valid;
+      current = shareUnchanged(current, valid);
       write();
     },
     update(change) {

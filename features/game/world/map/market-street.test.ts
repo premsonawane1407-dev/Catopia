@@ -121,10 +121,10 @@ describe("what the street's data says", () => {
       expect(i.approach).toBeDefined();
       expect(i.facing).toBeGreaterThanOrEqual(0);
     }
-    expect(M.interactables.map((i) => i.id)).toEqual(["fountain", "bench", "flowers", "notice", "terrace", "to-gloomwhisk", "to-meowshore"]);
-    // The way south forks: the coast path to the beach, and the old forest road to Gloomwhisk Castle.
+    expect(M.interactables.map((i) => i.id)).toEqual(["fountain", "bench", "flowers", "notice", "terrace", "to-meowshore", "signpost-destination-0", "signpost-destination-1"]);
+    // The way south is the coast path to the beach (the forest road to the castle starts from the joined world, in pawsfield).
     const out = M.interactables.filter((i) => i.verb === "travel");
-    expect(out.map((i) => i.travel?.map).sort()).toEqual(["gloomwhisk-castle", "meowshore-beach"]);
+    expect(out.map((i) => i.travel?.map).sort()).toEqual(["meowshore-beach"]);
   });
 });
 

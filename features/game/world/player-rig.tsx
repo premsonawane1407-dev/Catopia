@@ -5,23 +5,26 @@
 // live in features/game/player; this is only the wiring to three.js.
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
-import { Plane, Raycaster, Vector2, Vector3, type Group, type PerspectiveCamera } from "three";
+import { Matrix4, Plane, Quaternion, Raycaster, Vector2, Vector3, type Group, type PerspectiveCamera } from "three";
 import { frameIndex, RUN_SPEED_PX, WALK_SPEED_PX } from "../cat/clips";
 import { followTarget, stepFollow, type Follow } from "../player/follow-camera";
 import { resolveCollisions } from "../player/colliders";
 import type { InputHub } from "../player/input-hub";
 import type { ActionRequest, Interactable, Travel } from "../player/interactions";
+import { offeredInteractables } from "../player/offered";
 import { directionFromVector } from "../cat/clips";
 import { ROWBOAT, nearMooring, stepBoat, type BoatState, type Passable } from "./boat-motion";
 import { boatPassable } from "./boat-water";
 import type { RideRequest, WorldFx } from "./world-fx";
 import { WALK_IN_DISTANCE, createPlayer, stepPlayer, type PlayerState, type SimEnv } from "../player/player-sim";
 import { cameraPose } from "./camera-pose";
-import { CAT_FOCUS_RATIO, CAT_FRAME_PX, CAT_POSITION, type Vec3 } from "./stage-constants";
+import { CAT_BODY_CENTER, CAT_FOCUS_RATIO, CAT_FRAME_PX, CAT_POSITION, type Vec3 } from "./stage-constants";
 import type { CatVisual } from "./cat-sprite";
 import type { LoadedMap } from "./map/load-map";
 import { heightAt } from "./map/terrain";
 import { createDirector, stepDirector, trackClimb } from "../player/camera-director";
+import { chaseAt, chasePose, chasePoseWithin, clearAlong, runOf, type ChaseZone } from "../player/chase-camera";
+import { resetViewState, viewState } from "./view-state";
 
 /** Collision radius of the cat in sprite pixels (about half the width of its body). */
 export const CAT_RADIUS_PX = 8;
@@ -66,6 +69,8 @@ export interface PlayerRigProps {
   /** World size of one sprite pixel, and of one screen pixel at the cat's depth. */
   unitsPerPx: number;
   deviceUnit: number;
+  /** The drawing buffer's height in pixels at the density the sprite grid is worked out for (the third-person camera's distance is worked out from it). */
+  deviceHeight: number;
   /** Mutated every frame to the point of the cat the blur keeps sharp. */
   focus: Vec3;
   /** A group that rides along with the camera (the objects framing the screen's corners). */
@@ -98,6 +103,16 @@ export function PlayerRig(props: PlayerRigProps) {
   // A boat being rowed: its request, where it is, where it is moored, and what the hull may float over.
   const ride = useRef<{ request: RideRequest; boat: BoatState; moor: { x: number; z: number }; passable: Passable; stroke: number; strokes: number } | null>(null);
   const camLift = useRef<number | null>(null);
+  // The third-person camera: how far it has blended in (0 the diorama's, 1 the chase), the zone that asked for it, and how far toward the cat walls have pushed it.
+  const chaseW = useRef(0);
+  const chaseZone = useRef<ChaseZone | null>(null);
+  const chasePull = useRef(1);
+  const qBase = useMemo(() => new Quaternion(), []);
+  const qChase = useMemo(() => new Quaternion(), []);
+  const lookM = useMemo(() => new Matrix4(), []);
+  const eye = useMemo(() => new Vector3(), []);
+  const aim = useMemo(() => new Vector3(), []);
+  const upAxis = useMemo(() => new Vector3(0, 1, 0), []);
   // The camera director: which shot the camera is showing (see player/camera-director.ts).
   const director = useRef(createDirector());
   const lock = useRef(props.footLock);
@@ -119,7 +134,8 @@ export function PlayerRig(props: PlayerRigProps) {
       params: { walkSpeed: WALK_SPEED_PX * upp, runSpeed: RUN_SPEED_PX * upp, radius: CAT_RADIUS_PX * upp },
       colliders: map.colliders,
       bounds: map.walkBounds,
-      interactables: map.interactables,
+      // (the story decides which are offered; the map itself is never rebuilt for it)
+      interactables: p.fx ? offeredInteractables(map.interactables, p.fx.flags) : map.interactables,
     };
 
     // A tap or click: find the spot on the cobbles under it, and the nearest free place to stand there.
@@ -191,12 +207,69 @@ export function PlayerRig(props: PlayerRigProps) {
     camera.position.set(...pose.position);
     camera.lookAt(...pose.target);
 
+    // Inside the castle the third-person camera takes over from the diorama's: it blends in over the doorway, never a cut.
+    const chaseZones = map.camera.chase ?? [];
+    const wantChase = chaseAt(chaseZones, out.x, out.z);
+    if (wantChase.zone) chaseZone.current = wantChase.zone;
+    chaseW.current = p.motion ? chaseW.current + (wantChase.weight - chaseW.current) * (1 - Math.exp(-dt / 0.25)) : wantChase.weight;
+    const cw = chaseW.current < 0.002 ? 0 : chaseW.current;
+    let fov = map.camera.fov;
+    let spritePitch = livePitch;
+    let unit = p.deviceUnit;
+    const zone = chaseZone.current;
+    if (cw > 0 && zone) {
+      qBase.copy(camera.quaternion);
+      const body: Vec3 = [f.x, camLift.current + CAT_BODY_CENTER[1], f.z];
+      const input = { focus: body, zone, unitsPerPx: p.unitsPerPx, deviceHeight: p.deviceHeight, spritePx: CAT_FRAME_PX };
+      const usual = chasePose(input);
+      // walls behind the cat shorten how far back the camera may stand: it then rises and looks down (quickly in, slowly back out) rather than squash against the cat
+      const open = clearAlong({ x: body[0], z: body[2] }, { x: usual.position[0], z: usual.position[2] }, map.colliders, usual.position[1]);
+      chasePull.current = p.motion ? chasePull.current + (open - chasePull.current) * (1 - Math.exp(-dt / (open < chasePull.current ? 0.1 : 0.8))) : open;
+      const cp = chasePull.current < 0.995 ? chasePoseWithin(input, runOf(usual, body) * chasePull.current) : usual;
+      const t = 1;
+      eye.set(cp.position[0], cp.position[1], cp.position[2]);
+      aim.set(eye.x + cp.forward[0], eye.y + cp.forward[1], eye.z + cp.forward[2]);
+      lookM.lookAt(eye, aim, upAxis);
+      qChase.setFromRotationMatrix(lookM);
+      camera.position.set(camera.position.x + (eye.x - camera.position.x) * cw, camera.position.y + (eye.y - camera.position.y) * cw, camera.position.z + (eye.z - camera.position.z) * cw);
+      camera.quaternion.slerpQuaternions(qBase, qChase, cw);
+      fov = map.camera.fov + (cp.fov - map.camera.fov) * cw;
+      spritePitch = livePitch + (cp.pitchDeg - livePitch) * cw;
+      unit = p.deviceUnit + (cp.deviceUnit * t - p.deviceUnit) * cw;
+    } else {
+      chasePull.current = 1;
+    }
+    if (Math.abs(camera.fov - fov) > 0.01) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+    viewState.pitchDeg = spritePitch;
+    viewState.chase = cw;
+    viewState.interior = cw * (zone?.interior ?? 0);
+
+    // (development only) a check can set `window.__catopiaFreecam = { position: [x,y,z], target: [x,y,z], fov }` to look at the castle from anywhere, e.g. from above
+    if (process.env.NODE_ENV !== "production") {
+      const free = (window as unknown as { __catopiaFreecam?: { position: Vec3; target: Vec3; fov?: number } }).__catopiaFreecam;
+      if (free) {
+        camera.position.set(...free.position);
+        camera.lookAt(...free.target);
+        if (free.fov && Math.abs(camera.fov - free.fov) > 0.01) {
+          camera.fov = free.fov;
+          camera.updateProjectionMatrix();
+        }
+        // no miniature blur and thin fog, so the architecture can be looked at
+        viewState.chase = 1;
+        const fog = (camera.parent as { fog?: { density?: number } } | null)?.fog;
+        if (fog && fog.density !== undefined) fog.density = 0.0025;
+      }
+    }
+
     p.framing?.current?.position.set(f.x, camLift.current, f.z - CAT_POSITION[2]);
 
     // The sprite is drawn at whole screen pixels from the camera, so its own pixels never shimmer as it moves.
-    const pitch = (livePitch * Math.PI) / 180;
-    const sx = Math.round((out.x + lock.current * out.lock.x - f.x) / p.deviceUnit) * p.deviceUnit;
-    const sz = Math.round((out.z + lock.current * out.lock.z - f.z) / (p.deviceUnit / Math.sin(pitch))) * (p.deviceUnit / Math.sin(pitch));
+    const pitch = (spritePitch * Math.PI) / 180;
+    const sx = Math.round((out.x + lock.current * out.lock.x - f.x) / unit) * unit;
+    const sz = Math.round((out.z + lock.current * out.lock.z - f.z) / (unit / Math.sin(pitch))) * (unit / Math.sin(pitch));
     const visual = p.visual.current;
     if (visual) {
       visual.x = f.x + sx;
@@ -205,6 +278,7 @@ export function PlayerRig(props: PlayerRigProps) {
       // Sitting in the boat, the cat is a little above the water.
       visual.lift = out.lift + (ride.current ? 0.28 : 0);
       visual.shadowY = out.shadowY;
+      visual.pitchDeg = spritePitch;
       visual.bubble = out.bubble;
     }
     p.focus[0] = f.x + sx;
@@ -233,11 +307,13 @@ export function PlayerRig(props: PlayerRigProps) {
     }
   };
 
-  // The camera's lens is set once; its position follows the cat every frame.
+  // The camera's lens starts as the map's; the third-person view changes it as it blends in. The view state is put back when the place is left.
   useEffect(() => {
     camera.fov = props.map.camera.fov;
     camera.updateProjectionMatrix();
-  }, [camera, props.map.camera.fov]);
+    resetViewState(props.map.camera.pitch);
+    return () => resetViewState();
+  }, [camera, props.map.camera.fov, props.map.camera.pitch]);
 
   useFrame((_, delta) => {
     const reading = latest.current.hub.read();

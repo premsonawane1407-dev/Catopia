@@ -39,6 +39,7 @@ export const ITEMS: readonly ItemInfo[] = [
   item("pearl", "Pearl", "treasure", "A tiny, perfect pearl.", 15),
   item("gold-button", "Gold button", "treasure", "A shiny button from a little chest. Someone might want it.", 10),
   item("bottle-note", "Message in a bottle", "treasure", "\"The lighthouse light always shows the way home.\"", 0),
+  item("royal-collar", "Royal collar", "treasure", "A velvet collar set with tiny rubies and a gold bell that no longer rings. It waited in the castle's hidden vault for a very small queen.", 0),
   item("shell-charm", "Shell charm", "charm", "A string of Pip's favourite shells."),
   item("boat-key", "Boat key", "key", "A brass key on a cork float. It opens Skipper Salem's rowboat."),
 ];

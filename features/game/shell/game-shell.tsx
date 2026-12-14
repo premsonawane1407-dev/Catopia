@@ -3,6 +3,7 @@
 // The game shell: decides what is on screen (loading, "press to begin", playing, paused, or a friendly
 // problem screen), owns the settings, the quality governor and the audio, and mounts the 3D canvas only
 // while it is needed. The screen-by-screen rules live in shell-state.ts; this file wires them to the world.
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { createAudioBus } from "../audio/audio-bus";
@@ -30,7 +31,7 @@ import { Caption, EmoteBar, InteractionPrompt, JumpButton, PromptAnnouncer, RunB
 import { EMOTES } from "../cat/clips";
 import { PauseMenu } from "./pause-menu";
 import { hasCanvas, initialShellState, loopRunning, shellReducer } from "./shell-state";
-import { BeginScreen, COMMUNITY_HREF, LoadingScreen, PauseButton, ProblemScreen, RotateScreen } from "./screens";
+import { COMMUNITY_HREF, LoadingScreen, PauseButton, ProblemScreen, RotateScreen } from "./screens";
 import { START_REGION, isRegionId, regionMap } from "../world/map/regions";
 import { heightAt } from "../world/map/terrain";
 import type { Travel } from "../player/interactions";
@@ -38,11 +39,18 @@ import { coarsenessFor } from "../quality/scene-detail";
 import { SHOPS, shopInfo, type ShopEntry } from "../progress/items";
 import { buy, sell, type Progress } from "../progress/progress";
 import { createProgressStore, useProgress } from "../progress/store";
-import { createWorldFx } from "../world/world-fx";
+import { createWorldFx, setWorldFlags } from "../world/world-fx";
 import { useWorldActions } from "./use-world-actions";
 import { CoinChip, PackPanel, ShopPanel, tradeMessage } from "./world-panels";
 import { usePrefersReducedMotion } from "./use-reduced-motion";
 import { useViewport } from "./use-viewport";
+import { DestinationDialog, StartMenu } from "./start-menu";
+import { setFlag } from "../progress/progress";
+
+// Act I: Rebirth is a whole second scene (its own hall, the void, the fight), so it is fetched only when the throne is used.
+const Act1Experience = dynamic(() => import("../encounter/scene/act1/act1-lab").then((m) => m.Act1Experience), { ssr: false });
+/** The encounters the map can start, and the flag each sets when it has been played to its end. */
+const ENCOUNTER_COMPLETE_FLAG: Record<string, string> = { "act1-rebirth": "act1-rebirth-complete" };
 import "./game.css";
 
 /** A first guess at quality before any frame has been measured; the governor corrects it from there. */
@@ -81,6 +89,7 @@ export default function GameShell() {
   const [device, setDevice] = useState<Device>(() => hub.device());
   const [touchUi, setTouchUi] = useState(() => window.matchMedia("(pointer: coarse)").matches);
   const [prompt, setPrompt] = useState<Interactable | null>(null);
+  const [destinationOpen, setDestinationOpen] = useState(false);
   const [caption, setCaption] = useState<string | null>(null);
   // Where the cat is: a region and, after taking a way out, where it arrived. /play?region=meowshore-beach opens on another region (to look at it).
   const [place, setPlace] = useState<{ region: string; arrival: Travel | null }>(() => {
@@ -94,9 +103,17 @@ export default function GameShell() {
   const [store] = useState(() => createProgressStore());
   const inventory = useProgress(store);
   const [fx] = useState(createWorldFx);
+  // the world draws itself by the story flags (the sleeping kitten wakes when she is whispered to): keep them in step with the player's progress
+  useEffect(() => {
+    const sync = () => setWorldFlags(fx, Object.keys(store.get().flags));
+    sync();
+    return store.subscribe(sync);
+  }, [store, fx]);
   const [panel, setPanel] = useState<{ kind: "shop"; shop: string; message: string | null } | { kind: "pack" } | null>(null);
   // Things already picked up are no longer offered (the scene stops drawing them too).
   const collected = inventory.collected;
+  // a visit with anything already found or carried is a return (the menu reads "Continue" rather than "New Game")
+  const returning = inventory.coins > 0 || Object.keys(inventory.items).length > 0 || inventory.collected.length > 0 || inventory.found.length > 0 || Object.keys(inventory.flags).length > 0;
   const map = useMemo(() => {
     const base = regionMap(place.region, coarseness);
     // A cat that came through a way it walked keeps walking a few steps into the new place, so the crossing reads as one walk.
@@ -167,7 +184,49 @@ export default function GameShell() {
     setPanel({ kind: "shop", shop, message: null });
     dispatch({ type: "pause" });
   }, []);
-  const { onAction } = useWorldActions({ store, map, fx, bus, say, toast: setToast, openShop, running: phase === "playing" });
+  // A story encounter takes the screen: the screen dims, the act is mounted over the held world, and the world comes back when it ends.
+  const [encounter, setEncounter] = useState<string | null>(null);
+  const encounterTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(encounterTimer.current), []);
+  const openEncounter = useCallback(
+    (id: string) => {
+      if (encounterTimer.current !== undefined) return;
+      // the fight needs a keyboard for now (no touch or gamepad controls for it yet)
+      if (touchUi && device !== "keyboard" && device !== "gamepad") {
+        setCaption("The throne will not wake for a touch screen yet. Come back with a keyboard.");
+        return;
+      }
+      setFading(true);
+      encounterTimer.current = window.setTimeout(() => {
+        setEncounter(id);
+        setPrompt(null);
+        setCaption(null);
+        dispatch({ type: "encounter" });
+        setFading(false);
+        encounterTimer.current = undefined;
+      }, 420);
+    },
+    [touchUi, device],
+  );
+  /** The act ended (completed: the flag is set) or was left part-way (Escape: nothing is saved, it starts again next time). */
+  const leaveEncounter = useCallback(
+    (completed: boolean) => {
+      if (encounterTimer.current !== undefined) return;
+      setFading(true);
+      encounterTimer.current = window.setTimeout(() => {
+        const flagName = encounter ? ENCOUNTER_COMPLETE_FLAG[encounter] : undefined;
+        if (completed && flagName) store.update((p) => setFlag(p, flagName));
+        setEncounter(null);
+        dispatch({ type: "encounterDone" });
+        window.setTimeout(() => {
+          setFading(false);
+          encounterTimer.current = undefined;
+        }, 250);
+      }, 420);
+    },
+    [encounter, store],
+  );
+  const { onAction } = useWorldActions({ store, map, fx, bus, say, toast: setToast, openShop, openEncounter, running: phase === "playing" });
   const closePanel = useCallback(() => {
     bus.playUi("close");
     if (panel?.kind === "shop") dispatch({ type: "resume" });
@@ -199,6 +258,24 @@ export default function GameShell() {
   );
   const shop = panel?.kind === "shop" ? (shopInfo(panel.shop) ?? SHOPS[0]) : null;
   const carrying = (p: Progress) => p.coins > 0 || Object.keys(p.items).length > 0;
+
+  // Thunder far off, a moment after the lightning seen through the throne hall's glass.
+  useEffect(() => {
+    const timers = new Set<number>();
+    const onThunder = (event: Event) => {
+      const delay = (event as CustomEvent<{ delay: number }>).detail?.delay ?? 1;
+      const id = window.setTimeout(() => {
+        timers.delete(id);
+        bus.playWorld("thunder");
+      }, delay * 1000);
+      timers.add(id);
+    };
+    window.addEventListener("catopia:thunder", onThunder);
+    return () => {
+      window.removeEventListener("catopia:thunder", onThunder);
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, [bus]);
 
   // Rowing: a sound for each stroke, and a hint when the boat is back by the pier and can be tied up.
   useEffect(() => {
@@ -337,7 +414,8 @@ export default function GameShell() {
     bus.setMuted(settings.muted);
   }, [bus, settings.muted]);
   useEffect(() => {
-    bus.setPaused(phase === "paused");
+    // (the world's own sound is held while the paused menu or a story encounter has the screen)
+    bus.setPaused(phase === "paused" || phase === "encounter");
   }, [bus, phase]);
   useEffect(
     () => () => {
@@ -488,6 +566,32 @@ export default function GameShell() {
     dispatch({ type: "start" });
   }, [bus]);
 
+  const startAt = useCallback((arrive: Travel) => {
+    setPlace({ region: arrive.map, arrival: arrive });
+    begin();
+  }, [begin]);
+
+  const activatePrompt = useCallback(() => {
+    if (prompt?.id.startsWith("signpost-destination-")) {
+      setDestinationOpen(true);
+      bus.playUi("open");
+      dispatch({ type: "pause" });
+      return;
+    }
+    hub.pressInteract();
+  }, [prompt, bus, hub]);
+
+  const cancelDestination = useCallback(() => {
+    setDestinationOpen(false);
+    resumeGame();
+  }, [resumeGame]);
+
+  const chooseDestination = useCallback((arrive: Travel) => {
+    setDestinationOpen(false);
+    resumeGame();
+    travel(arrive);
+  }, [resumeGame, travel]);
+
   const showRotate = isNarrowPortrait(viewport.width, viewport.height) && !rotateDismissed && (phase === "ready" || phase === "playing");
 
   return (
@@ -527,7 +631,8 @@ export default function GameShell() {
       {phase === "error" && <ProblemScreen kind="error" detail={shell.message} onRetry={() => dispatch({ type: "retry" })} />}
       {phase === "lost" && <ProblemScreen kind="lost" onRetry={() => dispatch({ type: "retry" })} />}
       {showRotate && <RotateScreen onDismiss={() => setRotateDismissed(true)} />}
-      {phase === "ready" && !showRotate && <BeginScreen onBegin={begin} />}
+      {phase === "encounter" && encounter && <Act1Experience autoBegin onComplete={() => leaveEncounter(true)} onExit={() => leaveEncounter(false)} />}
+      {phase === "ready" && !showRotate && <StartMenu settings={settings} onChange={updateSettings} onStart={startAt} onMove={(step) => bus.playUi("move", { step })} returning={returning} />}
       {phase === "playing" && !showRotate && (
         <>
           <TouchLayer hub={hub} />
@@ -536,13 +641,14 @@ export default function GameShell() {
           <EmoteBar hub={hub} open={emoteOpen} selected={emoteChoice} onToggle={setEmoteOpen} />
           {carrying(inventory) && <CoinChip coins={inventory.coins} />}
           {toast && <Toast text={toast} />}
-          {prompt && <InteractionPrompt prompt={prompt} device={touchUi && device !== "keyboard" && device !== "gamepad" ? "touch" : device} onActivate={() => hub.pressInteract()} />}
+          {prompt && <InteractionPrompt prompt={prompt} device={touchUi && device !== "keyboard" && device !== "gamepad" ? "touch" : device} onActivate={activatePrompt} />}
           {caption && <Caption text={caption} />}
           <PromptAnnouncer prompt={prompt} />
           <PauseButton onPause={pauseGame} />
         </>
       )}
-      {phase === "paused" && !panel && <PauseMenu settings={settings} onChange={changeSetting} onMove={(step) => bus.playUi("move", { step })} onResume={resumeGame} onOpenPack={() => setPanel({ kind: "pack" })} onLeave={leaveGame} region={place.region} onGoTo={goToPlace} />}
+      {phase === "paused" && !panel && !destinationOpen && <PauseMenu settings={settings} onChange={changeSetting} onMove={(step) => bus.playUi("move", { step })} onResume={resumeGame} onOpenPack={() => setPanel({ kind: "pack" })} onLeave={leaveGame} region={place.region} onGoTo={goToPlace} />}
+      {phase === "paused" && destinationOpen && <DestinationDialog region={place.region} onChoose={chooseDestination} onCancel={cancelDestination} />}
       {phase === "paused" && panel?.kind === "pack" && <PackPanel progress={inventory} onClose={closePanel} />}
       {phase === "paused" && panel?.kind === "shop" && shop && <ShopPanel shop={shop} progress={inventory} message={panel.message} onBuy={doBuy} onSell={doSell} onClose={closePanel} />}
       {showStats && hasCanvas(phase) && <PerfOverlay />}

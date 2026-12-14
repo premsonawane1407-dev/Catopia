@@ -21,6 +21,8 @@ export interface WorldActionDeps {
   say: (text: string) => void;
   toast: (text: string) => void;
   openShop: (shop: string) => void;
+  /** Starts a story encounter (the shell takes over the screen). */
+  openEncounter: (id: string) => void;
   /** Whether the game is running (a paused game holds the fishing line still). */
   isRunning: () => boolean;
   rand?: Rand;
@@ -104,6 +106,9 @@ export function createWorldActions(deps: WorldActionDeps): WorldActions {
       case "shop":
         deps.playSound("door");
         deps.openShop(action.shop);
+        return;
+      case "encounter":
+        deps.openEncounter(action.id);
         return;
       case "fish": {
         const p = store.get();

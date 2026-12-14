@@ -16,6 +16,7 @@ import { KINDS } from "../player/air";
 import { LOOK } from "../render/look";
 import type { TimePreset } from "../render/time-presets";
 import { makeRadialTexture } from "../render/soft-textures";
+import { withFlameLights } from "../render/flame-lights";
 
 /** A picture floating above the cat: which, how long it has been there, and how long it stays (infinite for a sleeper's Zzz). */
 export interface BubbleState {
@@ -36,6 +37,8 @@ export interface CatVisual {
   /** The height of the floor under the cat, where its shadow falls. */
   shadowY: number;
   bubble: BubbleState | null;
+  /** How far the camera looks down this frame (the third-person view is nearly level): the sprite tips back by this much (times its lean) to face it. */
+  pitchDeg?: number;
 }
 
 export interface CatSpriteProps {
@@ -118,6 +121,7 @@ export function CatSprite({ visual, textures, unitsPerPx, lean, pitchDeg, look, 
   const shadow = useRef<Mesh>(null);
   const win = frameWindow(0);
   const body = useRef<MeshStandardMaterial>(null);
+  const tiltGroup = useRef<Group>(null);
 
   const depthMaterial = useMemo(() => new MeshDepthMaterial({ depthPacking: RGBADepthPacking, map: color, alphaTest: 0.5, side: DoubleSide }), [color]);
   const blob = useMemo(
@@ -132,6 +136,10 @@ export function CatSprite({ visual, textures, unitsPerPx, lean, pitchDeg, look, 
   useEffect(() => {
     for (const t of [color, normal]) t.repeat.set(win.repeatX, win.repeatY);
   }, [color, normal, win.repeatX, win.repeatY]);
+  // the flames of a castle light the cat as they light everything else
+  useEffect(() => {
+    if (body.current) withFlameLights(body.current);
+  }, []);
   useEffect(() => () => depthMaterial.dispose(), [depthMaterial]);
   useEffect(() => () => blob.dispose(), [blob]);
 
@@ -141,6 +149,8 @@ export function CatSprite({ visual, textures, unitsPerPx, lean, pitchDeg, look, 
     const v = visual.current;
     if (!v) return;
     group.current?.position.set(v.x, 0, v.z);
+    // the sprite leans back to face the camera, whatever its pitch is this frame (the third-person view is nearly level)
+    if (tiltGroup.current) tiltGroup.current.rotation.x = -(((v.pitchDeg ?? pitchDeg) * Math.PI) / 180) * lean;
     // A hop lifts the cat but not its shadow, which stays on the ground and shrinks the higher the cat goes.
     if (lifted.current) lifted.current.position.y = v.lift;
     if (shadow.current) {
@@ -164,8 +174,8 @@ export function CatSprite({ visual, textures, unitsPerPx, lean, pitchDeg, look, 
         <meshBasicMaterial map={blob} transparent opacity={0.35} depthWrite={false} color="#120c24" toneMapped={false} />
       </mesh>
       <group ref={lifted}>
-        <group rotation-x={tilt}>
-          <mesh position-y={lift} castShadow={castShadow} receiveShadow customDepthMaterial={depthMaterial}>
+        <group ref={tiltGroup} rotation-x={tilt}>
+          <mesh position-y={lift} castShadow={castShadow} receiveShadow customDepthMaterial={depthMaterial} layers-mask={3}>
             <planeGeometry args={[width, height]} />
             <meshStandardMaterial
               ref={body}

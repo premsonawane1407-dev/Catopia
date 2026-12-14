@@ -8,6 +8,7 @@ export type ShellPhase =
   | "ready" // world is drawn behind a "press to begin" card
   | "playing"
   | "paused"
+  | "encounter" // a story encounter has the screen (the world stays built underneath, held still)
   | "lost" // the graphics context was lost while playing
   | "error";
 
@@ -25,6 +26,8 @@ export type ShellEvent =
   | { type: "start" }
   | { type: "pause" }
   | { type: "resume" }
+  | { type: "encounter" }
+  | { type: "encounterDone" }
   | { type: "contextLost" }
   | { type: "error"; message: string }
   | { type: "retry" };
@@ -46,10 +49,14 @@ export function shellReducer(state: ShellState, event: ShellEvent): ShellState {
       return phase === "playing" ? { ...state, phase: "paused" } : state;
     case "resume":
       return phase === "paused" ? { ...state, phase: "playing" } : state;
+    case "encounter":
+      return phase === "playing" ? { ...state, phase: "encounter" } : state;
+    case "encounterDone":
+      return phase === "encounter" ? { ...state, phase: "playing" } : state;
     case "contextLost":
-      return phase === "ready" || phase === "playing" || phase === "paused" ? { ...state, phase: "lost" } : state;
+      return phase === "ready" || phase === "playing" || phase === "paused" || phase === "encounter" ? { ...state, phase: "lost" } : state;
     case "error":
-      return phase === "loading" || phase === "ready" || phase === "playing" || phase === "paused"
+      return phase === "loading" || phase === "ready" || phase === "playing" || phase === "paused" || phase === "encounter"
         ? { ...state, phase: "error", message: event.message }
         : state;
     case "retry":
@@ -59,7 +66,7 @@ export function shellReducer(state: ShellState, event: ShellEvent): ShellState {
 
 /** Phases in which the 3D canvas exists. */
 export function hasCanvas(phase: ShellPhase): boolean {
-  return phase === "loading" || phase === "ready" || phase === "playing" || phase === "paused";
+  return phase === "loading" || phase === "ready" || phase === "playing" || phase === "paused" || phase === "encounter";
 }
 
 /** Phases in which the render loop should be running. A paused game stops drawing to save battery. */

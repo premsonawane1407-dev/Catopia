@@ -8,7 +8,7 @@ export interface AmbienceScene {
   wind: number;
   gulls: number;
   /** A closed place has its own quiet sound. */
-  room: "none" | "shop" | "tower" | "cave";
+  room: "none" | "shop" | "tower" | "cave" | "hall";
 }
 
 export const NO_AMBIENCE: AmbienceScene = { sea: 0, wind: 0, gulls: 0, room: "none" };
@@ -19,7 +19,7 @@ export interface Surroundings {
   height: number;
 }
 
-export type WorldSoundName = "pickup" | "coin" | "cast" | "splash" | "bite" | "catch" | "miss" | "door" | "gull" | "gulls" | "crumbs" | "oar" | "unlock";
+export type WorldSoundName = "pickup" | "coin" | "cast" | "splash" | "bite" | "catch" | "miss" | "door" | "gull" | "gulls" | "crumbs" | "oar" | "unlock" | "thunder";
 
 export interface WorldAudio {
   setScene(scene: AmbienceScene): void;
@@ -41,8 +41,8 @@ export function layerLevels(scene: AmbienceScene, near: Surroundings): { waves: 
   return {
     // The sea is loud on the beach, a murmur far from it, and cut right back indoors.
     waves: closed ? 0.04 * scene.sea : scene.sea * (0.06 + 0.5 * shore),
-    wind: closed ? (scene.room === "tower" ? 0.26 * scene.wind : 0.02 * scene.wind) : scene.wind * (0.1 + 0.3 * height + 0.12 * shore),
-    room: closed ? (scene.room === "cave" ? 0.5 : scene.room === "tower" ? 0.3 : 0.25) : 0,
+    wind: closed ? (scene.room === "tower" ? 0.26 * scene.wind : scene.room === "hall" ? 0.3 * scene.wind : 0.02 * scene.wind) : scene.wind * (0.1 + 0.3 * height + 0.12 * shore),
+    room: closed ? (scene.room === "cave" ? 0.5 : scene.room === "hall" ? 0.4 : scene.room === "tower" ? 0.3 : 0.25) : 0,
   };
 }
 
@@ -274,6 +274,13 @@ export function createWorldAudio(context: AudioContext, destination: AudioNode, 
       case "oar":
         burst(t, 0.25, 600, 0.6, 0.1, "lowpass");
         break;
+      case "thunder":
+        // a long way off and rolling: a crack of noise, then low rumbles that come and go
+        burst(t, 0.5, 300, 0.4, 0.2, "lowpass");
+        burst(t + 0.1, 2.6, 85, 0.5, 0.34, "lowpass");
+        burst(t + 0.9, 2.2, 60, 0.6, 0.24, "lowpass");
+        burst(t + 1.9, 1.8, 120, 0.5, 0.12, "lowpass");
+        break;
       case "unlock":
         tone(t, 880, 880, 0.08, 0.1, "triangle");
         tone(t + 0.09, 1319, 1319, 0.08, 0.1, "triangle");
@@ -313,6 +320,24 @@ export function createWorldAudio(context: AudioContext, destination: AudioNode, 
       } else if (scene.room === "shop" && random() < 0.4) {
         // A board creaks.
         tone(context.currentTime + 0.02, 150 + random() * 40, 110, 0.35, 0.03, "triangle");
+      } else if (scene.room === "hall") {
+        // The old hall: a timber creaking high up, now and then the crackle of a torch, a drip somewhere far off, a distant door or rumble.
+        const t = context.currentTime + 0.02;
+        const roll = random();
+        if (roll < 0.34) {
+          tone(t, 95 + random() * 40, 70 + random() * 30, 0.8 + random() * 0.5, 0.035, "triangle");
+          tone(t + 0.12, 130 + random() * 30, 100, 0.5, 0.02, "triangle");
+        } else if (roll < 0.62) {
+          for (let i = 0; i < 4 + Math.floor(random() * 5); i++) burst(t + i * 0.03 + random() * 0.05, 0.03, 2200 + random() * 2600, 1.4, 0.05);
+        } else if (roll < 0.82) {
+          const f = 500 + random() * 400;
+          tone(t, f, f * 0.6, 0.22, 0.03);
+        } else if (roll < 0.93) {
+          burst(t, 0.9, 140, 0.8, 0.07, "lowpass");
+        } else {
+          burst(t, 0.15, 220, 1.1, 0.1, "lowpass");
+          tone(t + 0.12, 150, 90, 0.4, 0.05, "triangle");
+        }
       }
       scheduleDrip();
     });

@@ -1,0 +1,505 @@
+{
+ "name": "sovereign",
+ "source": "references/castle/combat/art/sovereign-px.png",
+ "size": [
+  256,
+  384
+ ],
+ "atlas": {
+  "file": "sovereign.png",
+  "size": [
+   512,
+   395
+  ]
+ },
+ "scale": 0.0063,
+ "chains": [
+  {
+   "part": "capeL",
+   "joints": [
+    "cape1",
+    "cape2",
+    "cape3",
+    "cape4",
+    "cape5",
+    "cape6"
+   ],
+   "offset": -64.5
+  },
+  {
+   "part": "capeR",
+   "joints": [
+    "cape1",
+    "cape2",
+    "cape3",
+    "cape4",
+    "cape5",
+    "cape6"
+   ],
+   "offset": 59.5
+  }
+ ],
+ "root": [
+  132,
+  372
+ ],
+ "joints": [
+  {
+   "name": "root",
+   "parent": null,
+   "at": [
+    132,
+    372
+   ]
+  },
+  {
+   "name": "hips",
+   "parent": "root",
+   "at": [
+    136,
+    158
+   ]
+  },
+  {
+   "name": "chest",
+   "parent": "hips",
+   "at": [
+    137,
+    105
+   ]
+  },
+  {
+   "name": "neck",
+   "parent": "chest",
+   "at": [
+    136,
+    84
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "neck",
+   "at": [
+    137,
+    74
+   ]
+  },
+  {
+   "name": "upperF",
+   "parent": "chest",
+   "at": [
+    100,
+    114
+   ]
+  },
+  {
+   "name": "foreF",
+   "parent": "upperF",
+   "at": [
+    76,
+    128
+   ]
+  },
+  {
+   "name": "handF",
+   "parent": "foreF",
+   "at": [
+    62,
+    102
+   ]
+  },
+  {
+   "name": "upperN",
+   "parent": "chest",
+   "at": [
+    178,
+    112
+   ]
+  },
+  {
+   "name": "foreN",
+   "parent": "upperN",
+   "at": [
+    175,
+    150
+   ]
+  },
+  {
+   "name": "handN",
+   "parent": "foreN",
+   "at": [
+    186,
+    190
+   ]
+  },
+  {
+   "name": "sword",
+   "parent": "handN",
+   "at": [
+    186,
+    190
+   ]
+  },
+  {
+   "name": "thighF",
+   "parent": "hips",
+   "at": [
+    120,
+    165
+   ]
+  },
+  {
+   "name": "shinF",
+   "parent": "thighF",
+   "at": [
+    118,
+    270
+   ]
+  },
+  {
+   "name": "footF",
+   "parent": "shinF",
+   "at": [
+    116,
+    350
+   ]
+  },
+  {
+   "name": "thighN",
+   "parent": "hips",
+   "at": [
+    150,
+    165
+   ]
+  },
+  {
+   "name": "shinN",
+   "parent": "thighN",
+   "at": [
+    152,
+    270
+   ]
+  },
+  {
+   "name": "footN",
+   "parent": "shinN",
+   "at": [
+    153,
+    350
+   ]
+  },
+  {
+   "name": "tail1",
+   "parent": "hips",
+   "at": [
+    100,
+    232
+   ]
+  },
+  {
+   "name": "tail2",
+   "parent": "tail1",
+   "at": [
+    86,
+    234
+   ]
+  },
+  {
+   "name": "tail3",
+   "parent": "tail2",
+   "at": [
+    72,
+    232
+   ]
+  },
+  {
+   "name": "tail4",
+   "parent": "tail3",
+   "at": [
+    58,
+    226
+   ]
+  },
+  {
+   "name": "tail5",
+   "parent": "tail4",
+   "at": [
+    46,
+    216
+   ]
+  },
+  {
+   "name": "tail6",
+   "parent": "tail5",
+   "at": [
+    40,
+    202
+   ]
+  },
+  {
+   "name": "cape1",
+   "parent": "chest",
+   "at": [
+    133,
+    82
+   ]
+  },
+  {
+   "name": "cape2",
+   "parent": "cape1",
+   "at": [
+    133,
+    127
+   ]
+  },
+  {
+   "name": "cape3",
+   "parent": "cape2",
+   "at": [
+    133,
+    171
+   ]
+  },
+  {
+   "name": "cape4",
+   "parent": "cape3",
+   "at": [
+    133,
+    216
+   ]
+  },
+  {
+   "name": "cape5",
+   "parent": "cape4",
+   "at": [
+    133,
+    261
+   ]
+  },
+  {
+   "name": "cape6",
+   "parent": "cape5",
+   "at": [
+    133,
+    305
+   ]
+  },
+  {
+   "name": "gown1",
+   "parent": "hips",
+   "at": [
+    128,
+    168
+   ]
+  },
+  {
+   "name": "gown2",
+   "parent": "gown1",
+   "at": [
+    128,
+    210
+   ]
+  },
+  {
+   "name": "gown3",
+   "parent": "gown2",
+   "at": [
+    128,
+    250
+   ]
+  },
+  {
+   "name": "gown4",
+   "parent": "gown3",
+   "at": [
+    128,
+    290
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "name": "foreN",
+   "joint": "foreN",
+   "z": 16,
+   "at": [
+    165,
+    148
+   ],
+   "size": [
+    43,
+    74
+   ],
+   "atlas": [
+    1,
+    320
+   ]
+  },
+  {
+   "name": "upperN",
+   "joint": "upperN",
+   "z": 15,
+   "at": [
+    158,
+    84
+   ],
+   "size": [
+    32,
+    71
+   ],
+   "atlas": [
+    194,
+    320
+   ]
+  },
+  {
+   "name": "foreF",
+   "joint": "foreF",
+   "z": 14,
+   "at": [
+    50,
+    98
+   ],
+   "size": [
+    45,
+    43
+   ],
+   "atlas": [
+    271,
+    320
+   ]
+  },
+  {
+   "name": "orb",
+   "joint": "handF",
+   "z": 13,
+   "at": [
+    22,
+    36
+   ],
+   "size": [
+    83,
+    73
+   ],
+   "atlas": [
+    45,
+    320
+   ]
+  },
+  {
+   "name": "upperF",
+   "joint": "upperF",
+   "z": 12,
+   "at": [
+    70,
+    86
+   ],
+   "size": [
+    43,
+    59
+   ],
+   "atlas": [
+    227,
+    320
+   ]
+  },
+  {
+   "name": "head",
+   "joint": "head",
+   "z": 11,
+   "at": [
+    104,
+    5
+   ],
+   "size": [
+    64,
+    72
+   ],
+   "atlas": [
+    129,
+    320
+   ]
+  },
+  {
+   "name": "body",
+   "joint": "hips",
+   "z": 10,
+   "at": [
+    77,
+    58
+   ],
+   "size": [
+    128,
+    318
+   ],
+   "atlas": [
+    1,
+    1
+   ]
+  },
+  {
+   "name": "capeR",
+   "joint": "cape1",
+   "z": 9,
+   "at": [
+    133,
+    82
+   ],
+   "size": [
+    119,
+    261
+   ],
+   "atlas": [
+    260,
+    1
+   ]
+  },
+  {
+   "name": "capeL",
+   "joint": "cape1",
+   "z": 8,
+   "at": [
+    4,
+    82
+   ],
+   "size": [
+    129,
+    268
+   ],
+   "atlas": [
+    130,
+    1
+   ]
+  },
+  {
+   "name": "tail",
+   "joint": "tail1",
+   "z": 7,
+   "at": [
+    16,
+    144
+   ],
+   "size": [
+    93,
+    104
+   ],
+   "atlas": [
+    380,
+    1
+   ]
+  }
+ ],
+ "weapon": {
+  "start": 0.1,
+  "tip": 1.7,
+  "restAngle": -88
+ },
+ "orb": {
+  "joint": "handF",
+  "centre": [
+   62,
+   82
+  ],
+  "radius": 22
+ }
+}

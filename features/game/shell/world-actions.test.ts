@@ -16,6 +16,7 @@ function setup(seed = 0.5) {
   const toasts: string[] = [];
   const sounds: WorldSoundName[] = [];
   const shops: string[] = [];
+  const encounters: string[] = [];
   let time = 0;
   let tickFn: (() => void) | null = null;
   let running = true;
@@ -27,6 +28,7 @@ function setup(seed = 0.5) {
     say: (t) => said.push(t),
     toast: (t) => toasts.push(t),
     openShop: (s) => shops.push(s),
+    openEncounter: (id) => encounters.push(id),
     isRunning: () => running,
     rand: () => seed,
     now: () => time,
@@ -46,10 +48,23 @@ function setup(seed = 0.5) {
     }
   };
   const ask = (action: Action, phase: ActionRequest["phase"] = "start", id = "x"): void => actions.onAction({ id, action, at: { x: 22, z: -21 }, phase });
-  return { store, fx, said, toasts, sounds, shops, actions, wait, ask, pause: (v: boolean) => (running = !v), ticking: () => tickFn !== null };
+  return { store, fx, said, toasts, sounds, shops, encounters, actions, wait, ask, pause: (v: boolean) => (running = !v), ticking: () => tickFn !== null };
 }
 
 const fish: Action = { kind: "fish", spot: "pier", cast: { x: 22, z: -25 } };
+
+describe("a story encounter", () => {
+  it("is started by the action and by nothing else, and changes no progress on its own", () => {
+    const w = setup();
+    const before = JSON.stringify(w.store.get());
+    w.ask({ kind: "encounter", id: "act1-rebirth" });
+    expect(w.encounters).toEqual(["act1-rebirth"]);
+    expect(JSON.stringify(w.store.get())).toBe(before);
+    // (the shell sets the completion flag only when the act is played to its end)
+    w.ask({ kind: "encounter", id: "act1-rebirth" }, "stop");
+    expect(w.encounters).toHaveLength(1);
+  });
+});
 
 describe("picking things up", () => {
   it("puts a thing in the pack and tells the player, once", () => {

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Bookmark, BookOpen, Check, ChevronRight, Compass, PawPrint, Search, Share2, Sparkles } from "lucide-react";
+import PawChronicles from "./paw-chronicles";
 
 type Collection = "Meet the Cats" | "Cat Curiosities" | "Cat Through Time" | "The Cat Toolkit";
 type PawView = "home" | "collection" | "all" | "library" | "quiz" | "trail" | "article";
@@ -101,6 +102,7 @@ function CollectionView({ collection, query, visibleEntries, saved, onBack, onOp
   };
   return <section className={`paw-results-view paw-category paw-category-${collections.findIndex((item) => item.name === collection)}`}>
     <div className="paw-collection-intro"><button className="paw-back" onClick={onBack}><ArrowLeft size={14} /> PAW overview</button><p className="paw-eyebrow">{query ? "SEARCH RESULTS" : categoryIntro[collection].label}</p><h1>{query ? "Search the field notes." : collection}</h1><p>{query ? `Results for “${query}” across PAW's curated preview.` : categoryIntro[collection].note}</p>{!query && collection === "Cat Curiosities" && <button className="paw-text-link paw-category-quiz" onClick={onQuiz}>Try a short quiz <ArrowRight size={14} /></button>}</div>
+    {!query && collection === "Cat Through Time" && <PawChronicles />}
     {query && <div className="paw-result-label">{visibleEntries.length} sourced {visibleEntries.length === 1 ? "note" : "notes"}</div>}
     {visibleEntries.length ? <EntryGrid items={visibleEntries} saved={saved} onOpen={onOpen} onSave={onSave} /> : <div className="paw-empty"><Search size={22} /><b>No field notes match this search yet.</b><span>Try “whiskers,” “tiger,” “history,” or “scratching.”</span><button onClick={onBack}>Back to the overview</button></div>}
   </section>;

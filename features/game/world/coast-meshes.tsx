@@ -18,8 +18,9 @@ import type { CreatureSpec, FishingBoatSpec, NpcSpec } from "./map/map-schema";
 import { CAT_FRAME_H, CAT_FRAME_W, CAT_ORIGIN_PX } from "../cat/clips";
 import { drawNpcStrip, stripFrame } from "../cat/npc-strip";
 import { makeRadialTexture } from "../render/soft-textures";
+import { withFlameLights } from "../render/flame-lights";
 import { lcg } from "./part-list";
-import type { Vec3 } from "./stage-constants";
+import { viewState } from "./view-state";
 import { CRUMB_SECONDS, type WorldFx } from "./world-fx";
 
 const SWAY_VERTEX_HEAD = /* glsl */ `
@@ -33,22 +34,8 @@ const SWAY_VERTEX = /* glsl */ `
   transformed.y += sin(uWindTime * 1.7 + swayPhase) * 0.05 * sway;
 `;
 
-// Fronds that would hang between the camera and the cat are thinned out in a fine dither, so a palm never hides the cat.
-const SEE_THROUGH_HEAD = /* glsl */ `
-uniform vec3 uFocus;
-`;
-const SEE_THROUGH = /* glsl */ `
-  vec3 fragView = -vViewPosition;
-  vec3 catView = (viewMatrix * vec4(uFocus, 1.0)).xyz;
-  float cover = 1.0 - smoothstep(0.8, 2.0, length(fragView.xy - catView.xy));
-  if (fragView.z > catView.z + 0.2 && cover > 0.0) {
-    float dither = fract(dot(gl_FragCoord.xy, vec2(0.7548776662, 0.5698402910)));
-    if (dither < cover * 0.9) discard;
-  }
-`;
-
 /** Piers, lighthouses, palms and small decorations: four merged meshes (the fronds sway). */
-export function CoastMeshes({ textures, coast, focus }: { textures: SurfaceTextures; coast: CoastSpecs; focus: Vec3 }) {
+export function CoastMeshes({ textures, coast }: { textures: SurfaceTextures; coast: CoastSpecs }) {
   const geometries = useMemo(() => buildCoastGeometries(coast), [coast]);
   const woodMaterial = useMemo(() => createSurfaceMaterial({ profile: "wood", textures, vertexColors: true }), [textures]);
   const plainMaterial = useMemo(() => createSurfaceMaterial({ profile: "none", textures, vertexColors: true }), [textures]);
@@ -57,15 +44,11 @@ export function CoastMeshes({ textures, coast, focus }: { textures: SurfaceTextu
     const m = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.8, metalness: 0 });
     m.onBeforeCompile = (shader) => {
       shader.uniforms.uWindTime = waterUniforms.uWaterTime;
-      shader.uniforms.uFocus = { value: focus };
-      shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>
-${SEE_THROUGH_HEAD}`).replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
-${SEE_THROUGH}`);
       shader.vertexShader = shader.vertexShader.replace("#include <common>", `#include <common>\n${SWAY_VERTEX_HEAD}`).replace("#include <begin_vertex>", `#include <begin_vertex>\n${SWAY_VERTEX}`);
     };
     m.customProgramCacheKey = () => "palm-fronds-2";
     return m;
-  }, [focus]);
+  }, []);
   useEffect(() => () => Object.values(geometries).forEach((g) => g.dispose()), [geometries]);
   useEffect(() => () => [woodMaterial, plainMaterial, stoneMaterial, frondMaterial].forEach((m) => m.dispose()), [woodMaterial, plainMaterial, stoneMaterial, frondMaterial]);
   const has = (g: BufferGeometry) => Boolean(g.getAttribute("position"));
@@ -297,8 +280,14 @@ function NpcCat({ spec, unitsPerPx, lean, pitchDeg, look, castShadow }: { spec: 
   }, [strip]);
   useEffect(() => () => [strip.color, strip.normal, depthMaterial, blob].forEach((x) => x.dispose()), [strip, depthMaterial, blob]);
   const phase = (spec.position[0] * 3.1 + spec.position[2] * 1.7) % 5;
+  const tilt = useRef<Group>(null);
+  useEffect(() => {
+    if (body.current) withFlameLights(body.current);
+  }, []);
   useFrame(() => {
     if (body.current) body.current.emissiveIntensity = look.catGlow;
+    // leaning back to face the camera, whatever its pitch is (the third-person view is nearly level)
+    if (tilt.current) tilt.current.rotation.x = -((viewState.pitchDeg * Math.PI) / 180) * lean;
     const f = stripFrame(waterUniforms.uWaterTime.value, phase, strip.frames);
     for (const t of [strip.color, strip.normal]) t.offset.set(f / strip.frames, 0);
   });
@@ -312,7 +301,7 @@ function NpcCat({ spec, unitsPerPx, lean, pitchDeg, look, castShadow }: { spec: 
         <planeGeometry args={[30 * unitsPerPx * s, 15 * unitsPerPx * s]} />
         <meshBasicMaterial map={blob} transparent opacity={0.35} depthWrite={false} color="#120c24" toneMapped={false} />
       </mesh>
-      <group rotation-x={-((pitchDeg * Math.PI) / 180) * lean}>
+      <group ref={tilt} rotation-x={-((pitchDeg * Math.PI) / 180) * lean}>
         <mesh position-y={lift} castShadow={castShadow} receiveShadow customDepthMaterial={depthMaterial}>
           <planeGeometry args={[width, height]} />
           <meshStandardMaterial ref={body} map={strip.color} normalMap={strip.normal} alphaTest={0.5} roughness={1} metalness={0} emissive="#ffffff" emissiveMap={strip.color} emissiveIntensity={look.catGlow} side={DoubleSide} />

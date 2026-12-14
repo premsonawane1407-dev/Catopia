@@ -13,7 +13,8 @@ export type Action =
   | { kind: "shop"; shop: string }
   | { kind: "fish"; spot: string; cast: { x: number; z: number } }
   | { kind: "ride"; boat: string; bounds: { minX: number; maxX: number; minZ: number; maxZ: number } }
-  | { kind: "feed" };
+  | { kind: "feed" }
+  | { kind: "encounter"; id: string };
 
 /** An action the cat has just asked for, and where it stands. */
 export interface ActionRequest {
@@ -52,6 +53,8 @@ export interface Interactable {
   travel?: Travel;
   /** For "act": what happens, and whether the cat first walks to its spot and sits there (fishing, a boat) or acts where it stands. */
   action?: Action;
+  /** Offered only while these story flags are (not) set (the shell filters by it as the progress changes). */
+  when?: { flags?: string[]; notFlags?: string[] };
   settle?: boolean;
   /** Where the cat walks to before settling or looking, and the direction (0 to 7) it faces there. */
   approach: Point;

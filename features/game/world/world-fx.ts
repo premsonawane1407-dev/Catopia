@@ -21,10 +21,17 @@ export interface WorldFx {
   ride: { boat: string; x: number; z: number; heading: number; speed: number; /** Close enough to the mooring to tie up. */ canMoor: boolean; /** How many oar strokes have been made (the shell plays a sound for each). */ strokes: number } | null;
   /** Where the cat is now (set by the player rig each frame), for the animals that notice it. */
   cat: { x: number; z: number };
+  /** The story flags that are set (kept in step with the player's progress by the shell): the world draws itself by them (the sleeping kitten wakes). */
+  flags: ReadonlySet<string>;
 }
 
 export function createWorldFx(): WorldFx {
-  return { fishing: { active: false, phase: "idle", from: [0, 0, 0], to: [0, 0], spot: "", castAt: -1e9, reel: null }, crumbs: null, rideRequest: null, ride: null, cat: { x: 0, z: 0 } };
+  return { fishing: { active: false, phase: "idle", from: [0, 0, 0], to: [0, 0], spot: "", castAt: -1e9, reel: null }, crumbs: null, rideRequest: null, ride: null, cat: { x: 0, z: 0 }, flags: new Set() };
+}
+
+/** Keeps the world's story flags in step with the player's progress (the shell calls this whenever the progress changes; the world reads `fx.flags` as it draws). */
+export function setWorldFlags(fx: WorldFx, flags: Iterable<string>): void {
+  fx.flags = new Set(flags);
 }
 
 /** How long the cast takes to fly (seconds), and how long a catch takes to be reeled in and shown. */

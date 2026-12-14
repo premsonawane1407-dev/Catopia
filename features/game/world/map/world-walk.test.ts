@@ -6,14 +6,14 @@ import { RUN_SPEED_PX, WALK_SPEED_PX } from "../../cat/clips";
 import { STEP_UP, isClear, supportHeight } from "../../player/colliders";
 import type { Interactable } from "../../player/interactions";
 import { WALK_IN_DISTANCE, createPlayer, stepPlayer, type SimEnv } from "../../player/player-sim";
-import { START_REGION, regionMap } from "./regions";
+import { REGION_IDS, START_REGION, regionMap } from "./regions";
 import { heightAt } from "./terrain";
 
 const UPP = 0.0155;
 const DT = 1 / 60;
 const RADIUS = 8 * UPP;
 /** The places a player can be. (The village and the beach on their own are kept for /play?region=, but nothing leads to them.) */
-const PLAYABLE = ["pawsfield", "fishing-shop", "lighthouse-tower", "sea-cave", "gloomwhisk-castle"] as const;
+const PLAYABLE = ["pawsfield", "fishing-shop", "lighthouse-tower", "sea-cave"] as const;
 type Place = (typeof PLAYABLE)[number];
 
 const exitsOf = (id: string): Interactable[] => regionMap(id).interactables.filter((i) => i.verb === "travel");
@@ -73,6 +73,16 @@ function straightClear(id: string, from: { x: number; z: number }, to: { x: numb
 }
 
 describe("the ways between places", () => {
+  it("has a visible, reachable destination signpost in every map", () => {
+    for (const id of REGION_IDS) {
+      const map = regionMap(id);
+      expect(map.worldProps.signposts.length, `${id} has a signpost`).toBeGreaterThan(0);
+      const destinations = map.interactables.filter((i) => i.id.startsWith("signpost-destination-"));
+      expect(destinations.length, `${id} offers travel from a signpost`).toBeGreaterThan(0);
+      expect(destinations.some((i) => reachable(id)(i.approach.x, i.approach.z)), `${id} signpost can be reached`).toBe(true);
+    }
+  });
+
   it("are all walked through, and lead to places in the world", () => {
     for (const id of PLAYABLE) {
       expect(exitsOf(id).length, id).toBeGreaterThan(0);
@@ -169,19 +179,43 @@ describe("the street", () => {
   });
 });
 
-describe("the road from the village to Gloomwhisk Castle", () => {
+describe("the Forgotten Castle, walked into", () => {
   const place: Place = "pawsfield";
-  const has = reachable(place);
+  const has = reachable("pawsfield");
 
-  it("runs in through the village's south gate, which is open (it was a fence and a ring of solid shapes)", () => {
-    for (const z of [12.2, 13.2, 14.2, 15.0, 15.45, 16.2, 17.2]) expect(has(80, z), `the gate at z ${z}`).toBe(true);
-    expect(straightClear(place, { x: 80, z: 17.5 }, { x: 80, z: 12 })).toBe(true);
+  it("is walkable from the village's start up the castle track, across the forecourt, up its stair and in through the great doors, with no way to press and no place to be taken to", () => {
+    for (const [x, z] of [[79.4, -24], [79.4, -27.5], [79.4, -29], [79.4, -31], [79.4, -33.6], [79.4, -38]]) expect(has(x, z), `the way in at ${x},${z}`).toBe(true);
+    // the floor inside is the landing's: the cat steps in without climbing
+    expect(floorAt(place, 79.4, -31)).toBeCloseTo(floorAt(place, 79.4, -38), 6);
   });
 
-  it("is walkable the whole way from the gate to the castle's gate", () => {
-    const gate = regionMap(place).interactables.find((i) => i.id === "to-gloomwhisk")!;
-    expect(gate.travel?.map).toBe("gloomwhisk-castle");
-    expect(has(gate.x, gate.z)).toBe(true);
-    for (const [x, z] of [[80.3, 16.6], [83.4, 18.0], [86, 19.6]]) expect(has(x, z), `the road at ${x},${z}`).toBe(true);
+  it("reaches the whole hall, up the dais steps to the throne, and every chamber, and the hidden vault behind the storeroom's tapestry", () => {
+    const spots: [string, number, number][] = [
+      ["the nave", 79.4, -47],
+      ["the foot of the dais", 79.4, -58.8],
+      ["the top of the dais steps, in front of the throne", 79.4, -61.6],
+      ["the west aisle, by a window", 72.8, -47],
+      ["the east aisle, by a window", 86, -52],
+      ["the library", 66.6, -40],
+      ["the relic gallery", 92.2, -40],
+      ["the storeroom", 66.6, -60],
+      ["the chapel", 92.2, -58],
+      ["the hidden vault", 66.5, -65],
+    ];
+    for (const [what, x, z] of spots) expect(has(x, z), what).toBe(true);
+  });
+
+  it("keeps the cat out of what is solid: the walls, the wings' masonry, the jungle behind the castle", () => {
+    for (const [what, x, z] of [["inside the west wall", 70.1, -45], ["inside the east wall of the hall", 88.2, -52.3], ["behind the back wall", 79.4, -69.5], ["the jungle beside the castle", 60, -50], ["the throne itself", 79.4, -63.5]] as const) expect(has(x, z), what).toBe(false);
+  });
+
+  it("rises the dais in treads the cat walks up without jumping", () => {
+    let last = floorAt(place, 79.4, -58);
+    for (let z = -58; z >= -64; z -= 0.1) {
+      const h = floorAt(place, 79.4, z);
+      expect(h - last, `the step at z ${z.toFixed(1)}`).toBeLessThanOrEqual(0.2);
+      last = h;
+    }
+    expect(last).toBeGreaterThan(floorAt(place, 79.4, -57) + 0.9);
   });
 });

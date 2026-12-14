@@ -4,8 +4,9 @@
 // (`look`) that the lights, windows, glows, post effects and the cat read from; nothing here re-renders React.
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
-import { HOUR_OF, presetAtHour, stepClock, type DayClock, type TimeSetting } from "./day-clock";
-import { applyMood, type Mood, type TimePreset } from "./time-presets";
+import { viewState } from "../world/view-state";
+import { HOUR_OF, blendPresets, presetAtHour, stepClock, type DayClock, type TimeSetting } from "./day-clock";
+import { applyMood, interiorLook, type Mood, type TimePreset } from "./time-presets";
 
 export interface DayCycleProps {
   clock: DayClock;
@@ -42,6 +43,9 @@ export function DayCycle({ clock, look, setting, mood = "outdoor" }: DayCyclePro
     stepClock(clock, Math.min(delta, 0.1), latest.current);
     Object.assign(look, presetAtHour(clock.hour));
     applyMood(look, mood);
+    // inside the castle its own light replaces the day's, by as much as the cat is inside
+    const inside = viewState.interior;
+    if (inside > 0.001) Object.assign(look, blendPresets(look, interiorLook(look), inside));
   }, -20);
 
   return null;
